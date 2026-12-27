@@ -1,0 +1,17 @@
+# Workbench. Polyhedral approximation. Units metres, Z up.
+# Assumption: plank top on four legs with a lower shelf and a small vice.
+# Workbench unlocks at Building level 4 (PLAN.md).
+top = box(1.2, 0.6, 0.08, z0=0.75)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+leg_a = box(0.08, 0.08, 0.75, at=(0.52, 0.22, 0.0), z0=0)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+leg_b = box(0.08, 0.08, 0.75, at=(-0.52, 0.22, 0.0), z0=0)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+leg_c = box(0.08, 0.08, 0.75, at=(0.52, -0.22, 0.0), z0=0)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+leg_d = box(0.08, 0.08, 0.75, at=(-0.52, -0.22, 0.0), z0=0)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+shelf = box(1.1, 0.5, 0.05, z0=0.25)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+vice = box(0.16, 0.12, 0.1, at=(0.45, 0.0, 0.83))
+  | mat("iron", color=(0.25, 0.26, 0.3), metallic=0.85, roughness=0.4)

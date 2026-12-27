@@ -1,0 +1,11 @@
+# Stone pick. Polyhedral approximation. Units metres, Z up.
+# Assumption: double-pointed stone head wedged on a straight haft.
+# Stone pick durability is 50 uses (PLAN.md).
+haft = cyl(0.022, 0.6, segs=10, z0=0)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+head_block = box(0.1, 0.08, 0.1, at=(0.0, 0.0, 0.6))
+  | mat("stone", color=(0.5, 0.5, 0.52), metallic=0.0, roughness=0.95)
+point_r = cone(0.05, 0.01, 0.25) | rot(0, 90, 0) | move(0.17, 0.0, 0.6)
+  | mat("stone", color=(0.5, 0.5, 0.52), metallic=0.0, roughness=0.95)
+point_l = cone(0.05, 0.01, 0.25) | rot(0, -90, 0) | move(-0.17, 0.0, 0.6)
+  | mat("stone", color=(0.5, 0.5, 0.52), metallic=0.0, roughness=0.95)

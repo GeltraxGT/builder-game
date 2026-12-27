@@ -1,0 +1,5 @@
+# Animal footprint decal mesh. Polyhedral approximation. Units metres, Z up.
+# Assumption: flat dark disc pressed into the ground, laid by the tracking
+# system as a fading sign. One print per step, not a full trail in one mesh.
+print = cyl(0.09, 0.012, segs=12, z0=0)
+  | mat("track", color=(0.25, 0.19, 0.12), metallic=0.0, roughness=1.0)

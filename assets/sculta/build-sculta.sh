@@ -8,7 +8,7 @@ SCULTA=/home/hatch/workspace/modelling/sculta/target/release/sculta
 LOG=verification.log
 : > "$LOG"
 fail=0
-for d in stone-axe-head stone-axe hammer fence-post fence-rail timber-beam anvil campfire-stone-ring log-pile; do
+for d in stone-axe-head stone-axe hammer fence-post fence-rail timber-beam anvil campfire-stone-ring log-pile spear bow footprint droppings trampled-grass fishing-rod stone-pick workbench storage-chest scarecrow; do
   echo "=== $d ===" | tee -a "$LOG"
   (cd "$d" && "$SCULTA" eval --strict --critique --scene \
     --out "$d.glb" --render "$d.png" "$d.sculta" 2>&1 | tee -a "../$LOG")

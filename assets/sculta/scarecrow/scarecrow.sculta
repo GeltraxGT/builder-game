@@ -1,0 +1,15 @@
+# Scarecrow. Polyhedral approximation. Units metres, Z up.
+# Assumption: pole with a crossbar, straw head, cone shirt, cone hat with a
+# brim. Scarecrow unlocks at Farming level 4 and reduces crop loss (PLAN.md).
+pole = cyl(0.03, 1.8, segs=10, z0=0)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+crossbar = cyl(0.02, 1.0, segs=8, axis=x, at=(0.0, 0.0, 1.3))
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+shirt = cone(0.28, 0.1, 0.7, z0=0.85)
+  | mat("cloth", color=(0.6, 0.45, 0.25), metallic=0.0, roughness=1.0)
+head = sphere(0.12, segs=10, rings=8, at=(0.0, 0.0, 1.72))
+  | mat("straw", color=(0.78, 0.68, 0.4), metallic=0.0, roughness=1.0)
+hat = cone(0.2, 0.02, 0.15, z0=1.82)
+  | mat("cloth_dark", color=(0.3, 0.22, 0.15), metallic=0.0, roughness=1.0)
+brim = cyl(0.22, 0.02, segs=16, z0=1.82)
+  | mat("cloth_dark", color=(0.3, 0.22, 0.15), metallic=0.0, roughness=1.0)

@@ -1,0 +1,4 @@
+# Animal droppings sign. Polyhedral approximation. Units metres, Z up.
+# Assumption: three small pellets clustered together.
+pellets = union([sphere(0.03, segs=8) | move(0.0, 0.0, 0.03), sphere(0.025, segs=8) | move(0.055, 0.02, 0.025), sphere(0.025, segs=8) | move(-0.05, 0.03, 0.025)])
+  | mat("dung", color=(0.3, 0.24, 0.15), metallic=0.0, roughness=1.0)

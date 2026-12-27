@@ -1,0 +1,13 @@
+# Fishing rod. Polyhedral approximation. Units metres, Z up.
+# Assumption: straight two-piece rod, cork grip, small reel, line hanging
+# from the tip. Fishing rod durability is 30 uses (PLAN.md).
+handle = cyl(0.02, 0.3, segs=10, z0=0)
+  | mat("cork", color=(0.72, 0.58, 0.38), metallic=0.0, roughness=0.9)
+rod = cyl(0.01, 1.9, segs=8, z0=0.28)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+tip = cyl(0.005, 0.3, segs=8, z0=2.15)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+reel = box(0.06, 0.05, 0.08, at=(0.035, 0.0, 0.42))
+  | mat("iron", color=(0.25, 0.26, 0.3), metallic=0.85, roughness=0.4)
+line = cyl(0.0015, 0.5, segs=6, at=(0.015, 0.0, 2.1))
+  | mat("fibre", color=(0.85, 0.82, 0.7), metallic=0.0, roughness=0.9)
