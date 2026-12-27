@@ -1,0 +1,10 @@
+# Stone axe, assembled. Polyhedral approximation. Units metres, Z up.
+# Assumption: wooden haft is a straight tapered cylinder. Head is the same
+# wedge as stone-axe-head, bound to the haft with fibre (binding not modelled).
+haft = cyl(0.026, 0.7, segs=12, z0=0)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+_head = extrude2d([(-0.11, 0.0), (0.11, 0.0), (0.07, 0.26), (-0.07, 0.26)], 0.0, 0.05)
+  | rot(90, 0, 0)
+  | move(0.0, -0.025, 0.52)
+head = _head
+  | mat("flint", color=(0.42, 0.44, 0.47), metallic=0.05, roughness=0.85)

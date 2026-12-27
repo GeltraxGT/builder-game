@@ -1,0 +1,5 @@
+# Timber beam. Polyhedral approximation. Units metres, Z up.
+# Assumption: straight sawn beam, 2.4 m long, used for hut and house frames.
+beam = box(2.4, 0.18, 0.18)
+  | bevel(vertical, 0.02, segs=1)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.85)

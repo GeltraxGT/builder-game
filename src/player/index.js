@@ -1,0 +1,376 @@
+// Third person player controller. Plain JS module. No framework.
+// Data shape first. Player state lives on the shared GameState object:
+// state.player { pos, stamina }. Core stores pos as an array [x, y, z].
+// An object {x, y, z} is also accepted. Inventory is state.inv.
+// state.flags.hasAxe switches punch to axe rules. Everything else the
+// controller needs is passed in. world is optional. When the world lane has
+// not landed yet, heightAt defaults to flat ground and there are no
+// gatherable nodes to find.
+//
+// Movement. WASD plus mouse look. Walk 4 m/s. Sprint 7 m/s while Shift is
+// held and stamina remains. Sprint drains 10 stamina per second. Rest
+// regens 8 stamina per second. Punch costs stamina per gather.js.
+// Animation is procedural bob and limb swing only. No IK rig.
+//
+// Gathering. gather(target) punches, chops, or picks one node. Range is
+// 3.2 m. Yield math lives in gather.js. Yields go into state.inv and an
+// event goes out on the bus. The bus is opts.bus, state.bus, or
+// world.bus, in that order. With no bus, events are dropped silently and
+// the inventory still updates.
+//
+// THREE is optional. Pass opts.THREE to get real meshes. Without it the
+// controller builds stub meshes with the same position and rotation fields,
+// so the logic runs in plain node for tests. A custom mesh comes from
+// opts.meshFactory(THREE) when supplied.
+
+import { applyGatherHit, freshProgress, gatherRule, staminaCostFor, cooldownFor } from './gather.js';
+import { freshPose, stepWalk, startPunch, stepPunch, applyPose } from './animation.js';
+
+export const WALK_SPEED = 4;
+export const SPRINT_SPEED = 7;
+export const SPRINT_DRAIN_PER_SEC = 10;
+export const STAMINA_REGEN_PER_SEC = 8;
+export const GATHER_RANGE = 3.2;
+export const MAX_STAMINA = 100;
+
+function ensurePlayerState(state) {
+  if (!state || typeof state !== 'object') throw new Error('createPlayer needs a state object');
+  if (!state.player || typeof state.player !== 'object') state.player = {};
+  const p = state.player;
+  if (!p.pos || typeof p.pos !== 'object') p.pos = { x: 0, y: 0, z: 0 };
+  if (typeof p.stamina !== 'number') p.stamina = MAX_STAMINA;
+  if (!state.inv || typeof state.inv !== 'object') state.inv = {};
+  if (!state.flags || typeof state.flags !== 'object') state.flags = {};
+  return state;
+}
+
+function resolveBus(state, world, opts) {
+  return opts.bus || opts.events || state.bus || state.events || (world && (world.bus || world.events)) || null;
+}
+
+function emit(bus, name, payload) {
+  if (!bus) return;
+  if (typeof bus.emit === 'function') bus.emit(name, payload);
+  else if (typeof bus.dispatch === 'function') bus.dispatch(name, payload);
+  else if (typeof bus.publish === 'function') bus.publish(name, payload);
+}
+
+function heightAt(world, x, z) {
+  if (world && typeof world.heightAt === 'function') {
+    const h = world.heightAt(x, z);
+    return typeof h === 'number' && Number.isFinite(h) ? h : 0;
+  }
+  if (world && world.heightmap && typeof world.heightmap.heightAt === 'function') {
+    const h = world.heightmap.heightAt(x, z);
+    return typeof h === 'number' && Number.isFinite(h) ? h : 0;
+  }
+  return 0;
+}
+
+// Stub group used when THREE is absent. Same fields the controller writes.
+function stubGroup() {
+  const g = {
+    position: { x: 0, y: 0, z: 0 },
+    rotation: { x: 0, y: 0, z: 0 },
+    scale: { x: 1, y: 1, z: 1 },
+    children: [],
+    add(child) { this.children.push(child); return this; },
+    remove(child) { this.children = this.children.filter((c) => c !== child); return this; },
+  };
+  return g;
+}
+
+function stubPart() {
+  return {
+    position: { x: 0, y: 0, z: 0 },
+    rotation: { x: 0, y: 0, z: 0 },
+    scale: { x: 1, y: 1, z: 1 },
+  };
+}
+
+function box(THREE, w, h, d, color, x, y, z) {
+  const mat = new THREE.MeshLambertMaterial({ color, flatShading: true });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+// Simple low poly humanoid. Boxes only. Head, torso, two arms, two legs.
+function buildPlayerMesh(THREE) {
+  if (!THREE) {
+    const group = stubGroup();
+    const parts = { body: stubPart(), head: stubPart(), armL: stubPart(), armR: stubPart(), legL: stubPart(), legR: stubPart() };
+    group.userData = { parts };
+    return { group, parts };
+  }
+  const group = new THREE.Group();
+  const skin = 0xd9a066;
+  const shirt = 0x4a7c59;
+  const pants = 0x5a4a3a;
+  const parts = {};
+  parts.legL = box(THREE, 0.22, 0.8, 0.24, pants, -0.14, 0.4, 0);
+  parts.legR = box(THREE, 0.22, 0.8, 0.24, pants, 0.14, 0.4, 0);
+  parts.body = box(THREE, 0.62, 0.7, 0.36, shirt, 0, 1.15, 0);
+  parts.head = box(THREE, 0.4, 0.38, 0.38, skin, 0, 1.72, 0);
+  parts.armL = box(THREE, 0.18, 0.68, 0.2, skin, -0.42, 1.2, 0);
+  parts.armR = box(THREE, 0.18, 0.68, 0.2, skin, 0.42, 1.2, 0);
+  for (const part of Object.values(parts)) group.add(part);
+  group.userData = { parts };
+  return { group, parts };
+}
+
+// Read a key from either a Set of codes or a plain object of booleans.
+function keyDown(keys, codes) {
+  if (!keys) return false;
+  if (keys instanceof Set) {
+    for (const c of codes) if (keys.has(c)) return true;
+    return false;
+  }
+  if (typeof keys === 'object') {
+    for (const c of codes) if (keys[c]) return true;
+    return false;
+  }
+  return false;
+}
+
+function targetKind(target) {
+  if (!target || typeof target !== 'object') return null;
+  return target.kind || target.type || target.resource || null;
+}
+
+function targetId(target, kind) {
+  if (target.id !== undefined) return target.id;
+  if (target.pos) return `${kind}@${target.pos.x},${target.pos.z}`;
+  return `${kind}@${target.x},${target.z}`;
+}
+
+function targetPos(target) {
+  if (target.pos) return target.pos;
+  return { x: target.x || 0, y: target.y || 0, z: target.z || 0 };
+}
+
+export function createPlayer(scene, state, world, opts = {}) {
+  ensurePlayerState(state);
+  const THREE = opts.THREE || null;
+  const bus = resolveBus(state, world, opts);
+  const camera = opts.camera || null;
+  const spawn = opts.spawn || { x: 0, z: 0 };
+  // Core state stores pos as an array [x, y, z]. Tests and other callers
+  // may pass an object {x, y, z}. Keep one local vec and sync it back to
+  // whichever container the state uses, so saves keep the real position.
+  const rawPos = state.player.pos;
+  const posIsArray = Array.isArray(rawPos);
+  const pos = {
+    x: posIsArray ? (rawPos[0] ?? spawn.x) : (rawPos.x ?? spawn.x),
+    y: posIsArray ? (rawPos[1] ?? 0) : (rawPos.y ?? 0),
+    z: posIsArray ? (rawPos[2] ?? spawn.z) : (rawPos.z ?? spawn.z),
+  };
+  function syncPos() {
+    if (posIsArray) {
+      rawPos[0] = pos.x;
+      rawPos[1] = pos.y;
+      rawPos[2] = pos.z;
+    } else {
+      rawPos.x = pos.x;
+      rawPos.y = pos.y;
+      rawPos.z = pos.z;
+    }
+  }
+  pos.x = spawn.x;
+  pos.z = spawn.z;
+  pos.y = heightAt(world, pos.x, pos.z);
+  syncPos();
+
+  const built = opts.meshFactory ? opts.meshFactory(THREE) : buildPlayerMesh(THREE);
+  const mesh = built.group;
+  const parts = built.parts || (mesh.userData && mesh.userData.parts) || {};
+  mesh.position.x = pos.x;
+  mesh.position.y = pos.y;
+  mesh.position.z = pos.z;
+  if (scene && typeof scene.add === 'function') scene.add(mesh);
+
+  const pose = freshPose();
+  const progressByNode = new Map();
+  let yaw = opts.yaw || 0;
+  let pitch = opts.pitch || 0.15;
+  let time = 0;
+  let lastHitAt = -Infinity;
+  let lastSprintAt = -Infinity;
+
+  function hasAxe() {
+    return state.flags.hasAxe === true;
+  }
+
+  function listGatherables() {
+    if (!world) return [];
+    if (Array.isArray(world.gatherables)) return world.gatherables;
+    if (typeof world.getGatherables === 'function') {
+      try { return world.getGatherables() || []; } catch { return []; }
+    }
+    if (Array.isArray(world.objects)) return world.objects.filter((o) => gatherRule(targetKind(o)));
+    return [];
+  }
+
+  function nearestGatherable(maxDist) {
+    let best = null;
+    let bestD = maxDist;
+    for (const node of listGatherables()) {
+      const p = targetPos(node);
+      const d = Math.hypot(p.x - pos.x, p.z - pos.z);
+      if (d < bestD) { best = node; bestD = d; }
+    }
+    return best;
+  }
+
+  function gather(target) {
+    const kind = targetKind(target);
+    const rule = kind ? gatherRule(kind) : null;
+    if (!rule) return { ok: false, yielded: {}, reason: 'not-gatherable' };
+    const p = targetPos(target);
+    const dist = Math.hypot(p.x - pos.x, p.z - pos.z);
+    if (dist > GATHER_RANGE) return { ok: false, yielded: {}, reason: 'out-of-range' };
+    const axe = hasAxe();
+    const cost = staminaCostFor(kind, axe);
+    if (state.player.stamina < cost) return { ok: false, yielded: {}, reason: 'exhausted' };
+    const cd = cooldownFor(kind, axe);
+    if (time - lastHitAt < cd) return { ok: false, yielded: {}, reason: 'cooling-down' };
+    const id = targetId(target, kind);
+    if (!progressByNode.has(id)) progressByNode.set(id, freshProgress(kind));
+    const before = progressByNode.get(id);
+    const result = applyGatherHit(kind, before, axe);
+    progressByNode.set(id, result.progress);
+    state.player.stamina = Math.max(0, state.player.stamina - cost);
+    lastHitAt = time;
+    startPunch(pose);
+    emit(bus, 'player-punch', { kind, targetId: id, stamina: state.player.stamina });
+    if (!result.ok) {
+      return { ok: false, yielded: {}, reason: result.reason, depleted: result.depleted };
+    }
+    if (result.reason === 'yield') {
+      for (const [res, qty] of Object.entries(result.yielded)) {
+        state.inv[res] = (state.inv[res] || 0) + qty;
+      }
+      if (kind === 'tree') {
+        state.flags.treesPunched = (state.flags.treesPunched || 0) + 1;
+        state.flags.woodChopped = (state.flags.woodChopped || 0) + (result.yielded.wood || 0);
+      }
+      emit(bus, 'gather', { kind, targetId: id, yielded: result.yielded, depleted: result.depleted, inv: { ...state.inv } });
+      emit(bus, 'inventory-changed', { yielded: result.yielded, inv: { ...state.inv } });
+      if (result.depleted) emit(bus, 'node-depleted', { kind, targetId: id });
+    }
+    return { ok: true, yielded: result.yielded, reason: result.reason, depleted: result.depleted };
+  }
+
+  function update(dt, input = {}) {
+    if (!(dt > 0)) dt = 0;
+    // Adopt an externally changed position (debug teleport, save load).
+    // Without this a direct write to state.player.pos is overwritten by
+    // the stale local vec on the next tick. This was caught by the smoke
+    // test: a teleported player punched at the old spot and missed.
+    if (posIsArray) {
+      if (rawPos[0] !== pos.x || rawPos[1] !== pos.y || rawPos[2] !== pos.z) {
+        pos.x = rawPos[0] ?? pos.x;
+        pos.y = rawPos[1] ?? pos.y;
+        pos.z = rawPos[2] ?? pos.z;
+      }
+    } else if (rawPos.x !== pos.x || rawPos.y !== pos.y || rawPos.z !== pos.z) {
+      pos.x = rawPos.x ?? pos.x;
+      pos.y = rawPos.y ?? pos.y;
+      pos.z = rawPos.z ?? pos.z;
+    }
+    time += dt;
+    const keys = input.keys || input;
+    if (typeof input.lookDX === 'number') yaw -= input.lookDX * 0.003;
+    if (typeof input.lookDY === 'number') pitch = Math.max(-0.6, Math.min(0.9, pitch + input.lookDY * 0.003));
+
+    let mx = 0;
+    let mz = 0;
+    if (keyDown(keys, ['KeyW', 'w', 'ArrowUp', 'forward'])) mz -= 1;
+    if (keyDown(keys, ['KeyS', 's', 'ArrowDown', 'back'])) mz += 1;
+    if (keyDown(keys, ['KeyA', 'a', 'ArrowLeft', 'left'])) mx -= 1;
+    if (keyDown(keys, ['KeyD', 'd', 'ArrowRight', 'right'])) mx += 1;
+    if (input.move) {
+      mx += input.move.x || 0;
+      mz += input.move.z || 0;
+    }
+    const len = Math.hypot(mx, mz);
+    const moving = len > 0.01;
+    const wantSprint = keyDown(keys, ['ShiftLeft', 'ShiftRight', 'shift', 'sprint']) || input.sprint === true;
+    const sprinting = moving && wantSprint && state.player.stamina > 0;
+    const speed = sprinting ? SPRINT_SPEED : WALK_SPEED;
+    if (moving) {
+      const nx = mx / (len || 1);
+      const nz = mz / (len || 1);
+      const sin = Math.sin(yaw);
+      const cos = Math.cos(yaw);
+      const dx = (nx * cos - nz * sin) * speed * dt;
+      const dz = (nx * sin + nz * cos) * speed * dt;
+      let nxPos = pos.x + dx;
+      let nzPos = pos.z + dz;
+      if (world && world.bounds) {
+        const b = world.bounds;
+        nxPos = Math.max(b.minX ?? -Infinity, Math.min(b.maxX ?? Infinity, nxPos));
+        nzPos = Math.max(b.minZ ?? -Infinity, Math.min(b.maxZ ?? Infinity, nzPos));
+      }
+      pos.x = nxPos;
+      pos.z = nzPos;
+      if (sprinting) {
+        state.player.stamina = Math.max(0, state.player.stamina - SPRINT_DRAIN_PER_SEC * dt);
+        lastSprintAt = time;
+      }
+    }
+    if (!sprinting && time - lastSprintAt > 0.5) {
+      state.player.stamina = Math.min(MAX_STAMINA, state.player.stamina + STAMINA_REGEN_PER_SEC * dt);
+    }
+    pos.y = heightAt(world, pos.x, pos.z);
+    syncPos();
+    mesh.position.x = pos.x;
+    mesh.position.y = pos.y;
+    mesh.position.z = pos.z;
+    mesh.rotation.y = yaw;
+
+    stepWalk(pose, moving ? speed : 0, dt);
+    stepPunch(pose, dt, 0.45);
+    applyPose(parts, pose, moving);
+
+    if (camera) {
+      const dist = 6;
+      const cx = pos.x - Math.sin(yaw) * Math.cos(pitch) * dist;
+      const cz = pos.z - Math.cos(yaw) * Math.cos(pitch) * dist;
+      const cy = pos.y + 2.2 + Math.sin(pitch) * dist;
+      if (camera.position && typeof camera.position.set === 'function') camera.position.set(cx, cy, cz);
+      else { camera.position.x = cx; camera.position.y = cy; camera.position.z = cz; }
+      if (typeof camera.lookAt === 'function') {
+        if (THREE && THREE.Vector3) camera.lookAt(new THREE.Vector3(pos.x, pos.y + 1.4, pos.z));
+        else if (camera.lookAt.length >= 1) camera.lookAt({ x: pos.x, y: pos.y + 1.4, z: pos.z });
+      }
+    }
+
+    if (input.attack) {
+      const target = nearestGatherable(GATHER_RANGE);
+      if (target) gather(target);
+      else emit(bus, 'player-attack', { pos: { ...pos }, range: GATHER_RANGE });
+    }
+    return { pos: { ...pos }, stamina: state.player.stamina, yaw, sprinting, moving };
+  }
+
+  function dispose() {
+    if (scene && typeof scene.remove === 'function') scene.remove(mesh);
+  }
+
+  const player = {
+    mesh,
+    parts,
+    get position() { return pos; },
+    get stamina() { return state.player.stamina; },
+    get yaw() { return yaw; },
+    get pitch() { return pitch; },
+    update,
+    gather,
+    findTarget: nearestGatherable,
+    listGatherables,
+    dispose,
+  };
+  return player;
+}

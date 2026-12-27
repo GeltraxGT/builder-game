@@ -1,0 +1,5 @@
+# Stone axe head. Polyhedral wedge approximation. Units metres, Z up.
+# Assumption: knapped flint head is a flat wedge with a straight cutting edge.
+# No haft hole modelled. The assembled stone-axe binds the head with fibre.
+head = extrude2d([(-0.11, 0.0), (0.11, 0.0), (0.07, 0.26), (-0.07, 0.26)], 0.0, 0.05)
+  | mat("flint", color=(0.42, 0.44, 0.47), metallic=0.05, roughness=0.85)

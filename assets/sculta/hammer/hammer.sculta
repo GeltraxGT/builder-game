@@ -1,0 +1,6 @@
+# Hammer. Polyhedral approximation. Units metres, Z up.
+# Assumption: flat-faced wooden mallet head on a straight haft.
+haft = cyl(0.024, 0.55, segs=12, z0=0)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.8)
+head = box(0.24, 0.1, 0.1, at=(0.0, 0.0, 0.55))
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)

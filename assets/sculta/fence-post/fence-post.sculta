@@ -1,0 +1,6 @@
+# Fence post with cap. Polyhedral approximation. Units metres, Z up.
+# Assumption: square-sawn post, flat cap slightly wider than the post.
+post = box(0.12, 0.12, 1.1, z0=0)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.85)
+cap = box(0.17, 0.17, 0.05, z0=1.1)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)

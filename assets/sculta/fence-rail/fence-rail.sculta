@@ -1,0 +1,4 @@
+# Fence rail. Polyhedral approximation. Units metres, Z up.
+# Assumption: straight sawn rail, 1.8 m long, spans between two posts.
+rail = box(1.8, 0.08, 0.12)
+  | mat("wood", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.85)

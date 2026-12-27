@@ -1,0 +1,135 @@
+import * as THREE from 'three';
+
+// Sky dome shader, moving sun, drifting low-poly clouds, day-night light.
+// timeOfDay is 0..1: 0.25 sunrise, 0.5 noon, 0.75 sunset, 0 and 1 midnight.
+const DAY_TOP = new THREE.Color(0x2f7de1);
+const DAY_HORIZON = new THREE.Color(0xbfe3ff);
+const SUNSET_TOP = new THREE.Color(0x5a4a8a);
+const SUNSET_HORIZON = new THREE.Color(0xff9a52);
+const NIGHT_TOP = new THREE.Color(0x0b1026);
+const NIGHT_HORIZON = new THREE.Color(0x1c2440);
+
+function lerpColor(a, b, t, out) {
+  out.copy(a).lerp(b, t);
+  return out;
+}
+
+export function buildSky(scene, rng) {
+  const group = new THREE.Group();
+  group.name = 'sky';
+
+  const uniforms = {
+    topColor: { value: new THREE.Color().copy(DAY_TOP) },
+    horizonColor: { value: new THREE.Color().copy(DAY_HORIZON) },
+    sunDirection: { value: new THREE.Vector3(0, 1, 0) },
+    sunColor: { value: new THREE.Color(0xfff2c0) },
+  };
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 horizonColor;
+      uniform vec3 sunDirection;
+      uniform vec3 sunColor;
+      varying vec3 vDir;
+      void main() {
+        float h = clamp(vDir.y, 0.0, 1.0);
+        vec3 col = mix(horizonColor, topColor, pow(h, 0.65));
+        float sunAmount = max(dot(normalize(vDir), normalize(sunDirection)), 0.0);
+        col += sunColor * pow(sunAmount, 350.0) * 1.4;
+        col += sunColor * pow(sunAmount, 8.0) * 0.18;
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(420, 24, 16), skyMat);
+  dome.name = 'skyDome';
+  group.add(dome);
+
+  const sunLight = new THREE.DirectionalLight(0xfff2d0, 2.6);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.left = -110;
+  sunLight.shadow.camera.right = 110;
+  sunLight.shadow.camera.top = 110;
+  sunLight.shadow.camera.bottom = -110;
+  sunLight.shadow.camera.near = 10;
+  sunLight.shadow.camera.far = 420;
+  sunLight.shadow.bias = -0.0006;
+  group.add(sunLight);
+  group.add(sunLight.target);
+
+  const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x6f9a4a, 0.9);
+  group.add(hemi);
+
+  const clouds = [];
+  const cloudMat = new THREE.MeshLambertMaterial({
+    color: 0xffffff,
+    flatShading: true,
+    transparent: true,
+    opacity: 0.92,
+  });
+  const puffGeo = new THREE.IcosahedronGeometry(1, 0);
+  for (let i = 0; i < 14; i++) {
+    const cloud = new THREE.Group();
+    const puffs = 3 + Math.floor(rng() * 3);
+    for (let j = 0; j < puffs; j++) {
+      const puff = new THREE.Mesh(puffGeo, cloudMat);
+      puff.position.set((j - puffs / 2) * 4 + rng() * 2, rng() * 1.5, rng() * 3 - 1.5);
+      puff.scale.set(4 + rng() * 4, 1.6 + rng() * 1.2, 2.5 + rng() * 2);
+      cloud.add(puff);
+    }
+    cloud.position.set(rng() * 360 - 180, 55 + rng() * 30, rng() * 360 - 180);
+    cloud.userData.speed = 0.6 + rng() * 1.2;
+    clouds.push(cloud);
+    group.add(cloud);
+  }
+
+  const tmpTop = new THREE.Color();
+  const tmpHorizon = new THREE.Color();
+
+  function update(timeOfDay, weatherDim) {
+    const angle = (timeOfDay - 0.25) * Math.PI * 2;
+    const sunDir = new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0.35).normalize();
+    uniforms.sunDirection.value.copy(sunDir);
+    const daylight = THREE.MathUtils.clamp((sunDir.y + 0.08) / 0.35, 0, 1);
+    const sunset = THREE.MathUtils.clamp(1 - Math.abs(sunDir.y) * 4, 0, 1) * daylight;
+    lerpColor(NIGHT_TOP, DAY_TOP, daylight, tmpTop).lerp(SUNSET_TOP, sunset * 0.6);
+    lerpColor(NIGHT_HORIZON, DAY_HORIZON, daylight, tmpHorizon).lerp(SUNSET_HORIZON, sunset * 0.7);
+    uniforms.topColor.value.copy(tmpTop);
+    uniforms.horizonColor.value.copy(tmpHorizon);
+    const dim = weatherDim === undefined ? 1 : weatherDim;
+    sunLight.position.copy(sunDir).multiplyScalar(180);
+    sunLight.intensity = (0.15 + daylight * 2.45) * dim;
+    sunLight.color.setHSL(0.11, 0.55, 0.55 + daylight * 0.25);
+    sunLight.visible = sunDir.y > -0.12;
+    hemi.intensity = 0.25 + daylight * 0.65 * dim;
+    uniforms.sunColor.value.setHSL(0.11, sunset > 0.4 ? 0.85 : 0.4, 0.6 + daylight * 0.2);
+    if (scene.fog) {
+      scene.fog.color.copy(tmpHorizon);
+      scene.background = null;
+    }
+    return { daylight, sunset, sunDir };
+  }
+
+  function updateClouds(dt, weather) {
+    const cover = weather === 'rain' ? 0.98 : weather === 'cloudy' ? 0.9 : 0.55;
+    cloudMat.opacity = cover;
+    for (const cloud of clouds) {
+      cloud.position.x += cloud.userData.speed * dt;
+      if (cloud.position.x > 200) cloud.position.x = -200;
+      cloud.visible = true;
+    }
+  }
+
+  return { group, sunLight, hemi, clouds, update, updateClouds };
+}

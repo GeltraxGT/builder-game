@@ -1,0 +1,11 @@
+# Campfire stone ring with crossed logs and flame cone. Polyhedral approximation.
+# Units metres, Z up. Assumption: 8 roughly square stones in a ring, flame is a
+# solid emissive cone, not simulated fire.
+stones = union([box(0.22, 0.16, 0.14) | rot(0, 0, 45 * i) | move(0.45 * cos(2 * pi * i / 8), 0.45 * sin(2 * pi * i / 8), 0.07) for i in range(8)])
+  | mat("stone", color=(0.5, 0.5, 0.52), metallic=0.0, roughness=0.95)
+log_a = box(0.5, 0.09, 0.09, at=(0.0, 0.0, 0.1)) | rot(0, 0, 30)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+log_b = box(0.5, 0.09, 0.09, at=(0.0, 0.0, 0.1)) | rot(0, 0, -30)
+  | mat("wood_dark", color=(0.38, 0.26, 0.15), metallic=0.0, roughness=0.85)
+flame = cone(0.14, 0.05, 0.35, z0=0.12)
+  | mat("flame", color=(1.0, 0.55, 0.1), emissive=(1.0, 0.5, 0.1), emissive_strength=2.0)
