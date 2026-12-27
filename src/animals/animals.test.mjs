@@ -36,7 +36,7 @@ const rng = () => 0.5;
 check('at least 5 animals spawn', () => {
   const herd = createAnimals(stubScene(), freshState(), flatWorld, {});
   assert.ok(herd.animals.length >= 5);
-  assert.equal(herd.animals.length, 8);
+  assert.equal(herd.animals.length, 9);
 });
 
 check('all five species spawn', () => {

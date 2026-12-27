@@ -176,9 +176,194 @@ function freshSystems() {
   const s = createSystems(coreLike, null, memoryStorage());
   assertEqual(s.state.skills.gathering.level, 1, 'core level 0 tree normalizes to level 1');
   assertEqual(s.state.skills.gathering.points, 0, 'core tree gains a points field of 0');
+  assertEqual(s.state.skills.hunting.level, 1, 'core state gains a hunting tree at level 1');
+  assertEqual(s.state.skills.hunting.points, 0, 'core hunting tree gains a points field of 0');
   const gained = s.skills.addXp('gathering', 100);
   assertEqual(gained.level, 2, 'xp on a normalized core tree levels up once');
   assertEqual(gained.gained, 1, 'xp on a normalized core tree grants one point');
+}
+
+// Spear recipe: 2 wood, 1 stone tip, 1 rope in, hasSpear flag out.
+{
+  const s = freshSystems();
+  s.inventory.add('wood', 2);
+  s.inventory.add('stone', 1);
+  s.inventory.add('rope', 1);
+  const made = s.crafting.craft('wooden-spear');
+  assertEqual(made.ok, true, 'spear recipe crafts with wood, stone tip, and rope');
+  assertEqual(s.state.flags.hasSpear, true, 'spear craft sets hasSpear flag');
+  assertEqual(s.inventory.qty('wood'), 0, 'spear craft consumes the wood');
+  assertEqual(s.inventory.qty('rope'), 0, 'spear craft consumes the rope');
+}
+
+// Bow recipe is gated on the hunting bow skill, arrows need a bow.
+{
+  const s = freshSystems();
+  s.inventory.add('wood', 2);
+  s.inventory.add('fibre', 3);
+  const blocked = s.crafting.craft('bow');
+  assertEqual(blocked.ok, false, 'bow recipe blocked without the bow skill');
+  assertEqual(blocked.reason, 'needs skill hunting:bow', 'bow block names the missing skill');
+  assertEqual(s.inventory.qty('wood'), 2, 'blocked bow craft consumes nothing');
+  const noBow = s.crafting.craft('arrows');
+  assertEqual(noBow.ok, false, 'arrows blocked without a bow');
+  assertEqual(noBow.reason, 'needs discovery: hasBow', 'arrows block names the missing bow');
+  s.skills.addXp('hunting', 1000);
+  assertEqual(s.skills.unlock('hunting', 'tracking').ok, true, 'tracking unlocks with a point');
+  assertEqual(s.skills.unlock('hunting', 'stealth').ok, true, 'stealth unlocks after tracking');
+  assertEqual(s.skills.unlock('hunting', 'bow').ok, true, 'bow unlocks after stealth with two points');
+  const made = s.crafting.craft('bow');
+  assertEqual(made.ok, true, 'bow recipe crafts after the bow skill unlock');
+  assertEqual(s.state.flags.hasBow, true, 'bow craft sets hasBow flag');
+  s.inventory.add('wood', 1);
+  s.inventory.add('fibre', 1);
+  const arrows = s.crafting.craft('arrows');
+  assertEqual(arrows.ok, true, 'arrows craft once a bow is held');
+  assertEqual(s.inventory.qty('arrow'), 3, 'arrows craft adds 3 arrows');
+}
+
+// Tracking sets the footprint flag, hunting drops meat, hide, bone,
+// and butchery adds 1 meat and 1 hide.
+{
+  const s = freshSystems();
+  const tracked = s.hunting.trackAnimal();
+  assertEqual(tracked.ok, true, 'tracking an animal succeeds');
+  assertEqual(s.state.flags.trackedAnimal, true, 'tracking sets the footprint flag');
+  assertEqual(s.state.skills.hunting.xp, 10, 'tracking grants 10 hunting xp');
+  const noWeapon = s.hunting.huntAnimal('rabbit', 'spear');
+  assertEqual(noWeapon.ok, false, 'hunting fails without a spear');
+  assertEqual(noWeapon.reason, 'needs a wooden spear', 'hunt failure names the missing spear');
+  s.state.flags.hasSpear = true;
+  const kill = s.hunting.huntAnimal('rabbit', 'spear');
+  assertEqual(kill.ok, true, 'spear hunt succeeds with a spear held');
+  assertEqual(kill.drops.meat, 1, 'rabbit drops 1 meat');
+  assertEqual(kill.drops.hide, 1, 'rabbit drops 1 hide');
+  assertEqual(kill.drops.bone, 1, 'rabbit drops 1 bone');
+  assertEqual(s.inventory.qty('meat_raw'), 1, 'rabbit hunt adds 1 raw meat');
+  assertEqual(s.inventory.qty('hide'), 1, 'rabbit hunt adds 1 hide');
+  assertEqual(s.state.flags.animalsHunted, 1, 'rabbit hunt counts one animal hunted');
+  s.skills.addXp('hunting', 1000);
+  assertEqual(s.skills.unlock('hunting', 'tracking').ok, true, 'tracking unlocks for the butchery check');
+  assertEqual(s.skills.unlock('hunting', 'butchery').ok, true, 'butchery unlocks after tracking');
+  const deer = s.hunting.huntAnimal('deer', 'spear');
+  assertEqual(deer.ok, true, 'deer hunt succeeds with butchery unlocked');
+  assertEqual(deer.drops.meat, 4, 'butchery adds 1 meat to deer drops');
+  assertEqual(deer.drops.hide, 3, 'butchery adds 1 hide to deer drops');
+  assertEqual(deer.drops.bone, 2, 'butchery leaves deer bone drops unchanged');
+}
+
+// Stealth halves the stamina cost of a hunt, trapper removes the
+// cost on passive prey but never on dangerous prey.
+{
+  const s = freshSystems();
+  s.state.flags.hasSpear = true;
+  s.state.player.stamina = 5;
+  const tired = s.hunting.huntAnimal('rabbit', 'spear');
+  assertEqual(tired.ok, false, 'spear hunt fails with only 5 stamina');
+  assertEqual(tired.reason, 'needs 10 stamina, has 5', 'stamina failure names the cost and the stamina held');
+  s.skills.addXp('hunting', 1000);
+  s.skills.unlock('hunting', 'tracking');
+  s.skills.unlock('hunting', 'stealth');
+  const quiet = s.hunting.huntAnimal('rabbit', 'spear');
+  assertEqual(quiet.ok, true, 'stealth halves the spear stamina cost to 5');
+  assertEqual(s.state.player.stamina, 0, 'stealth hunt spends the remaining 5 stamina');
+}
+{
+  const s = freshSystems();
+  s.state.flags.hasSpear = true;
+  s.state.player.stamina = 5;
+  s.skills.addXp('hunting', 1000);
+  s.skills.unlock('hunting', 'tracking');
+  s.skills.unlock('hunting', 'stealth');
+  s.skills.unlock('hunting', 'trapper');
+  const trapped = s.hunting.huntAnimal('rabbit', 'spear');
+  assertEqual(trapped.ok, true, 'trapper hunt of passive prey costs no stamina');
+  assertEqual(s.state.player.stamina, 5, 'trapper hunt spends no stamina on passive prey');
+  s.state.player.stamina = 4;
+  const boar = s.hunting.huntAnimal('boar', 'spear');
+  assertEqual(boar.ok, false, 'trapper never zeroes the cost on dangerous prey');
+  assertEqual(boar.reason, 'needs 5 stamina, has 4', 'dangerous hunt failure names the stealth-halved cost');
+}
+
+// Raw meat harms, cooked meat restores hunger. Cooking needs fire,
+// tanning needs fire, leather clothing halves warmth drain.
+{
+  const s = freshSystems();
+  s.state.player.hunger = 50;
+  s.state.player.health = 80;
+  s.inventory.add('meat_raw', 1);
+  const blocked = s.crafting.craft('cooked-meat');
+  assertEqual(blocked.ok, false, 'cooking meat blocked before fire discovery');
+  assertEqual(blocked.reason, 'needs discovery: hasFire', 'cooking block names the missing discovery');
+  const raw = s.survival.eatMeat('meat_raw');
+  assertEqual(raw.ok, true, 'eating raw meat succeeds but harms');
+  assertEqual(s.state.player.hunger, 40, 'raw meat costs 10 hunger');
+  assertEqual(s.state.player.health, 75, 'raw meat costs 5 health');
+  s.state.flags.hasFire = true;
+  s.inventory.add('meat_raw', 1);
+  const made = s.crafting.craft('cooked-meat');
+  assertEqual(made.ok, true, 'cooked meat crafts at a campfire');
+  assertEqual(s.inventory.qty('meat_cooked'), 1, 'cooking adds 1 cooked meat');
+  assertEqual(s.state.flags.meatCooked, 1, 'cooking counts one cooked meal');
+  const cooked = s.survival.eatMeat('meat_cooked');
+  assertEqual(cooked.ok, true, 'eating cooked meat succeeds');
+  assertEqual(s.state.player.hunger, 70, 'cooked meat restores 30 hunger');
+  assertEqual(s.state.player.health, 75, 'cooked meat costs no health');
+}
+{
+  const s = freshSystems();
+  s.state.flags.hasFire = true;
+  s.inventory.add('hide', 1);
+  const tanned = s.crafting.craft('leather');
+  assertEqual(tanned.ok, true, 'hide tans into leather at the campfire');
+  assertEqual(s.inventory.qty('leather'), 1, 'tanning adds 1 leather');
+  s.inventory.add('leather', 1);
+  const clothed = s.crafting.craft('leather-clothing');
+  assertEqual(clothed.ok, true, 'leather clothing crafts from 2 leather');
+  assertEqual(s.state.flags.hasLeatherClothing, true, 'leather clothing sets the warmth flag');
+  s.state.flags.hasFire = false;
+  s.state.player.warmth = 100;
+  s.survival.tick(100);
+  assertEqual(s.state.player.warmth, 99.5, 'leather clothing halves warmth drain over 100 seconds');
+}
+{
+  const s = freshSystems();
+  s.state.flags.hasBoneKnife = false;
+  s.inventory.add('bone', 1);
+  s.inventory.add('wood', 1);
+  const knife = s.crafting.craft('bone-knife');
+  assertEqual(knife.ok, true, 'bone knife crafts from bone and wood');
+  assertEqual(s.state.flags.hasBoneKnife, true, 'bone knife sets hasBoneKnife flag');
+}
+
+// Hunting quest chain advances in order after fire discovery.
+{
+  const s = freshSystems();
+  s.inventory.add('wood', 2);
+  s.inventory.add('fibre', 3);
+  s.inventory.add('stone', 1);
+  s.state.flags.hasAxe = true;
+  s.state.flags.woodChopped = 10;
+  s.state.flags.hasFire = true;
+  s.state.flags.hasSpear = true;
+  s.state.flags.trackedAnimal = true;
+  s.state.flags.animalsHunted = 1;
+  s.state.flags.meatCooked = 1;
+  s.state.flags.hasLeatherClothing = true;
+  s.state.flags.dangerousHunted = 1;
+  let advanced = 0;
+  for (let i = 0; i < 12; i++) {
+    if (s.quests.advance()) advanced += 1;
+    else break;
+  }
+  assertEqual(advanced, 12, 'quest chain advances through all early and hunting quests');
+  assertEqual(s.quests.isDone('craft-spear'), true, 'craft spear quest is done');
+  assertEqual(s.quests.isDone('track-animal'), true, 'track animal quest is done');
+  assertEqual(s.quests.isDone('hunt-first'), true, 'hunt first animal quest is done');
+  assertEqual(s.quests.isDone('cook-meat'), true, 'cook meat quest is done');
+  assertEqual(s.quests.isDone('craft-leather-clothing'), true, 'craft leather clothing quest is done');
+  assertEqual(s.quests.isDone('hunt-dangerous'), true, 'hunt dangerous animal quest is done');
+  assertEqual(s.quests.current(), 'build-lean-to', 'next quest after the hunting chain is build a lean-to');
 }
 
 console.log('---');

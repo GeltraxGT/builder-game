@@ -1,15 +1,26 @@
 // Animal state machine. Pure functions over plain records. No THREE.
-// States: idle, wander, graze, flee, chase. This is the domain model, so
-// the rules live here and the mesh code in index.js only renders them.
+// States: idle, wander, graze, flee, chase, alert, attack. This is the
+// domain model, so the rules live here and the mesh code in index.js only
+// renders them.
 //
 // Animal record: { id, species, state, stateTime, pos: {x, y, z},
 //   target: {x, z} | null, heading, phase, def } where def is the species
 // row from species.js.
 //
-// Context: { dt, playerPos: {x, z} | null, playerSpeed, attacked, rng,
-//   walkable(x, z), home: {x, z, r} }. walkable defaults to always true.
-// rng defaults to Math.random. attacked is set by the caller for one tick
-// when this animal was hit.
+// Context: { dt, playerPos: {x, z} | null, playerSpeed, playerCrouch,
+//   attacked, missedHit, rng, walkable(x, z), home: {x, z, r},
+//   damageToPlayer }. walkable defaults to always true. rng defaults to
+//   Math.random. attacked is set by the caller for one tick when this
+//   animal was hit. missedHit is set for one tick when a weapon missed
+//   nearby. damageToPlayer is a number the caller reads after the tick.
+//   The machine adds to it when a dangerous animal lands a hit. It never
+//   writes health itself.
+//
+// Alert. An animal that notices the player inside alertRadius stops and
+// watches for a short time. A crouched player is noticed later: crouch
+// halves the alert and flee radii. A fast approach or a missed hit ends
+// the alert early. Passive and skittish species flee. Dangerous species
+// chase, then attack inside attackRange.
 //
 // Wandering uses a NavMesh-lite simplification, stated plainly. There is no
 // navmesh. A wander target is picked inside the home radius, the animal
@@ -19,8 +30,10 @@
 
 export const IDLE_TIME = [2, 5];
 export const GRAZE_TIME = [3, 6];
+export const ALERT_TIME = [1.5, 2.5];
 export const FLEE_TIME = 3;
 export const CHASE_TIME = 3;
+export const ATTACK_TIME = 4;
 export const MAX_SLOPE = 1.5;
 
 function pickTime(rng, [lo, hi]) {
@@ -35,6 +48,17 @@ function fleeRadiusFor(animal, playerSpeed) {
   const def = animal.def;
   if (def.approachableSlow && playerSpeed < 1.5) return def.slowRadius;
   return def.fleeRadius;
+}
+
+// Effective detection radii. Crouch halves both, so a crouched player is
+// noticed later and can come closer before the animal flees.
+function radiiFor(animal, playerSpeed, crouched) {
+  const def = animal.def;
+  const k = crouched ? 0.5 : 1;
+  return {
+    flee: fleeRadiusFor(animal, playerSpeed) * k,
+    alert: (def.alertRadius || def.fleeRadius * 1.6) * k,
+  };
 }
 
 // Move one step toward (tx, tz). Returns 'moved', 'arrived', or 'blocked'.
@@ -61,6 +85,28 @@ function pickWanderTarget(animal, ctx) {
   return { x: home.x + Math.cos(a) * r, z: home.z + Math.sin(a) * r };
 }
 
+function enterAlert(animal, rng) {
+  animal.state = 'alert';
+  animal.stateTime = 0;
+  animal.alertFor = pickTime(rng, ALERT_TIME);
+}
+
+function enterFlee(animal) {
+  animal.state = 'flee';
+  animal.stateTime = 0;
+}
+
+function enterChase(animal) {
+  animal.state = 'chase';
+  animal.stateTime = 0;
+}
+
+function enterAttack(animal) {
+  animal.state = 'attack';
+  animal.stateTime = 0;
+  animal.attackIn = 0;
+}
+
 // One tick. Mutates the animal record. Returns a list of event strings
 // such as 'flee' or 'graze' for the caller to render or log.
 export function stepAnimal(animal, ctx) {
@@ -70,25 +116,40 @@ export function stepAnimal(animal, ctx) {
   animal.stateTime = (animal.stateTime || 0) + dt;
 
   const playerPos = ctx.playerPos || null;
-  if (playerPos) {
+  const dangerous = animal.def.temperament === 'dangerous';
+  if (playerPos && (animal.state === 'idle' || animal.state === 'wander' || animal.state === 'graze')) {
     const d = dist2d(animal.pos.x, animal.pos.z, playerPos.x, playerPos.z);
-    const radius = fleeRadiusFor(animal, ctx.playerSpeed || 0);
-    if (animal.state !== 'flee' && animal.state !== 'chase') {
-      if (ctx.attacked) {
-        if (animal.def.chaseOnAttack) {
-          animal.state = 'chase';
-          animal.stateTime = 0;
-          events.push('chase');
-        } else {
-          animal.state = 'flee';
-          animal.stateTime = 0;
-          events.push('flee');
-        }
-      } else if (d < radius) {
-        animal.state = 'flee';
-        animal.stateTime = 0;
+    const radii = radiiFor(animal, ctx.playerSpeed || 0, !!ctx.playerCrouch);
+    if (ctx.attacked) {
+      if (animal.def.chaseOnAttack || dangerous) {
+        enterChase(animal);
+        events.push('chase');
+      } else {
+        enterFlee(animal);
         events.push('flee');
       }
+    } else if (ctx.missedHit && d < radii.alert * 1.5) {
+      if (dangerous) {
+        enterChase(animal);
+        events.push('chase');
+      } else {
+        enterFlee(animal);
+        events.push('flee');
+      }
+    } else if (dangerous) {
+      if (d <= animal.def.attackRange) {
+        enterAttack(animal);
+        events.push('attack');
+      } else if (d < radii.alert) {
+        enterAlert(animal, rng);
+        events.push('alert');
+      }
+    } else if (d < radii.flee) {
+      enterFlee(animal);
+      events.push('flee');
+    } else if (d < radii.alert) {
+      enterAlert(animal, rng);
+      events.push('alert');
     }
   }
 
@@ -133,6 +194,49 @@ export function stepAnimal(animal, ctx) {
       }
       break;
     }
+    case 'alert': {
+      if (!playerPos) {
+        animal.state = 'idle';
+        animal.stateTime = 0;
+        animal.idleFor = pickTime(rng, IDLE_TIME);
+        events.push('idle');
+        break;
+      }
+      animal.heading = Math.atan2(playerPos.x - animal.pos.x, playerPos.z - animal.pos.z);
+      const d = dist2d(animal.pos.x, animal.pos.z, playerPos.x, playerPos.z);
+      const radii = radiiFor(animal, ctx.playerSpeed || 0, !!ctx.playerCrouch);
+      if (dangerous) {
+        if (d <= animal.def.attackRange) {
+          enterAttack(animal);
+          events.push('attack');
+        } else if (d < radii.flee) {
+          enterChase(animal);
+          events.push('chase');
+        } else if (d > radii.alert) {
+          animal.state = 'idle';
+          animal.stateTime = 0;
+          animal.idleFor = pickTime(rng, IDLE_TIME);
+          events.push('idle');
+        } else if (animal.stateTime > animal.alertFor) {
+          enterChase(animal);
+          events.push('chase');
+        }
+      } else {
+        if (d < radii.flee) {
+          enterFlee(animal);
+          events.push('flee');
+        } else if (d > radii.alert) {
+          animal.state = 'idle';
+          animal.stateTime = 0;
+          animal.idleFor = pickTime(rng, IDLE_TIME);
+          events.push('idle');
+        } else if (animal.stateTime > animal.alertFor) {
+          enterFlee(animal);
+          events.push('flee');
+        }
+      }
+      break;
+    }
     case 'flee': {
       if (playerPos) {
         const dx = animal.pos.x - playerPos.x;
@@ -156,12 +260,45 @@ export function stepAnimal(animal, ctx) {
     }
     case 'chase': {
       if (playerPos) {
+        const d = dist2d(animal.pos.x, animal.pos.z, playerPos.x, playerPos.z);
+        if (dangerous && d <= animal.def.attackRange) {
+          enterAttack(animal);
+          events.push('attack');
+          break;
+        }
         stepToward(animal, playerPos.x, playerPos.z, animal.def.chaseSpeed, dt, ctx);
       }
       if (animal.stateTime > CHASE_TIME) {
-        animal.state = 'flee';
-        animal.stateTime = 0;
+        enterFlee(animal);
         events.push('flee');
+      }
+      break;
+    }
+    case 'attack': {
+      if (!playerPos) {
+        animal.state = 'idle';
+        animal.stateTime = 0;
+        animal.idleFor = pickTime(rng, IDLE_TIME);
+        events.push('idle');
+        break;
+      }
+      const d = dist2d(animal.pos.x, animal.pos.z, playerPos.x, playerPos.z);
+      animal.heading = Math.atan2(playerPos.x - animal.pos.x, playerPos.z - animal.pos.z);
+      if (d > animal.def.attackRange * 2.5) {
+        enterFlee(animal);
+        events.push('flee');
+        break;
+      }
+      if (animal.stateTime > ATTACK_TIME) {
+        enterFlee(animal);
+        events.push('flee');
+        break;
+      }
+      animal.attackIn = (animal.attackIn || 0) + dt;
+      if (animal.attackIn >= animal.def.attackCooldownSec) {
+        animal.attackIn = 0;
+        ctx.damageToPlayer = (ctx.damageToPlayer || 0) + animal.def.attackDamage;
+        events.push('attack-hit');
       }
       break;
     }
@@ -186,6 +323,8 @@ export function freshAnimal(id, species, def, x, z, y, rng) {
     stateTime: 0,
     idleFor: pickTime(r, IDLE_TIME),
     grazeFor: pickTime(r, GRAZE_TIME),
+    alertFor: pickTime(r, ALERT_TIME),
+    attackIn: 0,
     pos: { x, y, z },
     target: null,
     heading: r() * Math.PI * 2,

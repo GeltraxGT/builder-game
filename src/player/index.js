@@ -18,6 +18,13 @@
 // world.bus, in that order. With no bus, events are dropped silently and
 // the inventory still updates.
 //
+// Hunting. Stage 2b. spearAttack is short range and always hits in range.
+// bowAttack reaches 18 m, consumes one arrow per shot, and hits on a roll
+// against the hunting skill level. Both cost stamina. Crouch (C key) moves
+// at 45 percent speed and halves animal detection radii. Sprinting is the
+// stamina cost of chasing. Weapon math lives in weapons.js. Damage reaches
+// the herd through opts.animals, or goes out as an attack-hit event.
+//
 // THREE is optional. Pass opts.THREE to get real meshes. Without it the
 // controller builds stub meshes with the same position and rotation fields,
 // so the logic runs in plain node for tests. A custom mesh comes from
@@ -25,6 +32,7 @@
 
 import { applyGatherHit, freshProgress, gatherRule, staminaCostFor, cooldownFor } from './gather.js';
 import { freshPose, stepWalk, startPunch, stepPunch, applyPose } from './animation.js';
+import { weaponDef, ownsWeapon, rollHit, CROUCH_SPEED_FACTOR } from './weapons.js';
 
 export const WALK_SPEED = 4;
 export const SPRINT_SPEED = 7;
@@ -192,11 +200,15 @@ export function createPlayer(scene, state, world, opts = {}) {
 
   const pose = freshPose();
   const progressByNode = new Map();
+  const attackCooldowns = new Map();
+  const rng = opts.rng || Math.random;
   let yaw = opts.yaw || 0;
   let pitch = opts.pitch || 0.15;
   let time = 0;
   let lastHitAt = -Infinity;
   let lastSprintAt = -Infinity;
+  let crouched = false;
+  let noise = 0;
 
   function hasAxe() {
     return state.flags.hasAxe === true;
@@ -296,9 +308,12 @@ export function createPlayer(scene, state, world, opts = {}) {
     }
     const len = Math.hypot(mx, mz);
     const moving = len > 0.01;
-    const wantSprint = keyDown(keys, ['ShiftLeft', 'ShiftRight', 'shift', 'sprint']) || input.sprint === true;
+    crouched = keyDown(keys, ['KeyC', 'c', 'ControlLeft', 'ControlRight', 'crouch']) || input.crouch === true;
+    state.player.crouched = crouched;
+    const wantSprint = (keyDown(keys, ['ShiftLeft', 'ShiftRight', 'shift', 'sprint']) || input.sprint === true) && !crouched;
     const sprinting = moving && wantSprint && state.player.stamina > 0;
-    const speed = sprinting ? SPRINT_SPEED : WALK_SPEED;
+    const speed = crouched ? WALK_SPEED * CROUCH_SPEED_FACTOR : (sprinting ? SPRINT_SPEED : WALK_SPEED);
+    noise = crouched ? (moving ? 0.5 : 0) : (sprinting ? 2 : (moving ? 1 : 0));
     if (moving) {
       const nx = mx / (len || 1);
       const nz = mz / (len || 1);
@@ -347,12 +362,72 @@ export function createPlayer(scene, state, world, opts = {}) {
       }
     }
 
-    if (input.attack) {
+    if (input.weaponAttack) {
+      attack(input.weaponAttack);
+    } else if (input.attack) {
       const target = nearestGatherable(GATHER_RANGE);
       if (target) gather(target);
       else emit(bus, 'player-attack', { pos: { ...pos }, range: GATHER_RANGE });
     }
-    return { pos: { ...pos }, stamina: state.player.stamina, yaw, sprinting, moving };
+    return { pos: { ...pos }, stamina: state.player.stamina, yaw, sprinting, moving, crouched, noise };
+  }
+
+  // Hunting attack. Spear is short range and always hits in range. Bow
+  // reaches 18 m, consumes one arrow per shot, and hits on a roll against
+  // the bow skill. target is an animal record with a pos, or null to pick
+  // the nearest animal from opts.animals. A shot with no target in range
+  // is a miss. It still costs stamina and alerts nearby animals.
+  function nearestAnimal(maxDist) {
+    const herd = opts.animals;
+    if (!herd || !Array.isArray(herd.animals)) return null;
+    let best = null;
+    let bestD = maxDist;
+    for (const a of herd.animals) {
+      if (!a || !a.pos) continue;
+      const d = Math.hypot(a.pos.x - pos.x, a.pos.z - pos.z);
+      if (d < bestD) { best = a; bestD = d; }
+    }
+    return best;
+  }
+
+  function attack(weapon, target) {
+    const def = weaponDef(weapon);
+    if (!def) return { ok: false, hit: false, damage: 0, reason: 'unknown-weapon' };
+    if (!ownsWeapon(state, weapon)) return { ok: false, hit: false, damage: 0, reason: `no-${weapon}` };
+    if (state.player.stamina < def.stamina) return { ok: false, hit: false, damage: 0, reason: 'exhausted' };
+    const lastAt = attackCooldowns.get(weapon) ?? -Infinity;
+    if (time - lastAt < def.cooldownSec) return { ok: false, hit: false, damage: 0, reason: 'cooling-down' };
+    if (def.arrows && (state.inv[def.arrows] || 0) <= 0) {
+      return { ok: false, hit: false, damage: 0, reason: 'no-arrows' };
+    }
+    const resolved = target || nearestAnimal(def.range);
+    state.player.stamina = Math.max(0, state.player.stamina - def.stamina);
+    attackCooldowns.set(weapon, time);
+    if (def.arrows) state.inv[def.arrows] -= 1;
+    startPunch(pose);
+    emit(bus, 'player-attack', { weapon, pos: { ...pos }, range: def.range });
+    if (!resolved) {
+      emit(bus, 'attack-miss', { weapon, pos: { ...pos }, range: def.range });
+      return { ok: true, hit: false, damage: 0, reason: 'miss' };
+    }
+    const p = resolved.pos;
+    const dist = Math.hypot(p.x - pos.x, p.z - pos.z);
+    if (dist > def.range) {
+      emit(bus, 'attack-miss', { weapon, pos: { ...pos }, range: def.range });
+      return { ok: true, hit: false, damage: 0, reason: 'miss' };
+    }
+    const hit = rollHit(weapon, state, rng());
+    if (!hit) {
+      emit(bus, 'attack-miss', { weapon, pos: { ...pos }, range: def.range, targetId: resolved.id });
+      return { ok: true, hit: false, damage: 0, reason: 'miss', targetId: resolved.id };
+    }
+    if (opts.animals && typeof opts.animals.damage === 'function' && opts.animals.animals.includes(resolved)) {
+      const outcome = opts.animals.damage(resolved, def.damage);
+      emit(bus, 'attack-hit', { weapon, targetId: resolved.id, damage: def.damage, down: outcome.down });
+      return { ok: true, hit: true, damage: def.damage, reason: 'hit', targetId: resolved.id, down: outcome.down };
+    }
+    emit(bus, 'attack-hit', { weapon, targetId: resolved.id, damage: def.damage });
+    return { ok: true, hit: true, damage: def.damage, reason: 'hit', targetId: resolved.id };
   }
 
   function dispose() {
@@ -366,8 +441,13 @@ export function createPlayer(scene, state, world, opts = {}) {
     get stamina() { return state.player.stamina; },
     get yaw() { return yaw; },
     get pitch() { return pitch; },
+    get crouched() { return crouched; },
+    get noise() { return noise; },
     update,
     gather,
+    attack,
+    spearAttack: (target) => attack('spear', target),
+    bowAttack: (target) => attack('bow', target),
     findTarget: nearestGatherable,
     listGatherables,
     dispose,

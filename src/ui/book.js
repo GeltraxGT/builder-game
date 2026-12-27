@@ -1,0 +1,282 @@
+// The Codex. The skill tree presented as an in-game book, not a flat panel.
+// The flat skill data model underneath stays in data.js and in the systems
+// skill tables. This file is only the presentation: chapters, pages, XP
+// progress, a recipes section, and a bestiary.
+// Safe-open: the book never claims to pause the game. The world keeps
+// moving while the player reads, and the header says so. A Pause button
+// opens the pause panel instead.
+import { BESTIARY, RECIPES, SKILL_TREES, TREE_CATALOG, formatCost, hasSkill, resourceName, skillPoints } from './data.js';
+import { animateIn, flipPage, pulse } from './motion.js';
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function button(label, onClick, cls = 'bg-btn') {
+  const btn = el('button', cls, label);
+  btn.type = 'button';
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+const CHAPTERS = [
+  { id: 'cover', name: 'Cover', icon: '📖' },
+  ...TREE_CATALOG.map((t) => ({ id: t.id, name: t.name, icon: t.icon })),
+  { id: 'recipes', name: 'Recipes', icon: '📜' },
+  { id: 'bestiary', name: 'Bestiary', icon: '🐾' },
+];
+
+function treeState(state, tree) {
+  return (state && state.skills && state.skills[tree]) || { xp: 0, level: 0, points: 0, unlocked: [] };
+}
+
+function nextXpThreshold(state, tree, skillsApi) {
+  const level = treeState(state, tree).level || 0;
+  if (skillsApi && typeof skillsApi.xpForLevel === 'function') return skillsApi.xpForLevel(level + 1);
+  return 100 * (level + 1);
+}
+
+export function createBook(root, state, systems, callbacks) {
+  const overlay = el('div', 'bg-book-overlay');
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Codex');
+  const book = el('div', 'bg-book');
+  const head = el('div', 'bg-book-head');
+  head.append(el('h2', 'bg-book-title', 'The Codex'));
+  head.append(el('p', 'bg-book-safe', 'The world keeps moving while you read. Close with Esc or J to return.'));
+  const pauseBtn = button('⏸ Pause game', () => { callbacks.openPause(); }, 'bg-btn bg-close');
+  const closeBtn = button('✕ Close', () => close(), 'bg-btn bg-close');
+  closeBtn.setAttribute('aria-label', 'Close the codex');
+  head.append(pauseBtn, closeBtn);
+  book.append(head);
+
+  const tabs = el('div', 'bg-book-tabs');
+  CHAPTERS.forEach((chapter) => {
+    tabs.append(button(`${chapter.icon} ${chapter.name}`, () => open(chapter.id), 'bg-btn bg-chip'));
+  });
+  book.append(tabs);
+
+  const spread = el('div', 'bg-book-spread');
+  const leftPage = el('div', 'bg-book-page bg-book-left');
+  const rightPage = el('div', 'bg-book-page bg-book-right');
+  spread.append(leftPage, rightPage);
+  book.append(spread);
+
+  const nav = el('div', 'bg-book-nav');
+  const prevBtn = button('← Previous page', () => step(-1), 'bg-btn');
+  const pageLabel = el('span', 'bg-book-page-label', 'Cover');
+  const nextBtn = button('Next page →', () => step(1), 'bg-btn');
+  nav.append(prevBtn, pageLabel, nextBtn);
+  book.append(nav);
+  overlay.append(book);
+  root.append(overlay);
+
+  let current = 'cover';
+  let openState = false;
+
+  function chapterIndex(id) {
+    return CHAPTERS.findIndex((c) => c.id === id);
+  }
+
+  function step(direction) {
+    const next = CHAPTERS[(chapterIndex(current) + direction + CHAPTERS.length) % CHAPTERS.length];
+    open(next.id, direction);
+  }
+
+  function markTabs() {
+    Array.from(tabs.children).forEach((tab, i) => tab.classList.toggle('is-active', CHAPTERS[i].id === current));
+    pageLabel.textContent = CHAPTERS[chapterIndex(current)].name;
+  }
+
+  function nodeCard(node, treeId) {
+    const skillsApi = systems && systems.skills;
+    const t = treeState(state, treeId);
+    const isUnlocked = skillsApi && typeof skillsApi.has === 'function' ? skillsApi.has(treeId, node.id) : (t.unlocked || []).includes(node.id);
+    const reqMet = (node.requires || []).every((id) => (skillsApi && typeof skillsApi.has === 'function' ? skillsApi.has(treeId, id) : (t.unlocked || []).includes(id)));
+    const points = skillPoints(state);
+    const card = el('div', 'bg-card bg-skill');
+    if (isUnlocked) card.classList.add('is-unlocked');
+    card.append(el('div', 'bg-card-name', `${node.name}  (${node.cost} pt${node.cost === 1 ? '' : 's'})`));
+    card.append(el('div', 'bg-card-sub', node.desc || ''));
+    if (node.effect) card.append(el('div', 'bg-card-sub', `Unlocks: ${node.effect}`));
+    if (node.merits && node.merits.length) {
+      const merits = el('ul', 'bg-merits');
+      node.merits.forEach((m) => merits.append(el('li', '', `+ ${m}`)));
+      card.append(el('div', 'bg-card-sub', 'Merits:'), merits);
+    }
+    if (node.demerits && node.demerits.length) {
+      const demerits = el('ul', 'bg-demerits');
+      node.demerits.forEach((m) => demerits.append(el('li', '', `- ${m}`)));
+      card.append(el('div', 'bg-card-sub', 'Demerits:'), demerits);
+    }
+    if (isUnlocked) {
+      card.append(el('div', 'bg-unlocked', 'Learned'));
+    } else if (!reqMet) {
+      card.append(el('div', 'bg-locked', `Locked: requires ${(node.requires || []).join(', ')}`));
+    } else if (Number(points) < Number(node.cost || 0)) {
+      card.append(el('div', 'bg-locked', `Locked: needs ${node.cost} skill point${node.cost === 1 ? '' : 's'}`));
+    } else {
+      card.append(button('Learn', () => {
+        let ok = true;
+        let failReason = '';
+        if (skillsApi && typeof skillsApi.unlock === 'function') {
+          const result = skillsApi.unlock(treeId, node.id);
+          ok = Boolean(result && result.ok);
+          failReason = result && result.reason ? result.reason : '';
+        } else {
+          const treeData = state.skills[treeId] || { xp: 0, level: 0, points: 0, unlocked: [] };
+          treeData.unlocked = [...(treeData.unlocked || []), node.id];
+          treeData.points = Math.max(0, Number(treeData.points || 0) - Number(node.cost || 0));
+          state.skills[treeId] = treeData;
+        }
+        callbacks.toast(ok ? `Learned ${node.name}.` : `Cannot learn: ${failReason}`);
+        if (ok) pulse(card, 'good');
+        render();
+      }));
+    }
+    return card;
+  }
+
+  function renderTreePage(treeId) {
+    const tree = SKILL_TREES[treeId];
+    const skillsApi = systems && systems.skills;
+    const t = treeState(state, treeId);
+    const threshold = nextXpThreshold(state, treeId, skillsApi);
+    const pct = threshold > 0 ? Math.min(100, Math.round((Number(t.xp || 0) / threshold) * 100)) : 0;
+    leftPage.replaceChildren();
+    leftPage.append(el('h3', 'bg-tree-title', `${tree ? tree.icon : ''} ${tree ? tree.name : treeId}`));
+    leftPage.append(el('p', 'bg-card-sub', `Level ${t.level || 0}. ${t.xp || 0} XP of ${threshold} to the next level.`));
+    const catalog = TREE_CATALOG.find((x) => x.id === treeId);
+    if (catalog) leftPage.append(el('p', 'bg-card-sub', catalog.desc));
+    const track = el('div', 'bg-bar-track');
+    const fill = el('div', 'bg-bar-fill');
+    fill.style.width = `${pct}%`;
+    track.append(fill);
+    leftPage.append(track);
+    leftPage.append(el('p', 'bg-card-sub', `Skill points in this tree: ${t.points || 0}. Points in all trees: ${skillPoints(state)}.`));
+    leftPage.append(el('p', 'bg-card-sub', 'Learned nodes stay learned. Locked nodes name their requirement.'));
+    if (treeId === 'hunting' && !(skillsApi && typeof skillsApi.nodesFor === 'function' && skillsApi.nodesFor('hunting'))) {
+      leftPage.append(el('p', 'bg-warning', 'The hunting skill tree has not landed in the systems lane yet. These nodes are shown from the book data and cannot be learned until it does.'));
+    }
+    rightPage.replaceChildren();
+    const nodes = (skillsApi && typeof skillsApi.nodesFor === 'function' && skillsApi.nodesFor(treeId).length) ? skillsApi.nodesFor(treeId) : (tree ? tree.nodes : []);
+    if (!nodes.length) {
+      const catalog = TREE_CATALOG.find((t) => t.id === treeId);
+      rightPage.append(el('p', 'bg-card-sub', catalog ? catalog.desc : ''));
+      rightPage.append(el('p', 'bg-card-sub', 'XP is earned by doing. This tree levels up on its own as you practise it.'));
+      rightPage.append(el('p', 'bg-locked', 'No skills designed for this chapter yet. The coordinator designs this tree next.'));
+      return;
+    }
+    nodes.forEach((node, i) => {
+      const card = nodeCard(node, treeId);
+      card.dataset.stagger = '';
+      rightPage.append(card);
+      animateIn(card, i);
+    });
+  }
+
+  function renderRecipesPage() {
+    leftPage.replaceChildren();
+    leftPage.append(el('h3', 'bg-tree-title', '📜 Recipes'));
+    leftPage.append(el('p', 'bg-card-sub', 'Every recipe you have discovered. A recipe is discovered when its skill is learned, or when it needs no skill. Undiscovered recipes name the skill that unlocks them.'));
+    const crafting = systems && systems.crafting;
+    const recipes = (crafting && typeof crafting.list === 'function') ? crafting.list() : RECIPES;
+    const discovered = recipes.filter((r) => !r.needsSkill || hasSkill(state, r.needsSkill.tree, r.needsSkill.node));
+    leftPage.append(el('p', 'bg-card-sub', `${discovered.length} of ${recipes.length} recipes discovered.`));
+    rightPage.replaceChildren();
+    recipes.forEach((recipe, i) => {
+      const isDiscovered = !recipe.needsSkill || hasSkill(state, recipe.needsSkill.tree, recipe.needsSkill.node);
+      const card = el('div', 'bg-card');
+      card.dataset.stagger = '';
+      if (!isDiscovered) card.classList.add('is-locked');
+      card.append(el('div', 'bg-card-name', recipe.name));
+      if (isDiscovered) {
+        card.append(el('div', 'bg-card-sub', `Needs: ${formatCost(recipe.needs)}`));
+        if (recipe.unlocks) card.append(el('div', 'bg-card-sub', `Unlocks: ${recipe.unlocks}`));
+        card.append(el('div', 'bg-card-sub', `Time: ${recipe.timeSec || 0}s`));
+      } else {
+        card.append(el('div', 'bg-locked', `Undiscovered: learn ${recipe.needsSkill.tree}:${recipe.needsSkill.node}`));
+      }
+      rightPage.append(card);
+      animateIn(card, i);
+    });
+  }
+
+  function renderBestiaryPage() {
+    leftPage.replaceChildren();
+    leftPage.append(el('h3', 'bg-tree-title', '🐾 Bestiary'));
+    leftPage.append(el('p', 'bg-card-sub', 'Animals you have hunted. Drops stay hidden until your first hunt of that species.'));
+    const hunted = (state && state.hunted) || {};
+    const huntedCount = BESTIARY.filter((a) => Number(hunted[a.id] || 0) > 0).length;
+    leftPage.append(el('p', 'bg-card-sub', `${huntedCount} of ${BESTIARY.length} species hunted.`));
+    leftPage.append(el('p', 'bg-card-sub', 'Raw meat harms when eaten. Cook meat at the fire. Hide becomes leather. Bones become better tools.'));
+    rightPage.replaceChildren();
+    BESTIARY.forEach((animal, i) => {
+      const count = Number(hunted[animal.id] || 0);
+      const card = el('div', 'bg-card');
+      card.dataset.stagger = '';
+      card.append(el('div', 'bg-card-name', `${animal.icon} ${animal.name}  ·  ${animal.temperament}`));
+      card.append(el('div', 'bg-card-sub', animal.behaviour));
+      if (!animal.inValley) card.append(el('div', 'bg-locked', 'Not in the valley yet.'));
+      else if (count > 0) {
+        card.append(el('div', 'bg-card-sub', `Hunted: ${count}`));
+        card.append(el('div', 'bg-card-sub', `Drops: meat ${animal.drops.meat}, hide ${animal.drops.hide}, bone ${animal.drops.bone}`));
+      } else {
+        card.append(el('div', 'bg-card-sub', 'Not yet hunted. Drops hidden until your first hunt.'));
+      }
+      rightPage.append(card);
+      animateIn(card, i);
+    });
+  }
+
+  function renderCover() {
+    leftPage.replaceChildren();
+    leftPage.append(el('h3', 'bg-tree-title', '📖 The Codex'));
+    leftPage.append(el('p', 'bg-card-sub', 'Your journal. Skills, recipes, and the animals of the valley, kept in one book.'));
+    leftPage.append(el('p', 'bg-card-sub', `Day ${state && state.day ? state.day : 1}. Skill points: ${skillPoints(state)}.`));
+    rightPage.replaceChildren();
+    rightPage.append(el('h3', 'bg-tree-title', 'Contents'));
+    CHAPTERS.slice(1).forEach((chapter) => {
+      rightPage.append(button(`${chapter.icon} ${chapter.name}`, () => open(chapter.id), 'bg-btn bg-wide'));
+    });
+  }
+
+  function render() {
+    markTabs();
+    if (current === 'cover') renderCover();
+    else if (current === 'recipes') renderRecipesPage();
+    else if (current === 'bestiary') renderBestiaryPage();
+    else renderTreePage(current);
+  }
+
+  function open(chapter = 'cover', direction = 1) {
+    if (CHAPTERS.some((c) => c.id === chapter)) current = chapter;
+    openState = true;
+    overlay.classList.add('is-open');
+    document.body.classList.add('bg-book-open');
+    render();
+    flipPage(spread, direction);
+  }
+
+  function close() {
+    openState = false;
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('bg-book-open');
+  }
+
+  function refresh() {
+    if (openState) render();
+  }
+
+  function onKeyDown(event) {
+    if (!openState || !event) return;
+    if (event.code === 'ArrowRight') { event.preventDefault(); step(1); }
+    if (event.code === 'ArrowLeft') { event.preventDefault(); step(-1); }
+  }
+  document.addEventListener('keydown', onKeyDown);
+
+  return { element: overlay, open, close, refresh, get isOpen() { return openState; }, get chapter() { return current; } };
+}

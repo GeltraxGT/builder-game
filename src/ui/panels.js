@@ -1,0 +1,403 @@
+// Panels: one panel open at a time, so panels never overlap.
+// Each panel renders from GameState plus the optional systems and building
+// arguments passed to createUI. Missing systems fall back to state reads.
+// The build menu is a piece picker only. No house is bought whole.
+import { BUILD_KINDS, BUILD_MODULES, LOCATIONS, QUESTS, RECIPES, RESOURCES, clamp01, formatCost, hasSkill, resourceName } from './data.js';
+import { animateIn, animatePanel, pulse, staggerChildren } from './motion.js';
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function button(label, onClick, cls = 'bg-btn') {
+  const btn = el('button', cls, label);
+  btn.type = 'button';
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+function hasResource(state, id, qty) {
+  return Number((state && state.inv && state.inv[id]) || 0) >= qty;
+}
+
+function skillUnlocked(state, skill) {
+  if (!skill) return true;
+  if (typeof skill === 'string') {
+    return Object.values((state && state.skills) || {}).flatMap((t) => t.unlocked || []).includes(skill);
+  }
+  return hasSkill(state, skill.tree, skill.node);
+}
+
+function lockedReason(state, recipe) {
+  if (recipe.needsFlag && !(state && state.flags && state.flags[recipe.needsFlag])) {
+    return `Locked: discover ${recipe.needsFlag} first`;
+  }
+  if (recipe.needsSkill && !skillUnlocked(state, recipe.needsSkill)) {
+    const s = recipe.needsSkill;
+    return `Locked: needs skill ${typeof s === 'string' ? s : `${s.tree}:${s.node}`}`;
+  }
+  const missing = Object.entries(recipe.needs || {}).filter(([id, qty]) => !hasResource(state, id, qty));
+  if (missing.length) return `Needs ${missing.map(([id, qty]) => `${qty} ${resourceName(id)}`).join(', ')}`;
+  return null;
+}
+
+// Building lane MODULES still carries whole-house entries. The UI picker
+// deliberately excludes kind house and shelter: houses are assembled
+// piece by piece, never bought. Only piece kinds reach the picker.
+const PIECE_KINDS = new Set(['foundation', 'floor', 'wall', 'window', 'door', 'roof', 'stairs', 'pillar', 'beam', 'chimney', 'porch', 'fence', 'garden-bed']);
+
+function pieceModules(building) {
+  const supplied = building && (building.modules || building.list);
+  const list = Array.isArray(supplied) ? supplied : null;
+  if (!list) return BUILD_MODULES;
+  const pieces = list.filter((m) => m && PIECE_KINDS.has(m.kind));
+  if (!pieces.length) return BUILD_MODULES;
+  const byId = new Map(BUILD_MODULES.map((m) => [m.id, m]));
+  return pieces.map((m) => {
+    const extra = byId.get(m.id) || {};
+    return { ...extra, ...m, staminaCost: m.staminaCost ?? extra.staminaCost ?? 10, fireRisk: typeof m.fireRisk === 'number' ? `${m.fireRisk}%` : (m.fireRisk || extra.fireRisk || 'Low') };
+  });
+}
+
+export function createPanels(root, state, systems, building, callbacks) {
+  const overlay = el('div', 'bg-panel-overlay');
+  const panel = el('div', 'bg-panel');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'false');
+  const head = el('div', 'bg-panel-head');
+  const titleEl = el('h2', 'bg-panel-title', 'Panel');
+  const closeBtn = button('✕ Close', () => callbacks.close(), 'bg-btn bg-close');
+  closeBtn.setAttribute('aria-label', 'Close panel');
+  head.append(titleEl, closeBtn);
+  const body = el('div', 'bg-panel-body');
+  panel.append(head, body);
+  overlay.append(panel);
+  root.append(overlay);
+
+  let current = null;
+  let activeKind = 'all';
+  let selectedPiece = 'wood-wall';
+
+  function setTitle(title) { titleEl.textContent = title; }
+
+  function renderInventory() {
+    setTitle('Inventory  [I]');
+    body.replaceChildren();
+    const inv = (state && state.inv) || {};
+    const entries = Object.entries(inv).filter(([, qty]) => Number(qty) > 0);
+    if (!entries.length) {
+      body.append(el('p', 'bg-empty', 'Your pack is empty. Punch a tree, pick up stones, and gather fibre.'));
+      return;
+    }
+    const grid = el('div', 'bg-grid');
+    entries.forEach(([id, qty], i) => {
+      const res = RESOURCES[id] || { name: id, icon: '📦' };
+      const card = el('div', 'bg-card');
+      card.dataset.stagger = '';
+      card.append(el('div', 'bg-card-icon', res.icon));
+      card.append(el('div', 'bg-card-name', res.name));
+      card.append(el('div', 'bg-card-sub', `x${qty}`));
+      grid.append(card);
+      animateIn(card, i);
+    });
+    body.append(grid);
+    const total = entries.reduce((sum, [, qty]) => sum + Number(qty), 0);
+    body.append(el('p', 'bg-note', `${entries.length} item types, ${total} items carried.`));
+  }
+
+  function renderCrafting() {
+    setTitle('Crafting  [C]');
+    body.replaceChildren();
+    const crafting = systems && systems.crafting;
+    const recipes = (crafting && typeof crafting.list === 'function') ? crafting.list() : RECIPES;
+    const list = el('div', 'bg-list');
+    recipes.forEach((recipe, i) => {
+      const check = (crafting && typeof crafting.canCraft === 'function') ? crafting.canCraft(recipe.id) : null;
+      const reason = check ? (check.ok ? null : `Locked: ${check.reason}`) : lockedReason(state, recipe);
+      const card = el('div', 'bg-card bg-recipe');
+      card.dataset.stagger = '';
+      card.append(el('div', 'bg-card-name', recipe.name));
+      card.append(el('div', 'bg-card-sub', `Needs: ${formatCost(recipe.needs)}`));
+      if (recipe.unlocks) card.append(el('div', 'bg-card-sub', `Unlocks: ${recipe.unlocks}`));
+      card.append(el('div', 'bg-card-sub', `Time: ${recipe.timeSec || 0}s`));
+      if (reason) {
+        card.classList.add('is-locked');
+        card.append(el('div', 'bg-locked', reason));
+        const lockedBtn = button('Locked', () => {}, 'bg-btn is-disabled');
+        lockedBtn.disabled = true;
+        card.append(lockedBtn);
+      } else {
+        card.append(button('Craft', () => {
+          let ok = true;
+          let failReason = '';
+          if (crafting && typeof crafting.craft === 'function') {
+            const result = crafting.craft(recipe.id);
+            ok = Boolean(result && result.ok);
+            failReason = result && result.reason ? result.reason : '';
+          } else {
+            Object.entries(recipe.needs || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
+            if (recipe.result && recipe.result.flag) state.flags[recipe.result.flag] = true;
+            else if (recipe.result && recipe.result.resource) state.inv[recipe.result.resource] = Number(state.inv[recipe.result.resource] || 0) + (recipe.result.qty || 1);
+          }
+          if (ok) {
+            pulse(card, 'good');
+            callbacks.toast(`Crafted ${recipe.name}.`);
+          } else {
+            callbacks.toast(`Cannot craft: ${failReason}`);
+          }
+          renderCrafting();
+          callbacks.refreshHud();
+        }));
+      }
+      list.append(card);
+      animateIn(card, i);
+    });
+    body.append(list);
+  }
+
+  // The skill tree lives in the Codex book, not in a flat panel. The flat
+  // skill data model stays in data.js and the systems skill tables. This
+  // renderer only hands over to the book.
+  function renderSkills() {
+    if (callbacks.openBook) callbacks.openBook('gathering');
+  }
+
+  function pieceLockedReason(mod) {
+    if (mod.unlockSkill && !skillUnlocked(state, mod.unlockSkill)) return mod.unlockText || `Locked: needs skill ${mod.unlockSkill.tree}:${mod.unlockSkill.node}`;
+    return null;
+  }
+
+  function renderBuild() {
+    setTitle('Build Menu  [B]');
+    body.replaceChildren();
+    body.append(el('p', 'bg-note', 'Pick one piece, then place it on the grid. No house is bought. A hut, house, or mansion is what you assemble piece by piece.'));
+    const modules = pieceModules(building);
+    const kinds = ['all', ...BUILD_KINDS.filter((k) => modules.some((m) => m.kind === k))];
+    const filterRow = el('div', 'bg-filter-row');
+    kinds.forEach((kind) => {
+      const label = kind === 'all' ? 'All pieces' : kind;
+      filterRow.append(button(label, () => { activeKind = kind; renderBuild(); }, `bg-btn bg-chip${activeKind === kind ? ' is-active' : ''}`));
+    });
+    body.append(filterRow);
+    body.append(el('p', 'bg-note', 'A roof or upper floor piece needs support below it, a wall, pillar, or beam within one grid cell, or it warns and collapses after a delay.'));
+    const shown = modules.filter((m) => activeKind === 'all' || m.kind === activeKind);
+    if (!shown.length) body.append(el('p', 'bg-empty', 'No pieces in this category yet.'));
+    if (!shown.some((m) => m.id === selectedPiece)) selectedPiece = shown.length ? shown[0].id : null;
+    const grid = el('div', 'bg-picker-grid');
+    shown.forEach((mod, i) => {
+      const locked = pieceLockedReason(mod);
+      const tile = el('button', `bg-picker-tile${selectedPiece === mod.id ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`);
+      tile.type = 'button';
+      tile.dataset.stagger = '';
+      tile.append(el('span', 'bg-picker-kind', mod.kind));
+      tile.append(el('span', 'bg-picker-name', mod.name));
+      tile.append(el('span', 'bg-picker-cost', formatCost(mod.cost)));
+      if (locked) tile.append(el('span', 'bg-picker-lock', '🔒 Locked'));
+      tile.addEventListener('click', () => { selectedPiece = mod.id; renderBuild(); });
+      grid.append(tile);
+      animateIn(tile, i);
+    });
+    body.append(grid);
+    const selected = modules.find((m) => m.id === selectedPiece);
+    if (selected) {
+      const detail = el('div', 'bg-piece-detail');
+      detail.append(el('h3', 'bg-tree-title', `${selected.name}  ·  ${selected.kind}`));
+      detail.append(el('div', 'bg-card-sub', `Cost: ${formatCost(selected.cost)}`));
+      detail.append(el('div', 'bg-card-sub', `Build time: ${selected.timeSec}s  ·  Stamina: ${selected.staminaCost ?? 10}  ·  Durability: ${selected.durability}  ·  Insulation: ${selected.insulation}`));
+      detail.append(el('div', 'bg-card-sub', `Fire risk: ${selected.fireRisk}  ·  Upkeep: ${selected.upkeepPerDay}/day`));
+      const merits = el('ul', 'bg-merits');
+      (selected.merits || []).forEach((m) => merits.append(el('li', '', `+ ${m}`)));
+      const demerits = el('ul', 'bg-demerits');
+      (selected.demerits || []).forEach((m) => demerits.append(el('li', '', `- ${m}`)));
+      detail.append(el('div', 'bg-card-sub', 'Merits:'), merits);
+      detail.append(el('div', 'bg-card-sub', 'Demerits:'), demerits);
+      if (selected.kind === 'roof' || selected.kind === 'stairs') detail.append(el('div', 'bg-warning', 'Needs support below within one grid cell.'));
+      const locked = pieceLockedReason(selected);
+      const missing = Object.entries(selected.cost || {}).filter(([id, qty]) => !hasResource(state, id, qty));
+      if (locked) {
+        detail.classList.add('is-locked');
+        detail.append(el('div', 'bg-locked', locked));
+        const lockedBtn = button('Locked', () => {}, 'bg-btn is-disabled');
+        lockedBtn.disabled = true;
+        detail.append(lockedBtn);
+      } else if (missing.length) {
+        detail.append(el('div', 'bg-locked', `Needs ${missing.map(([id, qty]) => `${qty} ${resourceName(id)}`).join(', ')}`));
+        const waitBtn = button('Place piece', () => callbacks.toast(`Gather ${missing.map(([id, qty]) => `${qty} ${resourceName(id)}`).join(', ')} first.`), 'bg-btn is-disabled');
+        detail.append(waitBtn);
+      } else {
+        detail.append(button('Place piece', () => {
+          if (building && typeof building.place === 'function') building.place(selected.id);
+          else if (building && typeof building.build === 'function') building.build(selected.id);
+          else {
+            Object.entries(selected.cost || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
+            if (state.player) state.player.stamina = Math.max(0, Number(state.player.stamina || 0) - Number(selected.staminaCost || 0));
+            state.buildings = [...(state.buildings || []), { id: selected.id, kind: selected.kind }];
+          }
+          pulse(detail, 'good');
+          callbacks.toast(`Placed ${selected.name}.`);
+          renderBuild();
+          callbacks.refreshHud();
+        }, 'bg-btn bg-wide'));
+      }
+      body.append(detail);
+    }
+  }
+
+  function renderMap() {
+    setTitle('Map  [M]');
+    body.replaceChildren();
+    const locations = LOCATIONS;
+    const map = el('div', 'bg-map');
+    map.setAttribute('role', 'img');
+    map.setAttribute('aria-label', 'World map with named locations');
+    locations.forEach((loc) => {
+      const pin = el('button', 'bg-pin', `📍 ${loc.name}`);
+      pin.type = 'button';
+      pin.style.left = `${clamp01(loc.x)}%`;
+      pin.style.top = `${clamp01(loc.y)}%`;
+      pin.title = loc.note || loc.name;
+      pin.addEventListener('click', () => callbacks.toast(`${loc.name}: ${loc.note || ''}`));
+      map.append(pin);
+    });
+    body.append(map);
+    const legend = el('div', 'bg-list');
+    locations.forEach((loc) => {
+      legend.append(el('div', 'bg-card-sub', `${loc.name} — ${loc.note || ''}`));
+    });
+    body.append(legend);
+    body.append(el('p', 'bg-note', 'The HUD minimap shows the same locations. This overlay is the full world map.'));
+  }
+
+  function renderQuests() {
+    setTitle('Quest Log  [Q]');
+    body.replaceChildren();
+    const questsApi = systems && systems.quests;
+    const liveList = (questsApi && typeof questsApi.list === 'function') ? questsApi.list() : null;
+    const stateQuests = (state && state.quests) || {};
+    const list = el('div', 'bg-list');
+    QUESTS.forEach((quest, i) => {
+      const live = liveList ? liveList.find((q) => q.id === quest.id) : null;
+      const saved = stateQuests[quest.id];
+      const done = live ? live.done : Boolean(saved && saved.done);
+      const stage = live ? live.stage : (saved ? saved.stage || 0 : 0);
+      const card = el('div', 'bg-card');
+      card.dataset.stagger = '';
+      card.append(el('div', 'bg-card-name', quest.title));
+      (quest.steps || []).forEach((step) => card.append(el('div', 'bg-card-sub', `• ${step.text}`)));
+      card.append(el('div', 'bg-card-sub', `Reward: ${quest.reward || ''}`));
+      card.append(el('div', done ? 'bg-unlocked' : 'bg-card-sub', done ? 'Done' : `Stage ${stage} of ${quest.steps.length}`));
+      list.append(card);
+      animateIn(card, i);
+    });
+    body.append(list);
+  }
+
+  function renderPause() {
+    setTitle('Paused  [Esc]');
+    body.replaceChildren();
+    const list = el('div', 'bg-list');
+    list.append(button('Resume', () => callbacks.close(), 'bg-btn bg-wide'));
+    list.append(button('Save game', () => {
+      let saved = false;
+      if (systems && typeof systems.save === 'function') {
+        try { systems.save(); saved = true; } catch (_e) { saved = false; }
+      } else if (typeof localStorage !== 'undefined') {
+        try { localStorage.setItem('builder-game-save-v1', JSON.stringify({ version: 1, seed: state.seed, state })); saved = true; } catch (_e) { saved = false; }
+      }
+      callbacks.toast(saved ? 'Game saved.' : 'Save failed.');
+    }, 'bg-btn bg-wide'));
+    list.append(button('Settings', () => show('settings'), 'bg-btn bg-wide'));
+    list.append(button('Quit to loading screen', () => { callbacks.close(); callbacks.showLoading('Builder-game'); }, 'bg-btn bg-wide'));
+    body.append(list);
+    body.append(el('p', 'bg-note', 'Progress saves to localStorage. Nothing is uploaded.'));
+  }
+
+  function renderSettings() {
+    setTitle('Settings');
+    body.replaceChildren();
+    const saved = (() => {
+      try { return JSON.parse(localStorage.getItem('builder-game-settings') || '{}'); } catch (_e) { return {}; }
+    })();
+    const settings = { quality: saved.quality || 'high', volume: saved.volume ?? 70, adaptive: saved.adaptive !== false, ...(systems && systems.settings ? systems.settings : {}) };
+    const list = el('div', 'bg-list');
+    const qualityRow = el('label', 'bg-setting', 'Quality');
+    const quality = el('select', 'bg-select');
+    ['low', 'medium', 'high'].forEach((q) => {
+      const opt = el('option', '', q);
+      opt.value = q;
+      if (q === settings.quality) opt.selected = true;
+      quality.append(opt);
+    });
+    quality.addEventListener('change', () => applySettings({ quality: quality.value }));
+    qualityRow.append(quality);
+    list.append(qualityRow);
+    const volumeRow = el('label', 'bg-setting', `Volume: ${settings.volume}`);
+    const volume = el('input', 'bg-range');
+    volume.type = 'range';
+    volume.min = '0';
+    volume.max = '100';
+    volume.value = String(settings.volume);
+    volume.addEventListener('input', () => { volumeRow.firstChild.textContent = `Volume: ${volume.value}`; applySettings({ volume: Number(volume.value) }); });
+    volumeRow.append(volume);
+    list.append(volumeRow);
+    const adaptiveRow = el('label', 'bg-setting', 'Adaptive resolution');
+    const adaptive = el('input', 'bg-check');
+    adaptive.type = 'checkbox';
+    adaptive.checked = Boolean(settings.adaptive);
+    adaptive.addEventListener('change', () => applySettings({ adaptive: adaptive.checked }));
+    adaptiveRow.append(adaptive);
+    list.append(adaptiveRow);
+    body.append(list);
+    body.append(el('p', 'bg-note', 'Adaptive resolution drops render resolution before framerate dies. Settings save on this device.'));
+
+    function applySettings(patch) {
+      const next = { ...settings, ...patch };
+      Object.assign(settings, patch);
+      try { localStorage.setItem('builder-game-settings', JSON.stringify(next)); } catch (_e) { /* storage may be unavailable */ }
+      if (systems && systems.settings && typeof systems.settings.apply === 'function') systems.settings.apply(next);
+      callbacks.toast('Settings saved.');
+    }
+  }
+
+  const renderers = {
+    inventory: renderInventory,
+    crafting: renderCrafting,
+    skills: renderSkills,
+    build: renderBuild,
+    map: renderMap,
+    quests: renderQuests,
+    pause: renderPause,
+    settings: renderSettings,
+  };
+
+  function show(screen) {
+    if (!renderers[screen]) return false;
+    if (screen === 'skills' && callbacks.openBook) {
+      hide();
+      callbacks.openBook('gathering');
+      return true;
+    }
+    current = screen;
+    overlay.classList.add('is-open');
+    document.body.classList.add('bg-panel-open');
+    renderers[screen]();
+    animatePanel(panel);
+    staggerChildren(body);
+    return true;
+  }
+
+  function hide() {
+    current = null;
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('bg-panel-open');
+  }
+
+  function refresh() {
+    if (current && renderers[current]) renderers[current]();
+  }
+
+  return { element: overlay, show, hide, refresh, get current() { return current; } };
+}
