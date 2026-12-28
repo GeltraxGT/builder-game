@@ -33,6 +33,7 @@ export const RESOURCES = {
   crop_berry: { id: 'crop_berry', name: 'Berries', icon: 'crop_berry', weight: 0.3, stackMax: 50, perishable: true, spoilDays: 3 },
   compost: { id: 'compost', name: 'Compost', icon: 'compost', weight: 0.5, stackMax: 50 },
   herb: { id: 'herb', name: 'Herb', icon: 'herb', weight: 0.1, stackMax: 50 },
+  bandage: { id: 'bandage', name: 'Bandage', icon: 'bandage', weight: 0.1, stackMax: 20 },
   charcoal: { id: 'charcoal', name: 'Charcoal', icon: 'charcoal', weight: 0.5, stackMax: 50 },
   stew: { id: 'stew', name: 'Stew', icon: 'stew', weight: 0.8, stackMax: 20, perishable: true, spoilDays: 4 },
   bread: { id: 'bread', name: 'Bread', icon: 'bread', weight: 0.5, stackMax: 20, perishable: true, spoilDays: 4 },

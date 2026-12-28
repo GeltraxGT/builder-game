@@ -24,7 +24,9 @@ function stubScene() {
 function freshState() {
   return {
     seed: 1337,
-    player: { pos: [0, 0, 0], stamina: 100 },
+    day: 1,
+    season: 'spring',
+    player: { pos: [0, 0, 0], stamina: 100, health: 100 },
     inv: {},
     flags: {},
   };
@@ -157,9 +159,9 @@ check('damage lowers hp and a kill emits drops', () => {
   assert.equal(hit.hp, 6);
   const kill = herd.damage(a, 6);
   assert.equal(kill.down, true);
-  assert.deepEqual(kill.drops, { meat: 2, hide: 1, bone: 1 });
+  assert.deepEqual(kill.drops, { meat_raw: 2, hide: 1, bone: 1 });
   assert.ok(!herd.animals.includes(a));
-  assert.ok(events.some(([n, p]) => n === 'animal-down' && p.drops.meat === 2));
+  assert.ok(events.some(([n, p]) => n === 'animal-down' && p.drops.meat_raw === 2));
 });
 
 check('meshFactory swaps the procedural mesh', () => {
@@ -182,6 +184,137 @@ check('animals stay on heightAt terrain', () => {
   a.target = { x: a.pos.x + 5, z: a.pos.z };
   herd.update(0.5);
   assert.equal(a.pos.y, world.heightAt(a.pos.x, a.pos.z));
+});
+
+check('population cap blocks a fifth deer', () => {
+  const state = freshState();
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  assert.equal(herd.addAnimal('deer', 5, 5).species, 'deer');
+  assert.equal(herd.addAnimal('deer', 6, 5).species, 'deer');
+  assert.equal(herd.addAnimal('deer', 7, 5).species, 'deer');
+  assert.equal(herd.addAnimal('deer', 8, 5), null);
+  assert.equal(herd.animals.filter((a) => a.species === 'deer').length, 4);
+});
+
+check('respawn takes days and stays 60 metres from the player', () => {
+  const state = freshState();
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  const a = herd.animals[0];
+  herd.damage(a, 10);
+  assert.equal(herd.animals.length, 0);
+  assert.equal(herd.respawnQueue.length, 1);
+  state.day = 2;
+  herd.update(0.1);
+  assert.equal(herd.animals.length, 0);
+  state.day = 10;
+  herd.update(0.1);
+  assert.equal(herd.animals.length, 1);
+  const back = herd.animals[0];
+  const d = Math.hypot(back.pos.x - state.player.pos[0], back.pos.z - state.player.pos[2]);
+  assert.ok(d >= 60);
+});
+
+check('winter halves the deer cap to 2', () => {
+  const state = freshState();
+  state.season = 'winter';
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  assert.equal(herd.addAnimal('deer', 5, 5).species, 'deer');
+  assert.equal(herd.addAnimal('deer', 6, 5), null);
+  assert.equal(herd.animals.filter((a) => a.species === 'deer').length, 2);
+});
+
+check('winter delays respawn by 2 extra days', () => {
+  const state = freshState();
+  state.season = 'winter';
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  herd.damage(herd.animals[0], 10);
+  const atDay = herd.respawnQueue[0].atDay;
+  assert.ok(atDay >= 1 + 2 + 2);
+});
+
+check('deer enters alert inside alert radius but outside flee radius', () => {
+  const state = freshState();
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  const a = herd.animals[0];
+  state.player.pos = [a.pos.x + 15, 0, a.pos.z];
+  herd.update(0);
+  herd.update(0.1);
+  assert.equal(a.state, 'alert');
+});
+
+check('boar attacks at close range and hurts the player', () => {
+  const state = freshState();
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['boar'] });
+  const a = herd.animals[0];
+  state.player.pos = [a.pos.x + 1.5, 0, a.pos.z];
+  herd.update(0);
+  herd.update(0.1);
+  assert.equal(a.state, 'attack');
+  herd.update(1.2);
+  assert.ok(state.player.health < 100);
+  assert.equal(state.player.health, 92);
+});
+
+check('crouched player alerts later than a standing player', () => {
+  const state = freshState();
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  const a = herd.animals[0];
+  state.player.pos = [a.pos.x + 12, 0, a.pos.z];
+  state.player.crouched = true;
+  herd.update(0);
+  herd.update(0.1);
+  assert.notEqual(a.state, 'flee');
+  assert.notEqual(a.state, 'alert');
+  state.player.crouched = false;
+  herd.update(0.1);
+  assert.equal(a.state, 'alert');
+});
+
+check('wandering animals leave signs the player can spot', () => {
+  const state = freshState();
+  state.player.pos = [100, 0, 100];
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  const a = herd.animals[0];
+  a.state = 'wander';
+  a.target = { x: a.pos.x + 20, z: a.pos.z };
+  for (let i = 0; i < 30; i++) herd.update(0.5);
+  const signs = herd.getSigns(a.pos, 15);
+  assert.ok(signs.length >= 1);
+  assert.equal(signs[0].species, 'deer');
+  assert.ok(signs[0].ageSec >= 0);
+});
+
+check('butcher grants meat hide bone only in range', () => {
+  const state = freshState();
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['deer'] });
+  const a = herd.animals[0];
+  const kill = herd.damage(a, 10);
+  assert.equal(kill.down, true);
+  assert.equal(herd.carcasses.length, 1);
+  const carcassId = kill.carcassId;
+  assert.equal(herd.butcher(carcassId, { x: 100, z: 100 }).reason, 'out-of-range');
+  const res = herd.butcher(carcassId, { x: a.pos.x, z: a.pos.z });
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.drops, { meat_raw: 2, hide: 1, bone: 1 });
+  assert.equal(state.inv.meat_raw, 2);
+  assert.equal(state.inv.hide, 1);
+  assert.equal(state.inv.bone, 1);
+  assert.equal(herd.carcasses.length, 0);
+});
+
+check('missed hit nearby makes a passive animal flee', () => {
+  const state = freshState();
+  const events = [];
+  const bus = { emit: (n, p) => events.push([n, p]), on: (n, h) => { bus._h = bus._h || {}; bus._h[n] = h; } };
+  const herd = createAnimals(stubScene(), state, flatWorld, { herd: ['rabbit'], bus });
+  const a = herd.animals[0];
+  state.player.pos = [a.pos.x + 11, 0, a.pos.z];
+  herd.update(0);
+  herd.update(0.1);
+  assert.equal(a.state, 'alert');
+  bus._h['attack-miss']({ pos: { x: a.pos.x + 2, z: a.pos.z }, range: 2.5 });
+  herd.update(0.1);
+  assert.equal(a.state, 'flee');
 });
 
 console.log(`${passed} animal checks passed`);

@@ -202,6 +202,27 @@ export function stepAnimal(animal, ctx) {
         events.push('idle');
         break;
       }
+      // A hit or a missed shot nearby ends the watch at once.
+      if (ctx.attacked) {
+        if (animal.def.chaseOnAttack || dangerous) {
+          enterChase(animal);
+          events.push('chase');
+        } else {
+          enterFlee(animal);
+          events.push('flee');
+        }
+        break;
+      }
+      if (ctx.missedHit) {
+        if (dangerous) {
+          enterChase(animal);
+          events.push('chase');
+        } else {
+          enterFlee(animal);
+          events.push('flee');
+        }
+        break;
+      }
       animal.heading = Math.atan2(playerPos.x - animal.pos.x, playerPos.z - animal.pos.z);
       const d = dist2d(animal.pos.x, animal.pos.z, playerPos.x, playerPos.z);
       const radii = radiiFor(animal, ctx.playerSpeed || 0, !!ctx.playerCrouch);

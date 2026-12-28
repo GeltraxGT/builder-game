@@ -15,18 +15,35 @@
 // and world obstacles.
 //
 // Hunting hook. damage(animal, amount) lowers hp. At hp 0 the animal is
-// removed and an animal-down event carries its drops (meat, hide, bone).
-// Drops are emitted only, never written to state.inv here, because
-// meat, hide, and bone are not in the resource registry yet. The systems
-// lane grants drops when it registers those resources.
+// removed, a carcass is left for the butchery step, and a respawn is
+// scheduled. Drops are the HuntDrop { meat, hide, bone } from the species
+// row. They are granted only by butcher(), never at the kill, so the
+// player must walk to the carcass and butcher it.
+//
+// Respawn rule. A killed animal comes back only after 2 to 4 in-game
+// days, never instantly, and only at a spot at least MIN_RESPAWN_DISTANCE
+// (60 metres) from the player. Winter adds 2 days and halves the caps,
+// so animals grow scarcer. Population caps per species live in species.js.
+//
+// Tracking signs. Moving animals leave footprint signs every few seconds.
+// getSigns(pos, radius) returns the signs near a point, freshest first.
 //
 // THREE is optional. Without it the controller builds stub meshes with the
 // same position and rotation fields, so the logic runs in plain node.
 
-import { SPECIES, DEFAULT_HERD, speciesDef } from './species.js';
+import { SPECIES, DEFAULT_HERD, RESPAWN_POOL, populationCap, speciesDef } from './species.js';
 import { stepAnimal, freshAnimal, MAX_SLOPE } from './states.js';
 
 export const HOME_RADIUS = 40;
+export const RESPAWN_DAYS_MIN = 2;
+export const RESPAWN_DAYS_MAX = 4;
+export const WINTER_RESPAWN_EXTRA_DAYS = 2;
+export const MIN_RESPAWN_DISTANCE = 60;
+export const SIGN_INTERVAL_SEC = 2;
+export const SIGN_MAX_AGE_SEC = 90;
+export const CARCASS_EXPIRE_SEC = 120;
+export const BUTCHER_RANGE = 2.5;
+export const MISS_HEARING_RADIUS = 12;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -152,14 +169,20 @@ function buildAnimalMesh(THREE, def) {
   return { group, parts };
 }
 
-// Drops per species on a kill. Emitted only, never granted here.
-const DROPS = {
-  cow: { meat: 2, hide: 1, bone: 1 },
-  sheep: { meat: 1, hide: 1, bone: 1 },
-  pig: { meat: 2, hide: 0, bone: 1 },
-  horse: { meat: 2, hide: 1, bone: 1 },
-  llama: { meat: 1, hide: 1, bone: 1 },
-};
+// Drops per species live on the species row as def.drops.
+
+// Small dark carcass mesh left where an animal died. Butcher it or it
+// expires after CARCASS_EXPIRE_SEC.
+function buildCarcassMesh(THREE, def) {
+  if (!THREE) {
+    const g = stubGroup();
+    return { group: g, parts: {} };
+  }
+  const group = new THREE.Group();
+  const body = box(THREE, 0.8 * def.size, 0.3, 0.5 * def.size, 0x4a2e22, 0, 0.15, 0);
+  group.add(body);
+  return { group, parts: {} };
+}
 
 export function createAnimals(scene, state, world, opts = {}) {
   const THREE = opts.THREE || null;
@@ -169,9 +192,29 @@ export function createAnimals(scene, state, world, opts = {}) {
   const home = opts.home || { x: 0, z: 0, r: HOME_RADIUS };
   const herd = opts.herd || DEFAULT_HERD;
   const animals = [];
-  let nextId = 1;
-  let lastPlayerPos = readPlayerPos(state);
+  const carcasses = [];
+  const respawnQueue = [];
+  const signs = [];
   const attacked = new Set();
+  const missed = new Set();
+  let nextId = 1;
+  let nextCarcassId = 1;
+  let clock = 0;
+  let lastPlayerPos = readPlayerPos(state);
+  const minRespawnDistance = opts.minRespawnDistance ?? MIN_RESPAWN_DISTANCE;
+  const respawnDays = opts.respawnDays || [RESPAWN_DAYS_MIN, RESPAWN_DAYS_MAX];
+
+  function seasonNow() {
+    return state?.season || 'spring';
+  }
+
+  function countSpecies(species) {
+    return animals.filter((a) => a.species === species).length;
+  }
+
+  function atCap(species) {
+    return countSpecies(species) >= populationCap(species, seasonNow());
+  }
 
   if (bus && typeof bus.on === 'function') {
     bus.on('player-attack', (payload) => {
@@ -181,11 +224,27 @@ export function createAnimals(scene, state, world, opts = {}) {
         if (d <= (payload.range || 3)) attacked.add(a.id);
       }
     });
+    bus.on('attack-miss', (payload) => {
+      if (!payload || !payload.pos) return;
+      for (const a of animals) {
+        const d = Math.hypot(a.pos.x - payload.pos.x, a.pos.z - payload.pos.z);
+        if (d <= MISS_HEARING_RADIUS) missed.add(a.id);
+      }
+    });
+    bus.on('attack-hit', (payload) => {
+      // Fallback path for a player with no herd reference. A hit the
+      // player already applied directly carries applied true and is skipped,
+      // so damage is never counted twice.
+      if (!payload || !payload.animalId || payload.applied) return;
+      const a = animals.find((x) => x.id === payload.animalId);
+      if (a) damage(a, payload.damage || 0);
+    });
   }
 
   function addAnimal(species, x, z) {
     const def = speciesDef(species);
     if (!def) return null;
+    if (atCap(species)) return null;
     const y = heightAt(world, x, z);
     const animal = freshAnimal(`animal-${nextId}`, species, def, x, z, y, rng);
     nextId += 1;
@@ -200,6 +259,8 @@ export function createAnimals(scene, state, world, opts = {}) {
     animal.mesh = mesh;
     animal.parts = parts;
     animal.headBaseY = parts.head ? parts.head.position.y : 0;
+    animal.lastSignPos = { x, z };
+    animal.lastSignAt = 0;
     if (scene && typeof scene.add === 'function') scene.add(mesh);
     animals.push(animal);
     return animal;
@@ -215,18 +276,82 @@ export function createAnimals(scene, state, world, opts = {}) {
     if (animal) attacked.add(animal.id);
   }
 
-  // Hunting hook. Lowers hp. At 0 the animal is removed and its drops are
-  // emitted for the systems lane to grant. Returns the outcome.
+  // Hunting hook. Lowers hp. At 0 the animal is removed, a carcass is left
+  // for the butchery step, and a respawn is scheduled after the delay.
+  // Returns the outcome.
   function damage(animal, amount) {
     if (!animal || !animals.includes(animal)) return { ok: false, reason: 'unknown-animal' };
     animal.hp = Math.max(0, (animal.hp || 0) - amount);
     attacked.add(animal.id);
     emit(bus, 'animal-hit', { id: animal.id, species: animal.species, hp: animal.hp });
     if (animal.hp > 0) return { ok: true, hp: animal.hp, down: false };
-    const drops = { ...DROPS[animal.species] };
+    const drops = { ...(animal.def.drops || { meat_raw: 0, hide: 0, bone: 0 }) };
+    const carcassId = `carcass-${nextCarcassId}`;
+    nextCarcassId += 1;
+    const built = buildCarcassMesh(THREE, animal.def);
+    const mesh = built.group;
+    mesh.position.x = animal.pos.x;
+    mesh.position.y = animal.pos.y;
+    mesh.position.z = animal.pos.z;
+    if (scene && typeof scene.add === 'function') scene.add(mesh);
+    const carcass = {
+      id: carcassId,
+      species: animal.species,
+      pos: { ...animal.pos },
+      drops,
+      mesh,
+      createdAt: clock,
+    };
+    carcasses.push(carcass);
     removeAnimal(animal);
-    emit(bus, 'animal-down', { id: animal.id, species: animal.species, drops });
-    return { ok: true, hp: 0, down: true, drops };
+    // Slow respawn. 2 to 4 days from today, plus 2 more in winter.
+    const delay = respawnDays[0] + rng() * (respawnDays[1] - respawnDays[0]);
+    const extra = seasonNow() === 'winter' ? WINTER_RESPAWN_EXTRA_DAYS : 0;
+    const atDay = (state.day ?? 1) + Math.ceil(delay) + extra;
+    respawnQueue.push({ species: pickRespawnSpecies(), atDay });
+    emit(bus, 'animal-down', { id: animal.id, species: animal.species, carcassId, drops });
+    return { ok: true, hp: 0, down: true, drops, carcassId };
+  }
+
+  function pickRespawnSpecies() {
+    return RESPAWN_POOL[Math.floor(rng() * RESPAWN_POOL.length)];
+  }
+
+  // Butchery step. Grants the carcass drops into state.inv. The player
+  // must stand within BUTCHER_RANGE of the carcass. Returns the outcome.
+  function butcher(carcassId, playerPos) {
+    const carcass = typeof carcassId === 'string'
+      ? carcasses.find((c) => c.id === carcassId)
+      : carcassId;
+    if (!carcass) return { ok: false, reason: 'unknown-carcass' };
+    const p = playerPos || readPlayerPos(state);
+    if (!p) return { ok: false, reason: 'no-player-pos' };
+    const d = Math.hypot(carcass.pos.x - p.x, carcass.pos.z - p.z);
+    if (d > BUTCHER_RANGE) return { ok: false, reason: 'out-of-range' };
+    if (!state.inv || typeof state.inv !== 'object') state.inv = {};
+    for (const [res, qty] of Object.entries(carcass.drops)) {
+      if (qty > 0) state.inv[res] = (state.inv[res] || 0) + qty;
+    }
+    const i = carcasses.indexOf(carcass);
+    if (i >= 0) carcasses.splice(i, 1);
+    if (carcass.mesh && scene && typeof scene.remove === 'function') scene.remove(carcass.mesh);
+    emit(bus, 'butchered', { carcassId: carcass.id, species: carcass.species, drops: { ...carcass.drops }, inv: { ...state.inv } });
+    return { ok: true, drops: { ...carcass.drops } };
+  }
+
+  // Tracking signs near a point. Returns { species, x, z, ageSec, fresh },
+  // freshest first. A sign is fresh for its first 30 seconds.
+  function getSigns(pos, radius = 15) {
+    if (!pos) return [];
+    const out = [];
+    for (const s of signs) {
+      const d = Math.hypot(s.x - pos.x, s.z - pos.z);
+      if (d > radius) continue;
+      const ageSec = clock - s.t;
+      out.push({ species: s.species, x: s.x, z: s.z, ageSec, fresh: ageSec < 30 });
+    }
+    out.sort((a, b) => a.ageSec - b.ageSec);
+    return out;
   }
 
   for (const species of herd) {
@@ -235,8 +360,51 @@ export function createAnimals(scene, state, world, opts = {}) {
     addAnimal(species, home.x + Math.cos(a) * r, home.z + Math.sin(a) * r);
   }
 
+  // A respawn spot must be at least minRespawnDistance from the player.
+  // The home radius alone may not reach that far when the player stands
+  // near home, so the search radius expands until a spot qualifies.
+  function pickRespawnSpot(playerPos) {
+    const radii = [home.r, home.r + minRespawnDistance, home.r + minRespawnDistance * 2];
+    for (const radius of radii) {
+      for (let i = 0; i < 10; i++) {
+        const a = rng() * Math.PI * 2;
+        const r = Math.sqrt(rng()) * radius;
+        const x = home.x + Math.cos(a) * r;
+        const z = home.z + Math.sin(a) * r;
+        if (!playerPos || Math.hypot(x - playerPos.x, z - playerPos.z) >= minRespawnDistance) return { x, z };
+      }
+    }
+    return null;
+  }
+
+  function processRespawns(playerPos) {
+    const day = state.day ?? 1;
+    for (const job of [...respawnQueue]) {
+      if (day < job.atDay) continue;
+      if (atCap(job.species)) continue;
+      const spot = pickRespawnSpot(playerPos);
+      if (!spot) continue;
+      respawnQueue.splice(respawnQueue.indexOf(job), 1);
+      const a = addAnimal(job.species, spot.x, spot.z);
+      if (a) emit(bus, 'animal-spawn', { id: a.id, species: a.species, pos: { ...a.pos } });
+    }
+  }
+
   function update(dt) {
     if (!(dt > 0)) dt = 0;
+    clock += dt;
+    processRespawns(readPlayerPos(state));
+    for (let i = signs.length - 1; i >= 0; i--) {
+      if (clock - signs[i].t > SIGN_MAX_AGE_SEC) signs.splice(i, 1);
+    }
+    for (let i = carcasses.length - 1; i >= 0; i--) {
+      if (clock - carcasses[i].createdAt > CARCASS_EXPIRE_SEC) {
+        const c = carcasses[i];
+        carcasses.splice(i, 1);
+        if (c.mesh && scene && typeof scene.remove === 'function') scene.remove(c.mesh);
+        emit(bus, 'carcass-expired', { carcassId: c.id, species: c.species });
+      }
+    }
     const playerPos = readPlayerPos(state);
     let playerSpeed = 0;
     if (playerPos && lastPlayerPos) {
@@ -244,6 +412,7 @@ export function createAnimals(scene, state, world, opts = {}) {
       playerSpeed = dt > 0 ? moved / dt : 0;
     }
     if (playerPos) lastPlayerPos = { ...playerPos };
+    const playerCrouch = !!(state && state.player && state.player.crouched);
     for (const animal of [...animals]) {
       const walkable = (x, z) => {
         if (world && typeof world.isBlocked === 'function' && world.isBlocked(x, z)) return false;
@@ -259,16 +428,25 @@ export function createAnimals(scene, state, world, opts = {}) {
         const hNew = heightAt(world, x, z);
         return Math.abs(hNew - hNow) <= MAX_SLOPE;
       };
-      const events = stepAnimal(animal, {
+      const ctx = {
         dt,
         playerPos: playerPos ? { x: playerPos.x, z: playerPos.z } : null,
         playerSpeed,
+        playerCrouch,
         attacked: attacked.has(animal.id),
+        missedHit: missed.has(animal.id),
         rng,
         walkable,
         home,
-      });
+        damageToPlayer: 0,
+      };
+      const events = stepAnimal(animal, ctx);
       attacked.delete(animal.id);
+      missed.delete(animal.id);
+      if (ctx.damageToPlayer > 0 && state && state.player) {
+        state.player.health = Math.max(0, (state.player.health ?? 100) - ctx.damageToPlayer);
+        emit(bus, 'player-hurt', { amount: ctx.damageToPlayer, health: state.player.health, species: animal.species, id: animal.id });
+      }
       animal.pos.y = heightAt(world, animal.pos.x, animal.pos.z);
       if (animal.mesh) {
         animal.mesh.position.x = animal.pos.x;
@@ -292,6 +470,16 @@ export function createAnimals(scene, state, world, opts = {}) {
           parts.head.rotation.x = 0;
         }
       }
+      if (animal.state === 'wander' || animal.state === 'flee' || animal.state === 'chase') {
+        const last = animal.lastSignPos || { x: animal.pos.x, z: animal.pos.z };
+        const moved = Math.hypot(animal.pos.x - last.x, animal.pos.z - last.z);
+        if (moved > 1 && clock - (animal.lastSignAt || 0) >= SIGN_INTERVAL_SEC) {
+          signs.push({ species: animal.species, x: animal.pos.x, z: animal.pos.z, t: clock });
+          if (signs.length > 60) signs.shift();
+          animal.lastSignAt = clock;
+          animal.lastSignPos = { x: animal.pos.x, z: animal.pos.z };
+        }
+      }
       if (events.length > 0) emit(bus, 'animal-state', { id: animal.id, species: animal.species, state: animal.state, events });
     }
     return animals.map((a) => ({ id: a.id, species: a.species, state: a.state, pos: { ...a.pos } }));
@@ -299,15 +487,26 @@ export function createAnimals(scene, state, world, opts = {}) {
 
   function dispose() {
     for (const animal of [...animals]) removeAnimal(animal);
+    for (const c of [...carcasses]) {
+      carcasses.splice(carcasses.indexOf(c), 1);
+      if (c.mesh && scene && typeof scene.remove === 'function') scene.remove(c.mesh);
+    }
+    respawnQueue.length = 0;
+    signs.length = 0;
   }
 
   return {
     animals,
+    carcasses,
+    respawnQueue,
+    signs,
     update,
     addAnimal,
     removeAnimal,
     provoke,
     damage,
+    butcher,
+    getSigns,
     dispose,
   };
 }

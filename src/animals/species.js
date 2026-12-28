@@ -31,7 +31,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 2, hide: 1, bone: 1 },
+    drops: { meat_raw: 2, hide: 1, bone: 1 },
   },
   sheep: {
     species: 'sheep',
@@ -53,7 +53,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 1, hide: 1, bone: 1 },
+    drops: { meat_raw: 1, hide: 1, bone: 1 },
   },
   pig: {
     species: 'pig',
@@ -75,7 +75,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 2, hide: 0, bone: 1 },
+    drops: { meat_raw: 2, hide: 0, bone: 1 },
   },
   horse: {
     species: 'horse',
@@ -97,7 +97,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 2, hide: 1, bone: 1 },
+    drops: { meat_raw: 2, hide: 1, bone: 1 },
   },
   llama: {
     species: 'llama',
@@ -119,7 +119,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 1, hide: 1, bone: 1 },
+    drops: { meat_raw: 1, hide: 1, bone: 1 },
   },
   rabbit: {
     species: 'rabbit',
@@ -141,7 +141,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 1, hide: 0, bone: 1 },
+    drops: { meat_raw: 1, hide: 0, bone: 1 },
   },
   deer: {
     species: 'deer',
@@ -163,7 +163,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 2, hide: 1, bone: 1 },
+    drops: { meat_raw: 2, hide: 1, bone: 1 },
   },
   chicken: {
     species: 'chicken',
@@ -185,7 +185,7 @@ export const SPECIES = {
     attackDamage: 0,
     attackRange: 0,
     attackCooldownSec: 1,
-    drops: { meat: 1, hide: 0, bone: 1 },
+    drops: { meat_raw: 1, hide: 0, bone: 1 },
   },
   boar: {
     species: 'boar',
@@ -207,7 +207,7 @@ export const SPECIES = {
     attackDamage: 8,
     attackRange: 2,
     attackCooldownSec: 1,
-    drops: { meat: 2, hide: 1, bone: 1 },
+    drops: { meat_raw: 2, hide: 1, bone: 1 },
   },
   wolf: {
     species: 'wolf',
@@ -229,7 +229,7 @@ export const SPECIES = {
     attackDamage: 12,
     attackRange: 2.5,
     attackCooldownSec: 1,
-    drops: { meat: 1, hide: 1, bone: 1 },
+    drops: { meat_raw: 1, hide: 1, bone: 1 },
   },
 };
 
@@ -241,6 +241,24 @@ export const DEFAULT_HERD = ['cow', 'sheep', 'pig', 'horse', 'llama', 'deer', 'r
 
 // Species a respawn may bring back. Includes the wolf.
 export const RESPAWN_POOL = SPECIES_LIST;
+
+// Population caps per region, per PLAN.md. Deer 4, rabbit 6, chicken 5,
+// boar 2, wolf 2. Unlisted species cap at DEFAULT_POPULATION_CAP.
+// Winter halves every cap, rounded up, so animals grow scarcer.
+export const POPULATION_CAPS = {
+  deer: 4,
+  rabbit: 6,
+  chicken: 5,
+  boar: 2,
+  wolf: 2,
+};
+export const DEFAULT_POPULATION_CAP = 4;
+
+export function populationCap(species, season) {
+  const base = POPULATION_CAPS[species] ?? DEFAULT_POPULATION_CAP;
+  if (season === 'winter') return Math.max(1, Math.ceil(base / 2));
+  return base;
+}
 
 export function speciesDef(species) {
   return SPECIES[species] || null;
