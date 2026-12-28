@@ -703,3 +703,36 @@ body.bg-panel-open .bg-hotbar {
 }
 
 .bg-celebration.is-visible { display: block; }
+
+/* Death screen overlay. */
+.bg-death-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 0, 0, 0.75);
+}
+.bg-death-overlay.is-visible { display: flex; }
+.bg-death-card {
+  padding: 28px;
+  border-radius: 16px;
+  background: #1d1212;
+  color: #fff;
+  text-align: center;
+  max-width: 420px;
+}
+.bg-death-card h2 { margin: 0 0 8px; font-size: 2rem; }
+.bg-death-cause { opacity: 0.9; margin: 0 0 16px; }
+
+/* Book contents in two columns, so nothing sits below the fold. */
+.bg-book-contents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bg-book-contents .bg-btn { width: 100%; }
+
+/* Carry weight line in the clock box. */
+.bg-weight { font-size: 0.8rem; font-weight: 700; }

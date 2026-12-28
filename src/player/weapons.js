@@ -1,6 +1,8 @@
 // Hunting weapons. Pure data and pure functions. No THREE, no DOM.
-// Stage 2b per PLAN.md. The spear comes first and is short range. The bow
-// comes later, reaches further, and needs the bow skill for accuracy.
+// Stage 2b per PLAN.md. The spear is a thrown spear in fix round 3:
+// range 6 m, up from 2.5 m, so a crouched approach (which halves the
+// rabbit flee radius to 3.5 m) can land a hit before the rabbit opens
+// the gap. The bow still reaches further at 18 m.
 // Ownership is read from state, never stored here. The systems lane owns
 // crafting recipes and tool durability. This module only prices a shot.
 //
@@ -10,7 +12,7 @@
 export const WEAPONS = {
   spear: {
     weapon: 'spear',
-    range: 2.5,
+    range: 6,
     damage: 4,
     stamina: 8,
     cooldownSec: 0.8,
@@ -28,7 +30,7 @@ export const WEAPONS = {
   },
 };
 
-export const SPEAR_RANGE = 2.5;
+export const SPEAR_RANGE = 6;
 export const BOW_RANGE = 18;
 
 export function weaponDef(weapon) {

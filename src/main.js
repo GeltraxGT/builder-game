@@ -161,12 +161,18 @@ function loop() {
     return
   }
 
-  // Advance the clock. One in-game day is 10 real minutes.
-  state.timeOfDay += rawDt * GAME_HOURS_PER_SEC
-  if (state.timeOfDay >= 24) {
-    state.timeOfDay -= 24
-    state.day += 1
-    state.season = seasonForDay(state.day)
+  // Advance the clock. One in-game day is 10 real minutes. The world
+  // waits while the book is open and while the player is dead, so
+  // reading the codex and the death screen never cost survival time.
+  const bookOpen = ui ? ui.currentScreen === 'book' : false;
+  const dead = Boolean(state.flags && state.flags.dead);
+  if (!bookOpen && !dead) {
+    state.timeOfDay += rawDt * GAME_HOURS_PER_SEC
+    if (state.timeOfDay >= 24) {
+      state.timeOfDay -= 24
+      state.day += 1
+      state.season = seasonForDay(state.day)
+    }
   }
   updateForecast()
   syncRoofFlag()
@@ -184,11 +190,12 @@ function loop() {
   attackQueued = false
   weaponAttackQueued = null
 
-  player.update(dt, input)
-  animals.update(dt)
+  if (!dead) player.update(dt, input)
+  if (!bookOpen && !dead) animals.update(dt)
   world.setWeather(state.weather)
   world.update(dt, state.timeOfDay / 24, player.position)
-  systems.survival.tick(rawDt)
+  if (world && typeof world.setCanopyFade === 'function' && camera) world.setCanopyFade(camera.position, player.position)
+  if (!bookOpen && !dead) systems.survival.tick(rawDt)
   systems.quests.advance()
   building.tick()
   // Torch glow. A carried torch lights a small radius at night.
@@ -332,7 +339,29 @@ function rubFire() {
   return { ok: true, reason: null }
 }
 
-// Debug handle. Lanes and checkers drive the game from the console.
+// Timed rub fire for the HUD button. Rubbing takes 3 real seconds
+// and fails in rain, at the start and at the end. The instant rubFire
+// stays for the debug handle and for tests.
+let rubTimer = null
+function startRubFire() {
+  if (!state || !systems) return { ok: false, reason: 'game not ready' }
+  if (state.flags.hasFire) return { ok: false, reason: 'fire already lit' }
+  if (state.weather === 'rain' || state.weather === 'storm') {
+    return { ok: false, reason: 'rain puts out the fire' }
+  }
+  if ((state.inv.wood || 0) < 1) return { ok: false, reason: 'needs 1 wood' }
+  if (rubTimer) return { ok: false, reason: 'already rubbing' }
+  rubTimer = setTimeout(() => {
+    rubTimer = null
+    if (state.weather === 'rain' || state.weather === 'storm') {
+      if (ui) ui.toast('Rain put out the fire.')
+      return
+    }
+    const res = rubFire()
+    if (ui) ui.toast(res.ok ? 'Fire lit.' : `Cannot rub fire: ${res.reason || 'unknown reason'}.`)
+  }, 3000)
+  return { ok: true, reason: 'rubbing' }
+}
 window.__builderGame = {
   get version() {
     return VERSION
@@ -382,6 +411,8 @@ window.__builderGame = {
   waterPlot: (plotId) => (player ? player.water(plotId) : { ok: false, reason: 'game not ready' }),
   harvest: (plotId) => (player ? player.harvest(plotId) : { ok: false, reason: 'game not ready' }),
   rubFire,
+  startRubFire,
+  collectWater: () => (player ? player.collectWater() : { ok: false, reason: 'game not ready' }),
   craft: (id) => (systems ? systems.crafting.craft(id) : { ok: false, reason: 'game not ready' }),
   place: (pieceId, x, z) => (building ? building.place(pieceId, { x: x || 0, y: 0, z: z || 0 }) : { ok: false, reason: 'game not ready' }),
   teleport: (x, z) => {

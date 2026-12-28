@@ -115,6 +115,8 @@ export function createPanels(root, state, systems, building, callbacks) {
   function renderInventory() {
     setTitle('Inventory  [I]');
     body.replaceChildren();
+    const weight = systems && systems.inventory ? systems.inventory.weight() : 0;
+    body.append(el('p', 'bg-note', `Weight ${weight.toFixed(1)} / 60. Over the cap, gathering stops and crafts refuse the result.`));
     const tools = (state && state.tools) || {};
     const toolEntries = Object.entries(tools);
     if (toolEntries.length) {
@@ -201,27 +203,41 @@ export function createPanels(root, state, systems, building, callbacks) {
         lockedBtn.disabled = true;
         card.append(lockedBtn);
       } else {
-        card.append(button('Craft', () => {
-          let ok = true;
-          let failReason = '';
-          if (crafting && typeof crafting.craft === 'function') {
-            const result = crafting.craft(recipe.id);
-            ok = Boolean(result && result.ok);
-            failReason = result && result.reason ? result.reason : '';
-          } else {
-            Object.entries(recipe.needs || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
-            if (recipe.result && recipe.result.flag) state.flags[recipe.result.flag] = true;
-            else if (recipe.result && recipe.result.resource) state.inv[recipe.result.resource] = Number(state.inv[recipe.result.resource] || 0) + (recipe.result.qty || 1);
-          }
-          if (ok) {
-            pulse(card, 'good');
-            callbacks.toast(`Crafted ${recipe.name}.`);
-          } else {
-            callbacks.toast(`Cannot craft: ${failReason}`);
-          }
-          renderCrafting();
-          callbacks.refreshHud();
-        }));
+        const craftBtn = button('Craft', () => {
+          craftBtn.disabled = true;
+          craftBtn.textContent = `Crafting... ${recipe.timeSec || 0}s`;
+          // Crafting takes the listed time. The button shows progress
+          // and the materials are only consumed when the timer ends.
+          const total = (recipe.timeSec || 0) * 1000;
+          const started = Date.now();
+          const tick = setInterval(() => {
+            const left = Math.max(0, Math.ceil((total - (Date.now() - started)) / 1000));
+            craftBtn.textContent = `Crafting... ${left}s`;
+          }, 250);
+          setTimeout(() => {
+            clearInterval(tick);
+            let ok = true;
+            let failReason = '';
+            if (crafting && typeof crafting.craft === 'function') {
+              const result = crafting.craft(recipe.id);
+              ok = Boolean(result && result.ok);
+              failReason = result && result.reason ? result.reason : '';
+            } else {
+              Object.entries(recipe.needs || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
+              if (recipe.result && recipe.result.flag) state.flags[recipe.result.flag] = true;
+              else if (recipe.result && recipe.result.resource) state.inv[recipe.result.resource] = Number(state.inv[recipe.result.resource] || 0) + (recipe.result.qty || 1);
+            }
+            if (ok) {
+              pulse(card, 'good');
+              callbacks.toast(`Crafted ${recipe.name}.`);
+            } else {
+              callbacks.toast(`Cannot craft: ${failReason}`);
+            }
+            renderCrafting();
+            callbacks.refreshHud();
+          }, total);
+        });
+        card.append(craftBtn);
       }
       list.append(card);
       animateIn(card, i);
@@ -283,10 +299,7 @@ export function createPanels(root, state, systems, building, callbacks) {
       const detail = el('div', 'bg-piece-detail');
       detail.append(el('h3', 'bg-tree-title', `${selected.name}  ·  ${selected.kind}`));
       detail.append(el('div', 'bg-card-sub', `Cost: ${formatCost(selected.cost)}`));
-      // Placement is instant in this build, so no build time is listed.
-      // The registry timeSec stays as data, but the menu never shows a
-      // time the game does not take.
-      detail.append(el('div', 'bg-card-sub', `Stamina: ${selected.staminaCost ?? 10}  ·  Durability: ${selected.durability}  ·  Insulation: ${selected.insulation}`));
+      detail.append(el('div', 'bg-card-sub', `Build time: ${selected.timeSec || 0}s  ·  Stamina: ${selected.staminaCost ?? 10}  ·  Durability: ${selected.durability}  ·  Insulation: ${selected.insulation}`));
       detail.append(el('div', 'bg-card-sub', `Fire risk: ${selected.fireRisk}  ·  Upkeep: ${selected.upkeepPerDay}/day`));
       const merits = el('ul', 'bg-merits');
       (selected.merits || []).forEach((m) => merits.append(el('li', '', m)));
@@ -308,25 +321,39 @@ export function createPanels(root, state, systems, building, callbacks) {
         const waitBtn = button('Place piece', () => callbacks.toast(`Gather ${missing.map(([id, qty]) => `${qty} ${resourceName(id)}`).join(', ')} first.`), 'bg-btn is-disabled');
         detail.append(waitBtn);
       } else {
-        detail.append(button('Place piece', () => {
-          let result = null;
-          if (building && typeof building.place === 'function') {
-            result = building.place(selected.id, nextGridFor(state, selected));
-          } else {
-            Object.entries(selected.cost || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
-            if (state.player) state.player.stamina = Math.max(0, Number(state.player.stamina || 0) - Number(selected.staminaCost || 0));
-            state.buildings = [...(state.buildings || []), { id: selected.id, kind: selected.kind }];
-            result = { ok: true };
-          }
-          if (result && result.ok) {
-            pulse(detail, 'good');
-            callbacks.toast(result.warning ? `Placed ${selected.name}. ${result.warning}` : `Placed ${selected.name}.`);
-          } else {
-            callbacks.toast(placeErrorText(result, selected.name));
-          }
-          renderBuild();
-          callbacks.refreshHud();
-        }, 'bg-btn bg-wide'));
+        const placeBtn = button('Place piece', () => {
+          placeBtn.disabled = true;
+          placeBtn.textContent = `Building... ${selected.timeSec || 0}s`;
+          // Placement takes the listed build time. The piece only
+          // lands when the timer ends, and the button shows progress.
+          const total = (selected.timeSec || 0) * 1000;
+          const started = Date.now();
+          const tick = setInterval(() => {
+            const left = Math.max(0, Math.ceil((total - (Date.now() - started)) / 1000));
+            placeBtn.textContent = `Building... ${left}s`;
+          }, 250);
+          setTimeout(() => {
+            clearInterval(tick);
+            let result = null;
+            if (building && typeof building.place === 'function') {
+              result = building.place(selected.id, nextGridFor(state, selected));
+            } else {
+              Object.entries(selected.cost || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
+              if (state.player) state.player.stamina = Math.max(0, Number(state.player.stamina || 0) - Number(selected.staminaCost || 0));
+              state.buildings = [...(state.buildings || []), { id: selected.id, kind: selected.kind }];
+              result = { ok: true };
+            }
+            if (result && result.ok) {
+              pulse(detail, 'good');
+              callbacks.toast(result.warning ? `Placed ${selected.name}. ${result.warning}` : `Placed ${selected.name}.`);
+            } else {
+              callbacks.toast(placeErrorText(result, selected.name));
+            }
+            renderBuild();
+            callbacks.refreshHud();
+          }, total);
+        }, 'bg-btn bg-wide');
+        detail.append(placeBtn);
       }
       body.append(detail);
     }
@@ -424,8 +451,9 @@ export function createPanels(root, state, systems, building, callbacks) {
       you.style.left = `${Math.max(6, Math.min(94, ((px + 128) / 256) * 100))}%`;
       you.style.top = `${Math.max(6, Math.min(94, ((pz + 128) / 256) * 100))}%`;
       // Offset the marker below the pin point so it never sits on top
-      // of the Spawn Meadow label at the same coordinates.
-      you.style.marginTop = '16px';
+      // of the Spawn Meadow label at the same coordinates. The pin is
+      // centred on its point and about 28 px tall, so 34 px clears it.
+      you.style.marginTop = '34px';
       you.title = 'You are here';
       map.append(you);
     }

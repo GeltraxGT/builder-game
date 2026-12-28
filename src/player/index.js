@@ -35,6 +35,25 @@ import { freshPose, stepWalk, startPunch, stepPunch, applyPose } from './animati
 import { weaponDef, ownsWeapon, rollHit, CROUCH_SPEED_FACTOR } from './weapons.js';
 import { toolUsable, useTool, ensureTools } from './tools.js';
 import { freshPlot, plantSeed, waterPlot, harvestPlot, advancePlotDay, isHarvestReady, TILL_STAMINA, PLANT_STAMINA, WATER_STAMINA, HARVEST_STAMINA, TILL_RANGE } from './farming.js';
+import { getResource, MAX_CARRY_WEIGHT } from '../systems/resources.js';
+
+function currentWeight(inv) {
+  let total = 0;
+  for (const [id, qty] of Object.entries(inv || {})) {
+    const res = getResource(id);
+    if (res) total += res.weight * qty;
+  }
+  return total;
+}
+
+function yieldWeight(yielded) {
+  let total = 0;
+  for (const [id, qty] of Object.entries(yielded || {})) {
+    const res = getResource(id);
+    if (res) total += res.weight * qty;
+  }
+  return total;
+}
 import { freshFishing, castLine, stepFishing, reelIn as reelInLine, advanceFishingDay, BITE_MIN_SEC, BITE_MAX_SEC, CAST_STAMINA } from './fishing.js';
 import { sleepNight } from './sleep.js';
 
@@ -293,6 +312,16 @@ export function createPlayer(scene, state, world, opts = {}) {
     const id = targetId(target, kind);
     if (!progressByNode.has(id)) progressByNode.set(id, freshProgress(kind));
     const before = progressByNode.get(id);
+    // Carry cap. A hit that would yield over the cap is refused before
+    // the node is spent, so gathering stops at full instead of silently
+    // dropping the yield.
+    const wouldYield = before.hits + 1 >= (axe ? rule.axe.hitsPerYield : rule.bare.hitsPerYield);
+    if (wouldYield) {
+      const yieldRes = axe ? rule.axe.yield : rule.bare.yield;
+      if (currentWeight(state.inv) + yieldWeight(yieldRes) > MAX_CARRY_WEIGHT) {
+        return { ok: false, yielded: {}, reason: 'carry-full' };
+      }
+    }
     const result = applyGatherHit(kind, before, axe);
     progressByNode.set(id, result.progress);
     state.player.stamina = Math.max(0, state.player.stamina - cost);
@@ -336,6 +365,25 @@ export function createPlayer(scene, state, world, opts = {}) {
       if (result.depleted) emit(bus, 'node-depleted', { kind, targetId: id });
     }
     return { ok: true, yielded: result.yielded, reason: result.reason, depleted: result.depleted };
+  }
+
+  // Collect river water. The river is the gameplay water source: press
+  // E near it, or use the HUD Water button. One water per press, capped
+  // by carry weight. Returns { ok, reason }.
+  function collectWater() {
+    const rd = world && typeof world.riverDistance === 'function' ? world.riverDistance(pos.x, pos.z) : null;
+    const near = rd === null ? true : rd < 6;
+    if (!near) return { ok: false, reason: 'not-at-river' };
+    if (currentWeight(state.inv) + 1 > MAX_CARRY_WEIGHT) return { ok: false, reason: 'carry-full' };
+    state.inv.water = (state.inv.water || 0) + 1;
+    emit(bus, 'gather', { kind: 'water', yielded: { water: 1 }, inv: { ...state.inv } });
+    emit(bus, 'inventory-changed', { yielded: { water: 1 }, inv: { ...state.inv } });
+    return { ok: true, reason: 'collected' };
+  }
+
+  function nearRiverForWater() {
+    if (!world || typeof world.riverDistance !== 'function') return false;
+    return world.riverDistance(pos.x, pos.z) < 6;
   }
 
   function update(dt, input = {}) {
@@ -539,6 +587,10 @@ export function createPlayer(scene, state, world, opts = {}) {
     } else if (input.attack) {
       const target = nearestGatherable(GATHER_RANGE);
       if (target) gather(target);
+      else if (nearRiverForWater()) {
+        const res = collectWater();
+        emit(bus, 'water-collect', { ok: res.ok, reason: res.reason });
+      }
       else if (ownsWeapon(state, 'spear')) attack('spear');
       else if (ownsWeapon(state, 'bow')) attack('bow');
       else emit(bus, 'player-attack', { pos: { ...pos }, range: GATHER_RANGE });
@@ -660,6 +712,10 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (!res.ok) return res;
     state.player.stamina = Math.max(0, state.player.stamina - PLANT_STAMINA);
     state.farm[state.farm.indexOf(plot)] = res.plot;
+    // The plant-crop quest counts this flag. The systems farming path
+    // sets it too; the player path is the one the UI uses, so it sets
+    // it here as well.
+    state.flags.cropsPlanted = (state.flags.cropsPlanted || 0) + 1;
     if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('farming', 'plant');
     emit(bus, 'farm-plant', { plotId, seed: seedId });
     return res;
@@ -777,6 +833,8 @@ export function createPlayer(scene, state, world, opts = {}) {
     },
     update,
     gather,
+    collectWater,
+    nearRiverForWater,
     attack,
     spearAttack: (target) => attack('spear', target),
     bowAttack: (target) => attack('bow', target),

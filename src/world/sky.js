@@ -76,7 +76,7 @@ export function buildSky(scene, rng) {
     color: 0xffffff,
     flatShading: true,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.85,
   });
   const puffGeo = new THREE.IcosahedronGeometry(1, 0);
   for (let i = 0; i < 14; i++) {
@@ -84,11 +84,15 @@ export function buildSky(scene, rng) {
     const puffs = 3 + Math.floor(rng() * 3);
     for (let j = 0; j < puffs; j++) {
       const puff = new THREE.Mesh(puffGeo, cloudMat);
-      puff.position.set((j - puffs / 2) * 4 + rng() * 2, rng() * 1.5, rng() * 3 - 1.5);
-      puff.scale.set(6 + rng() * 5, 2.2 + rng() * 1.5, 3.5 + rng() * 2.5);
+      puff.position.set((j - puffs / 2) * 3 + rng() * 1.5, rng() * 1.2, rng() * 2 - 1);
+      puff.scale.set(3 + rng() * 2.5, 1.4 + rng() * 1, 2 + rng() * 1.5);
       cloud.add(puff);
     }
-    cloud.position.set(rng() * 120 - 60, 13 + rng() * 6, rng() * 120 - 60);
+    // High and far, so each cloud reads as a separate white puff in
+    // the sky band instead of one grey slab overhead. The chase camera
+    // looks down about 18 degrees, so only low, distant clouds are
+    // in the frame at all.
+    cloud.position.set(rng() * 200 - 100, 24 + rng() * 14, rng() * 200 - 100);
     cloud.userData.speed = 0.6 + rng() * 1.2;
     clouds.push(cloud);
     group.add(cloud);
@@ -97,11 +101,12 @@ export function buildSky(scene, rng) {
   const tmpTop = new THREE.Color();
   const tmpHorizon = new THREE.Color();
 
-  // Moon and stars. The moon sits low in the forward sky at night,
-  // about 25 degrees up, so it appears in the frame from the default
-  // chase camera instead of nearly overhead. The sun gets a visible
-  // disc too, biased toward the forward sky and kept at least 20
-  // degrees up, so the boot frame shows a sun.
+  // Moon and stars. The chase camera looks down about 18 degrees, so
+  // the top of the frame is only about 12 degrees above the horizon.
+  // The moon sits low in the forward sky, about 3 degrees up, so it
+  // lands inside the frame instead of above it. The sun disc is
+  // pinned low in the forward sky for the same reason; the shader
+  // glow still marks the true sun height in the dome gradient.
   const moonMat = new THREE.MeshBasicMaterial({ color: 0xf2ead0, fog: false, transparent: true, opacity: 0 });
   const moon = new THREE.Mesh(new THREE.CircleGeometry(14, 24), moonMat);
   moon.name = 'moon';
@@ -146,11 +151,11 @@ export function buildSky(scene, rng) {
     hemi.intensity = 0.25 + daylight * 0.65 * dim;
     uniforms.sunColor.value.setHSL(0.11, sunset > 0.4 ? 0.85 : 0.4, 0.6 + daylight * 0.2);
     const night = 1 - daylight;
-    const moonDir = new THREE.Vector3(0.2, 0.25, 0.95).normalize();
+    const moonDir = new THREE.Vector3(0.12, 0.06, 0.98).normalize();
     moon.position.copy(moonDir).multiplyScalar(380);
     moon.lookAt(0, 0, 0);
     moonMat.opacity = night * 0.95;
-    const sunDiscDir = new THREE.Vector3(sunDir.x * 0.4, Math.max(sunDir.y * 0.45, 0.2), sunDir.z + 0.9).normalize();
+    const sunDiscDir = new THREE.Vector3(sunDir.x * 0.25, 0.09, 0.96).normalize();
     sunDisc.position.copy(sunDiscDir).multiplyScalar(380);
     sunDisc.lookAt(0, 0, 0);
     sunMat.opacity = daylight * 0.95;
@@ -169,7 +174,7 @@ export function buildSky(scene, rng) {
     cloudMat.opacity = cover;
     for (const cloud of clouds) {
       cloud.position.x += cloud.userData.speed * dt;
-      if (cloud.position.x > 90) cloud.position.x = -90;
+      if (cloud.position.x > 110) cloud.position.x = -110;
       cloud.visible = true;
     }
   }

@@ -124,10 +124,10 @@ export function buildVegetation(heightmap, rng) {
   }
   counts.trees = treePositions.length;
   const trunkGeo = new THREE.CylinderGeometry(0.22, 0.42, 3, 5);
-  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b, flatShading: true });
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b, flatShading: true, transparent: true });
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treePositions.length);
   const coneGeo = new THREE.ConeGeometry(2.3, 5.5, 6);
-  const coneMat = new THREE.MeshLambertMaterial({ color: 0x2f7a33, flatShading: true });
+  const coneMat = new THREE.MeshLambertMaterial({ color: 0x2f7a33, flatShading: true, transparent: true });
   const crowns = new THREE.InstancedMesh(coneGeo, coneMat, treePositions.length);
   const topGeo = new THREE.ConeGeometry(1.6, 3.6, 6);
   const tops = new THREE.InstancedMesh(topGeo, coneMat, treePositions.length);
@@ -233,6 +233,41 @@ export function buildVegetation(heightmap, rng) {
     counts,
     treePositions,
     rockPositions,
+    // Fade every canopy when the camera sits inside one, or when the
+    // camera-to-player line passes through one. Instanced crowns share
+    // one material, so a per-tree fade is not possible; a whole-canopy
+    // fade while the line is blocked keeps the player visible and
+    // restores as soon as the line clears.
+    setCanopyFade(camPos, playerPos) {
+      if (!camPos) return;
+      let inside = false;
+      let trunkBlocked = false;
+      for (const t of treePositions) {
+        const s = t.s || 1;
+        const cy = t.h + 5.2 * s;
+        const d = Math.hypot(t.x - camPos.x, t.z - camPos.z);
+        if (d < 3.2 * s && camPos.y > cy - 3.5 * s && camPos.y < cy + 4 * s) { inside = true; break; }
+        if (playerPos) {
+          const segX = playerPos.x - camPos.x;
+          const segZ = playerPos.z - camPos.z;
+          const len2 = segX * segX + segZ * segZ;
+          if (len2 > 0) {
+            let tt = ((t.x - camPos.x) * segX + (t.z - camPos.z) * segZ) / len2;
+            tt = Math.max(0, Math.min(1, tt));
+            const nearX = camPos.x + segX * tt;
+            const nearZ = camPos.z + segZ * tt;
+            const nd = Math.hypot(t.x - nearX, t.z - nearZ);
+            const lineY = camPos.y + ((playerPos.y + 1.4) - camPos.y) * tt;
+            // The player teleported onto a trunk sits inside the trunk
+            // itself, so the trunk as well as the canopy must fade.
+            if (nd < 0.9 * s && lineY > t.h && lineY < t.h + 3.5 * s) trunkBlocked = true;
+            if (nd < 2.4 * s && lineY > t.h + 3 * s && lineY < t.h + 9 * s) { inside = true; break; }
+          }
+        }
+      }
+      coneMat.opacity = inside ? 0.22 : 1;
+      trunkMat.opacity = trunkBlocked ? 0.25 : 1;
+    },
     update(dt, elapsed) {
       timeUniform.value = elapsed;
     },

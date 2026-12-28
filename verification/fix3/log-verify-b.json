@@ -1,0 +1,136 @@
+[
+  [
+    "hunt-setup",
+    {
+      "rabbit": "animal-5",
+      "hp": 10,
+      "dist": 2
+    }
+  ],
+  [
+    "hunt-after-F-0",
+    {
+      "hp": 6,
+      "down": false,
+      "huntingXp": 40,
+      "hunted": 0
+    }
+  ],
+  [
+    "hunt-after-F-1",
+    {
+      "hp": 2,
+      "down": false,
+      "huntingXp": 50,
+      "hunted": 0
+    }
+  ],
+  [
+    "hunt-after-F-2",
+    {
+      "hp": 10,
+      "down": false,
+      "huntingXp": 115,
+      "hunted": 1
+    }
+  ],
+  [
+    "hunt-after-F-3",
+    {
+      "hp": 10,
+      "down": false,
+      "huntingXp": 125,
+      "hunted": 1
+    }
+  ],
+  [
+    "rabbit-killed",
+    false
+  ],
+  [
+    "dead-flag",
+    true
+  ],
+  [
+    "death-cause",
+    "thirst"
+  ],
+  [
+    "death-overlay-visible",
+    true
+  ],
+  [
+    "respawn-click",
+    "clicked"
+  ],
+  [
+    "after-respawn",
+    {
+      "dead": false,
+      "health": 50
+    }
+  ],
+  [
+    "place-click",
+    "clicked"
+  ],
+  [
+    "place-btn-text-during",
+    "🏠 Building"
+  ],
+  [
+    "buildings-after-place",
+    1
+  ],
+  [
+    "saved",
+    "{\"version\":2,\"savedAt\":1798428297990,\"seed\":1337,\"state\":{\"seed\":1337,\"timeOfDay\":11.046415999999999,\"day\":1,\"season\":\"spring\",\"weather\":\"clear\",\"player\":{\"pos\":{\"x\":0,\"y\":3.2561903343349363,\"z\":0},\"stamina\":100,\"hunger\":36.36651199999999,\"thirst\":35.45814000000002,\"warmth\":38.183256000000014,\"health\":50,\"sleep\":46.36651199999999,\"crouched\":false},\"inv\":{\"wood\":16,\"stone\":7},\"tools\":{\"wooden-spear\":{\"durability\":16,\"durabilityMax\":20}},\"skills\":{\"building\":{\"xp\":5,\"level\":1},\"hunting\":{\"xp\":125,\"level\":2},\"survival\":{\"xp\":0,\"level\":1},\"butchering\":{\"xp\":5,\"level\":1},\"farming\":{\"xp\":0,\"level\":1},\"gathering\":{\"xp\":20,\"level\":1},\"crafting\":{\"xp\":0,\"level\":1},\"cooking\":{\"xp\":0,\"level\":1},\"fishing\":{\"xp\":0,\"level\":1},\"woodcutting\":{\"xp\":20,\"level\":1},\"mining\":{\"xp\":0,\"level\":1}},\"quests\":{\"first-wood\":{\"stage\":1,\"done\":true},\"gather-fibre\":{\"stage\":0,\"done\":false},\"pick-stone\":{\"stage\":1,\"done\":true},\"craft-axe\":{\"stage\":0,\"done\":false},\"chop-wood\":{\"stage\":0,\"done\":false},\"discover-fire\":{\"stage\":0,\"done\":false},\"craft-spear\":{\"stage\":1,\"done\":true},\"track-animal\":{\"stage\":0,\"done\":false},\"hunt-first\":{\"stage\":1,\"done\":true},\"cook-meat\":{\"stage\":0,\"done\":false},\"craft-leather-clothing\":{\"stage\":0,\"done\":false},\"hunt-dangerous\":{\"stage\":0,\"done\":false},\"catch-fish\":{\"stage\":0,\"done\":false},\"plant-crop\":{\"stage\":0,\"done\":false},\"sleep-through-night\":{\"stage\":0,\"done\":false},\"build-lean-to\":{\"stage\":0,\"done\":false},\"build-hut\":{\"stage\":0,\"done\":false},\"build-timber-house\":{\"stage\":0,\"done\":false},\"build-mansion\":{\"stage\":0,\"done\":false}},\"buildings\":[{\"id\":\"bld-my6prr0k-1\",\"pieceId\":\"wall\",\"grid\":{\"x\":0,\"y\":0,\"z\":0},\"rotation\":0,\"options\":{\"rotation\":0},\"placedAt\":1798428291716,\"condition\":40,\"collapsing\":false,\"collapseAt\":null,\"unsupported\":false}],\"farm\":[],\"spoil\":{},\"hunted\":{\"rabbit\":1},\"huntedDrops\":{\"rabbit\":{\"meat\":0,\"hide\":0,\"bone\":0}},\"flags\":{\"hasFire\":false,\"hasAxe\":false,\"hasBed\":false,\"hasSpear\":true,\"hasBow\":false,\"hasFishingRod\":false,\"hasLeatherClothing\":false,\"hasBoneKnife\":false,\"hasRoof\":false,\"trackedAnimal\":false,\"animalsHunted\":1,\"dangerousHunted\":0,\"meatCooked\":0,\"fishCaught\":0,\"cropsPlanted\":0,\"sleptInBed\":false,\"trapsSet\":0,\"woodChopped\":0,\"treesPunched\":0,\"sick\":false,\"dead\":false,\"deathCause\":null,\"deathDay\":1},\"forecast\":null}}"
+  ],
+  [
+    "stone-after-reload",
+    7
+  ],
+  [
+    "map-you-overlap",
+    {
+      "overlap": false,
+      "youTop": 245,
+      "spawnBottom": 240
+    }
+  ],
+  [
+    "book-header",
+    "The world waits while you read."
+  ],
+  [
+    "book-contents-fit",
+    {
+      "contentsBottom": 652,
+      "pageBottom": 668,
+      "fits": true
+    }
+  ],
+  [
+    "time-frozen-by-book",
+    11.841727999999996
+  ],
+  [
+    "time-after-4s-book-open",
+    11.841727999999996
+  ],
+  [
+    "canopy-teleport",
+    {
+      "x": -78.29831199037186,
+      "z": -41.972126774295965
+    }
+  ],
+  [
+    "canopy-fade-applied",
+    1
+  ],
+  [
+    "console-errors",
+    []
+  ]
+]

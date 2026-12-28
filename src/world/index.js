@@ -188,6 +188,9 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
     setFocus(pos) {
       if (pos) focus = pos;
     },
+    setCanopyFade(camPos, playerPos) {
+      if (vegetation && typeof vegetation.setCanopyFade === 'function') vegetation.setCanopyFade(camPos, playerPos);
+    },
     update(dt, timeOfDay, focusPos) {
       elapsed += dt;
       if (typeof timeOfDay === 'number') {

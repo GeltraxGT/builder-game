@@ -1,0 +1,40 @@
+[
+  [
+    "till-spot",
+    {
+      "x": 2.0531586581964376,
+      "z": 0
+    }
+  ],
+  [
+    "till",
+    true
+  ],
+  [
+    "plant",
+    true
+  ],
+  [
+    "cropsPlanted",
+    1
+  ],
+  [
+    "plant-crop-quest-done",
+    true
+  ],
+  [
+    "canopy-teleport",
+    {
+      "x": -78.29831199037186,
+      "z": -41.972126774295965
+    }
+  ],
+  [
+    "canopy-opacity",
+    0.22
+  ],
+  [
+    "console-errors",
+    []
+  ]
+]

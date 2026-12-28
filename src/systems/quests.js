@@ -77,7 +77,10 @@ export const QUESTS = {
   'craft-axe': {
     id: 'craft-axe', title: 'Craft a Stone Axe',
     steps: [
-      { text: 'Hold 1 stone, 2 wood, 2 fibre', check: (s) => (s.inv.stone || 0) >= 1 && (s.inv.wood || 0) >= 2 && (s.inv.fibre || 0) >= 2 },
+      // Step 1 is a history check, not a holdings check. Crafting the
+      // axe consumes exactly the materials it needs, so a holdings
+      // check can never pass at the same time as hasAxe.
+      { text: 'Hold 1 stone, 2 wood, 2 fibre, or craft the axe', check: (s) => s.flags.hasAxe === true || ((s.inv.stone || 0) >= 1 && (s.inv.wood || 0) >= 2 && (s.inv.fibre || 0) >= 2) },
       { text: 'Craft the stone axe', check: (s) => s.flags.hasAxe === true },
     ],
     reward: { xp: { tree: 'crafting', amount: 30 } },
@@ -122,7 +125,7 @@ export const QUESTS = {
     steps: [
       { text: 'Cook raw meat at a campfire', check: (s) => (s.flags.meatCooked || 0) >= 1 },
     ],
-    reward: { xp: { tree: 'hunting', amount: 30 } },
+    reward: { xp: { tree: 'cooking', amount: 30 } },
   },
   'craft-leather-clothing': {
     id: 'craft-leather-clothing', title: 'Craft Leather Clothing',

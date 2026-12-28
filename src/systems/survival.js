@@ -133,6 +133,16 @@ export function createSurvival(state, emit, inventory) {
     } else if (p.hunger > 50 && p.thirst > 50) {
       p.health = clamp(p.health + RATES.healthRegenPerHour * hours);
     }
+    // Death. At health 0 the game stops being survivable and records
+    // the cause, the day, and a dead flag the UI turns into a screen.
+    // Tick keeps running for meters but never revives the player.
+    if (p.health <= 0 && !state.flags.dead) {
+      const cause = p.thirst <= 0 ? 'thirst' : p.hunger <= 0 ? 'hunger' : p.warmth <= 0 ? 'cold' : 'injury';
+      state.flags.dead = true;
+      state.flags.deathCause = cause;
+      state.flags.deathDay = state.day;
+      emit('death', { cause, day: state.day });
+    }
     const penalty = sleepPenalty();
     p.stamina = clamp(p.stamina + RATES.staminaRegenPerSec * penalty.staminaRegenMult * dtSec);
     emit('meters', meters());
@@ -226,5 +236,31 @@ export function createSurvival(state, emit, inventory) {
     return { ok: true, reason: null };
   }
 
-  return { meters, tick, spendStamina, eat, eatFood, eatMeat, drink, sleep, useBandage, sleepPenalty, warmthDrainPerHour, isNight: () => isNight(state), clamp };
+  // Respawn after death. The player wakes at spawn with half health
+  // and low meters, and loses a fifth of every carried resource as
+  // the death penalty. Returns { ok, reason }.
+  function respawn() {
+    if (!state.flags.dead) return { ok: false, reason: 'not dead' };
+    const p = state.player;
+    for (const id of Object.keys(state.inv)) {
+      const lost = Math.floor(state.inv[id] * 0.2);
+      state.inv[id] -= lost;
+      if (state.inv[id] <= 0) delete state.inv[id];
+    }
+    p.health = 50;
+    p.hunger = 40;
+    p.thirst = 40;
+    p.warmth = 40;
+    p.sleep = 50;
+    p.stamina = 50;
+    if (Array.isArray(p.pos)) { p.pos[0] = 0; p.pos[2] = 0; }
+    else if (p.pos) { p.pos.x = 0; p.pos.z = 0; }
+    state.flags.dead = false;
+    state.flags.deathCause = null;
+    emit('respawn', { day: state.day });
+    emit('meters', meters());
+    return { ok: true, reason: null };
+  }
+
+  return { meters, tick, spendStamina, eat, eatFood, eatMeat, drink, sleep, useBandage, respawn, sleepPenalty, warmthDrainPerHour, isNight: () => isNight(state), clamp };
 }

@@ -82,9 +82,9 @@ check('stone pick yields 1 stone in one hit', () => {
   assert.deepEqual(out.yielded, { stone: 1 });
 });
 
-check('bush and leaf spine yield fibre', () => {
-  assert.deepEqual(applyGatherHit('bush', freshProgress('bush'), false).yielded, { fibre: 1 });
-  assert.deepEqual(applyGatherHit('leaf', freshProgress('leaf'), false).yielded, { fibre: 1, leaf: 1 });
+check('bush and leaf spine yield fibre and seeds', () => {
+  assert.deepEqual(applyGatherHit('bush', freshProgress('bush'), false).yielded, { fibre: 1, seed_berry: 1 });
+  assert.deepEqual(applyGatherHit('leaf', freshProgress('leaf'), false).yielded, { fibre: 1, leaf: 1, seed_wheat: 1 });
 });
 
 check('player punch puts wood in state.inv.wood and emits gather', () => {
@@ -296,6 +296,7 @@ check('till plant water harvest takes days, not instants', () => {
   const plotId = tilled.plot.id;
   assert.equal(player.plant(plotId, 'seed_wheat').ok, true);
   assert.equal(state.inv.seed_wheat, 1);
+  assert.equal(state.flags.cropsPlanted, 1, 'planting through the player counts one crop planted');
   assert.equal(player.harvest(plotId).reason, 'not-ready');
   for (let day = 2; day <= 5; day++) {
     assert.equal(player.water(plotId).ok, true);

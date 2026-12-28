@@ -1,4 +1,5 @@
 // Crafting recipes. Data table per PLAN.md:
+import { getResource, MAX_CARRY_WEIGHT } from './resources.js';
 // Recipe { id, name, needs, needsSkill, needsFlag, result, timeSec }.
 // needsSkill is { tree, level }, or an array of them, or null. A
 // recipe is learned when every listed tree reaches its level. A
@@ -210,6 +211,23 @@ export function createCrafting(state, emit, inventory, skills, tools) {
       const parts = Object.keys(short).map((key) => key + ' x' + short[key]);
       return { ok: false, reason: 'missing ' + parts.join(', ') };
     }
+    // Weight is checked before any material is consumed. The result
+    // weight is counted after the needs leave the pack, so a craft
+    // that frees more weight than it adds always fits.
+    if (recipe.result && recipe.result.resource && recipe.result.qty > 0) {
+      const res = getResource(recipe.result.resource);
+      if (res) {
+        let after = inventory.weight();
+        for (const [id, qty] of Object.entries(recipe.needs)) {
+          const needRes = getResource(id);
+          if (needRes) after -= needRes.weight * qty;
+        }
+        after += res.weight * recipe.result.qty;
+        if (after > MAX_CARRY_WEIGHT) {
+          return { ok: false, reason: 'over carry weight: result would weigh ' + after.toFixed(1) + ' of ' + MAX_CARRY_WEIGHT + '. Drop or spend stone first.' };
+        }
+      }
+    }
     return { ok: true, reason: null };
   }
 
@@ -231,6 +249,9 @@ export function createCrafting(state, emit, inventory, skills, tools) {
       result = { resource: recipe.result.resource, qty: added.added };
       if (recipe.result.placesFire) result.placesFire = true;
       if (added.rejected > 0) {
+        // canCraft pre-checks weight, so this is a safety net only.
+        // Restore the consumed materials instead of eating them.
+        for (const [id, qty] of Object.entries(recipe.needs)) inventory.add(id, qty);
         return { ok: false, reason: 'no room for result: ' + added.reason, result: null };
       }
       // countFlag records one completed craft on a flags counter, so a

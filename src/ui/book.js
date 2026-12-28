@@ -2,9 +2,9 @@
 // The flat skill data model underneath stays in data.js and in the systems
 // skill tables. This file is only the presentation: chapters, pages, XP
 // progress, a recipes section, and a bestiary.
-// Safe-open: the book never claims to pause the game. The world keeps
-// moving while the player reads, and the header says so. A Pause button
-// opens the pause panel instead.
+// Safe-open: the world pauses while the book is open (main.js skips the
+// clock and the survival tick when the book is the current screen), and
+// the header says so. The Pause button still opens the pause panel.
 import { BESTIARY, RECIPES, SKILL_TREES, TREE_CATALOG, XP_THRESHOLDS, formatCost, hasTreeLevel, seasonLabel, treeLevel, treeXp, xpToNextLevel } from './data.js';
 import { animateIn, flipPage, pulse } from './motion.js';
 
@@ -50,7 +50,7 @@ export function createBook(root, state, systems, callbacks) {
   const book = el('div', 'bg-book');
   const head = el('div', 'bg-book-head');
   head.append(el('h2', 'bg-book-title', 'The Codex'));
-  head.append(el('p', 'bg-book-safe', 'The world keeps moving while you read. Use Pause game to stop it while you read.'));
+  head.append(el('p', 'bg-book-safe', 'The world waits while you read.'));
   const pauseBtn = button('⏸ Pause game', () => { callbacks.openPause(); }, 'bg-btn bg-close');
   const closeBtn = button('✕ Close', () => close(), 'bg-btn bg-close');
   closeBtn.setAttribute('aria-label', 'Close the codex');
@@ -280,9 +280,13 @@ export function createBook(root, state, systems, callbacks) {
     leftPage.append(el('p', 'bg-card-sub', 'Keys: I inventory, C crafting, B build, M map, Q quests, J codex, Esc pause.'));
     rightPage.replaceChildren();
     rightPage.append(el('h3', 'bg-tree-title', 'Contents'));
+    // Two columns, so all 13 chapter buttons fit without scrolling
+    // the contents list off the bottom of the page.
+    const contents = el('div', 'bg-book-contents');
     CHAPTERS.slice(1).forEach((chapter) => {
-      rightPage.append(button(`${chapter.icon} ${chapter.name}`, () => open(chapter.id), 'bg-btn bg-wide'));
+      contents.append(button(`${chapter.icon} ${chapter.name}`, () => open(chapter.id), 'bg-btn bg-wide'));
     });
+    rightPage.append(contents);
   }
 
   function render(animate = true) {

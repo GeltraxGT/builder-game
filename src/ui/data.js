@@ -10,7 +10,7 @@ import { PIECES } from '../building/modules.js';
 // nodes at the bottom of this file, so a gate never drifts from systems.
 export const RESOURCES = {
   wood: { id: 'wood', name: 'Wood', icon: '🪵', weight: 1, stackMax: 999 },
-  stone: { id: 'stone', name: 'Stone', icon: '🪨', weight: 2, stackMax: 999 },
+  stone: { id: 'stone', name: 'Stone', icon: '🪨', weight: 0.5, stackMax: 999 },
   fibre: { id: 'fibre', name: 'Fibre', icon: '🌿', weight: 1, stackMax: 999 },
   leaf: { id: 'leaf', name: 'Leaf', icon: '🍃', weight: 1, stackMax: 999 },
   food: { id: 'food', name: 'Food', icon: '🍎', weight: 1, stackMax: 999 },

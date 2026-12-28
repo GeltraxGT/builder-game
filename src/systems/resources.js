@@ -4,7 +4,7 @@
 // spoilDays is the number of in-game days before the food spoils.
 export const RESOURCES = {
   wood: { id: 'wood', name: 'Wood', icon: 'wood', weight: 1.0, stackMax: 99 },
-  stone: { id: 'stone', name: 'Stone', icon: 'stone', weight: 2.0, stackMax: 99 },
+  stone: { id: 'stone', name: 'Stone', icon: 'stone', weight: 0.5, stackMax: 99 },
   fibre: { id: 'fibre', name: 'Fibre', icon: 'fibre', weight: 0.2, stackMax: 99 },
   leaf: { id: 'leaf', name: 'Leaf', icon: 'leaf', weight: 0.1, stackMax: 99 },
   food: { id: 'food', name: 'Food', icon: 'food', weight: 0.5, stackMax: 50 },
@@ -42,7 +42,8 @@ export const RESOURCES = {
   'lean-to-kit': { id: 'lean-to-kit', name: 'Lean-to Kit', icon: 'lean-to-kit', weight: 4.0, stackMax: 5 },
 };
 
-// Total weight the player can carry.
+// Total weight the player can carry. Stone weighs 0.5, so the 50-stone
+// Mining level 2 path weighs 25 and fits under the cap with room to craft.
 export const MAX_CARRY_WEIGHT = 60;
 
 export function getResource(id) {

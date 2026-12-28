@@ -311,12 +311,17 @@ function freshSystems() {
   assertEqual(s.state.player.sleep, 100, 'loaded state gains a sleep meter at 100');
 }
 
-// Inventory clamps to stack and weight limits.
+// Inventory clamps to stack and weight limits. Stone weighs 0.5 in
+// fix round 3, so 50 stone weighs 25 and fits the 60 cap; iron at
+// 3.0 still clamps on weight.
 {
   const s = freshSystems();
-  const heavy = s.inventory.add('stone', 40);
-  assertEqual(heavy.added, 30, 'stone add clamps at the 60 carry weight limit');
-  assertEqual(heavy.rejected, 10, 'stone add reports the rejected remainder');
+  const stones = s.inventory.add('stone', 40);
+  assertEqual(stones.added, 40, '40 stone at 0.5 each fits the 60 carry weight limit');
+  assertEqual(s.inventory.weight(), 20, '40 stone weighs 20');
+  const heavy = s.inventory.add('iron', 40);
+  assertEqual(heavy.added, 13, 'iron add clamps at the 60 carry weight limit');
+  assertEqual(heavy.rejected, 27, 'iron add reports the rejected remainder');
   const water = freshSystems().inventory.add('water', 30);
   assertEqual(water.added, 20, 'water add clamps at its stack max of 20');
 }
@@ -726,6 +731,38 @@ function freshSystems() {
   assertEqual(s.quests.isDone('plant-crop'), true, 'plant crop quest is done');
   assertEqual(s.quests.isDone('sleep-through-night'), true, 'sleep through night quest is done');
   assertEqual(s.quests.current(), 'build-lean-to', 'next quest after the survival chain is build a lean-to');
+}
+
+// Fix round 3: a craft that cannot fit the result consumes nothing,
+// the axe quest completes with exactly the recipe amounts, and health
+// 0 sets the dead flag with a cause.
+{
+  const s = freshSystems();
+  s.inventory.add('stone', 55);
+  s.inventory.add('fibre', 3);
+  const rope = s.crafting.craft('rope');
+  assertEqual(rope.ok, true, 'rope crafts with 55 stone in the pack');
+  assertEqual(s.inventory.qty('rope'), 1, 'rope appears after the craft');
+  assertEqual(s.inventory.qty('fibre'), 0, 'rope craft consumes the 3 fibre');
+  const s2 = freshSystems();
+  s2.state.inv = { stone: 1, wood: 2, fibre: 2 };
+  const axe = s2.crafting.craft('stone-axe');
+  assertEqual(axe.ok, true, 'axe crafts with exactly the recipe amounts');
+  assertEqual(s2.state.flags.hasAxe, true, 'axe craft sets hasAxe');
+  const advanced = s2.quests.advance();
+  assertEqual(s2.quests.isDone('craft-axe'), true, 'axe quest completes with exactly the recipe amounts');
+  const s3 = freshSystems();
+  s3.state.player.health = 1;
+  s3.state.player.hunger = 0;
+  s3.state.player.thirst = 0;
+  s3.state.player.warmth = 0;
+  s3.survival.tick(3600);
+  assertEqual(s3.state.flags.dead, true, 'health 0 sets the dead flag');
+  assertEqual(s3.state.flags.deathCause, 'thirst', 'death cause names the meter at zero');
+  const back = s3.survival.respawn();
+  assertEqual(back.ok, true, 'respawn works after death');
+  assertEqual(s3.state.flags.dead, false, 'respawn clears the dead flag');
+  assertEqual(s3.state.player.health, 50, 'respawn restores 50 health');
 }
 
 console.log('---');

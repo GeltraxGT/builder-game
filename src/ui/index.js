@@ -152,12 +152,55 @@ export function createUI(state, systems, building, player) {
     if (action === 'attack') useAttack();
     else if (action === 'fish') { hud.showToast(useFishing()); hud.update(); }
     else if (action === 'farm') show('farm');
+    else if (action === 'water') {
+      if (!player || typeof player.collectWater !== 'function') { hud.showToast('No player to collect water with.'); return; }
+      const res = player.collectWater();
+      hud.showToast(res.ok ? 'Collected river water.' : `Cannot collect water: ${res.reason || 'unknown reason'}.`);
+      hud.update();
+    }
+    else if (action === 'rubfire') {
+      const api = window.__builderGame;
+      if (!api || typeof api.startRubFire !== 'function') { hud.showToast('Rub fire is not ready.'); return; }
+      const res = api.startRubFire();
+      hud.showToast(res.ok ? 'Rubbing wood for fire... 3s.' : `Cannot rub fire: ${res.reason || 'unknown reason'}.`);
+      hud.update();
+    }
   }
 
   const hud = createHud(root, safeState, (slot) => {
     if (slot === -1) { openMap(); return; }
     useHotbarSlot(slot);
-  }, () => openBook('cover'), handleAction);
+  }, () => openBook('cover'), handleAction, () => (systems && systems.inventory ? systems.inventory.weight() : 0));
+
+  // Death screen. Shown when survival sets flags.dead. Respawn
+  // restores the player with the survival penalty and hides it.
+  const deathOverlay = document.createElement('div');
+  deathOverlay.className = 'bg-death-overlay';
+  deathOverlay.innerHTML = '<div class="bg-death-card"><h2>You died</h2><p class="bg-death-cause"></p><button type="button" class="bg-btn bg-death-respawn">Respawn at the meadow</button></div>';
+  document.body.append(deathOverlay);
+  const respawnBtn = deathOverlay.querySelector('.bg-death-respawn');
+  respawnBtn.addEventListener('click', () => {
+    const res = systems && systems.survival ? systems.survival.respawn() : { ok: false };
+    if (res.ok) {
+      deathOverlay.classList.remove('is-visible');
+      hud.showToast('You wake at the meadow, weaker and lighter.');
+      hud.update();
+    } else {
+      hud.showToast('Respawn failed.');
+    }
+  });
+  function syncDeathOverlay() {
+    const dead = Boolean(safeState.flags && safeState.flags.dead);
+    if (dead) {
+      const cause = safeState.flags.deathCause || 'unknown';
+      const day = safeState.flags.deathDay || safeState.day || 1;
+      const causeEl = deathOverlay.querySelector('.bg-death-cause');
+      if (causeEl) causeEl.textContent = `Day ${day} survived. Cause: ${cause}. You lost a fifth of your pack.`;
+      deathOverlay.classList.add('is-visible');
+    } else {
+      deathOverlay.classList.remove('is-visible');
+    }
+  }
 
   let book;
   let panels;
@@ -253,6 +296,7 @@ export function createUI(state, systems, building, player) {
   function update(dt) {
     void dt;
     hud.update();
+    syncDeathOverlay();
     checkLevelUps();
     if (book && book.isOpen) book.refresh();
   }

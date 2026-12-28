@@ -62,7 +62,7 @@ function questProgress(questId, state) {
   return `${Math.min(c[0], c[1])} of ${c[1]} ${c[2]}`;
 }
 
-export function createHud(root, state, onHotbarSelect, onBookOpen, onAction) {
+export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, weightFn) {
   const hud = el('div', 'bg-hud');
   hud.setAttribute('aria-label', 'Heads up display');
 
@@ -88,8 +88,9 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction) {
   const timeEl = el('div', 'bg-time', '--:--');
   const phaseEl = el('div', 'bg-phase', 'Day');
   const weatherEl = el('div', 'bg-weather', '☀️ Clear');
+  const weightEl = el('div', 'bg-weight', 'Weight 0 / 60');
   const forecastEl = el('div', 'bg-forecast', 'Forecast: reach Survival 3');
-  clockBox.append(dayEl, seasonEl, timeEl, phaseEl, weatherEl, forecastEl);
+  clockBox.append(dayEl, seasonEl, timeEl, phaseEl, weatherEl, weightEl, forecastEl);
   hud.append(clockBox);
 
   const questBox = el('div', 'bg-quest-tracker');
@@ -132,6 +133,8 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction) {
     { id: 'attack', label: '⚔️ Attack [F]' },
     { id: 'fish', label: '🎣 Fish' },
     { id: 'farm', label: '🌾 Farm [G]' },
+    { id: 'water', label: '💧 Water' },
+    { id: 'rubfire', label: '🔥 Rub Fire' },
   ];
   for (const def of actionDefs) {
     const btn = el('button', 'bg-action-btn', def.label);
@@ -205,8 +208,13 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction) {
     timeEl.textContent = formatTime(state ? state.timeOfDay : 0);
     phaseEl.textContent = timeLabel(state ? state.timeOfDay : 0);
     const weather = (state && state.weather) || 'clear';
-    const weatherMap = { clear: '☀️ Clear', rain: '🌧️ Rain', storm: '⛈️ Storm', snow: '❄️ Snow', fog: '🌫️ Fog', cloudy: '☁️ Cloudy' };
+    const hour = Number(state ? state.timeOfDay : 12);
+    const night = hour >= 20 || hour < 6;
+    const weatherMap = { clear: night ? '🌙 Clear' : '☀️ Clear', rain: '🌧️ Rain', storm: '⛈️ Storm', snow: '❄️ Snow', fog: '🌫️ Fog', cloudy: '☁️ Cloudy' };
     weatherEl.textContent = weatherMap[weather] || `🌤️ ${weather}`;
+    if (typeof weightFn === 'function') {
+      try { weightEl.textContent = `Weight ${weightFn().toFixed(1)} / 60`; } catch (_e) { /* weight display is best effort */ }
+    }
     if (treeLevel(state, 'survival') >= 3) {
       forecastEl.textContent = `Forecast: ${state && state.forecast ? state.forecast : 'not yet known'}`;
       forecastEl.style.display = '';

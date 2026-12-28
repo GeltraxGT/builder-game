@@ -1,0 +1,150 @@
+[
+  [
+    "boot-ready",
+    true
+  ],
+  [
+    "loading-overlay-in-dom",
+    true
+  ],
+  [
+    "hud-weight-text",
+    "Weight 0.0 / 60"
+  ],
+  [
+    "hud-buttons",
+    [
+      "⚔️ Attack [F]",
+      "🎣 Fish",
+      "🌾 Farm [G]",
+      "💧 Water",
+      "🔥 Rub Fire"
+    ]
+  ],
+  [
+    "moon-night",
+    {
+      "ndc": [
+        -0.14,
+        0.58
+      ],
+      "opacity": 0.95,
+      "time": 23.181319999999992
+    }
+  ],
+  [
+    "weather-icon-night",
+    "🌙 Clear"
+  ],
+  [
+    "river-pos",
+    {
+      "x": -7.946841341803562,
+      "rd": 0
+    }
+  ],
+  [
+    "water-after-E",
+    3
+  ],
+  [
+    "drink",
+    {
+      "ok": true,
+      "reason": null,
+      "sick": false
+    }
+  ],
+  [
+    "thirst-after-drink",
+    65
+  ],
+  [
+    "bush-pos",
+    {
+      "x": -8.080541968345642,
+      "z": -56.65661156177521
+    }
+  ],
+  [
+    "inv-after-bush",
+    {
+      "water": 2,
+      "fibre": 2,
+      "seed_berry": 2
+    }
+  ],
+  [
+    "till-spot",
+    {
+      "x": 2.0531586581964376,
+      "z": 0
+    }
+  ],
+  [
+    "till",
+    true
+  ],
+  [
+    "farm-plots",
+    1
+  ],
+  [
+    "plant",
+    true
+  ],
+  [
+    "cropsPlanted",
+    0
+  ],
+  [
+    "plant-crop-quest-done",
+    false
+  ],
+  [
+    "water-plot",
+    true
+  ],
+  [
+    "rope-click",
+    "clicked"
+  ],
+  [
+    "inv-after-rope",
+    {
+      "water": 1,
+      "seed_berry": 1,
+      "stone": 55,
+      "wood": 2,
+      "rope": 1
+    }
+  ],
+  [
+    "crafting-xp-after-rope",
+    5
+  ],
+  [
+    "axe-click",
+    "clicked"
+  ],
+  [
+    "hasAxe",
+    true
+  ],
+  [
+    "axe-quest-done",
+    true
+  ],
+  [
+    "rub-click",
+    "clicked"
+  ],
+  [
+    "hasFire-after-rub",
+    true
+  ],
+  [
+    "console-errors",
+    []
+  ]
+]
