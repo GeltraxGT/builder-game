@@ -324,6 +324,9 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (wouldYield) {
       const yieldRes = axe ? rule.axe.yield : rule.bare.yield;
       if (currentWeight(state.inv) + yieldWeight(yieldRes) > MAX_CARRY_WEIGHT) {
+        // The refusal reaches the HUD as a toast. Without the emit the
+        // E press fails silently and the player has no idea why.
+        emit(bus, 'gather-refused', { reason: 'carry-full' });
         return { ok: false, yielded: {}, reason: 'carry-full' };
       }
     }
@@ -379,7 +382,10 @@ export function createPlayer(scene, state, world, opts = {}) {
     const rd = world && typeof world.riverDistance === 'function' ? world.riverDistance(pos.x, pos.z) : null;
     const near = rd === null ? true : rd < 6;
     if (!near) return { ok: false, reason: 'not-at-river' };
-    if (currentWeight(state.inv) + 1 > MAX_CARRY_WEIGHT) return { ok: false, reason: 'carry-full' };
+    if (currentWeight(state.inv) + 1 > MAX_CARRY_WEIGHT) {
+      emit(bus, 'gather-refused', { reason: 'carry-full' });
+      return { ok: false, reason: 'carry-full' };
+    }
     state.inv.water = (state.inv.water || 0) + 1;
     emit(bus, 'gather', { kind: 'water', yielded: { water: 1 }, inv: { ...state.inv } });
     emit(bus, 'inventory-changed', { yielded: { water: 1 }, inv: { ...state.inv } });
@@ -426,6 +432,24 @@ export function createPlayer(scene, state, world, opts = {}) {
       if (d <= bestD) { best = c; bestD = d; }
     }
     return best;
+  }
+
+  // Carcass pointer data for the HUD. The nearest carcass at any
+  // distance, not only inside butcher range: a spear kill at 6 m
+  // leaves the carcass outside the 2.5 m butcher range, and without
+  // this the player has no on-screen pointer to it.
+  function nearestCarcassInfo() {
+    const herd = opts.animals;
+    if (!herd || !Array.isArray(herd.carcasses)) return null;
+    let best = null;
+    let bestD = Infinity;
+    for (const c of herd.carcasses) {
+      if (!c || !c.pos) continue;
+      const d = Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z);
+      if (d < bestD) { best = c; bestD = d; }
+    }
+    if (!best) return null;
+    return { species: best.species, dist: bestD, inRange: bestD <= BUTCHER_RANGE };
   }
 
   // Butcher the nearest carcass through the real UI path. Calls the
@@ -647,19 +671,22 @@ export function createPlayer(scene, state, world, opts = {}) {
           candidates.push({ dist: 4, side, lift: 2 });
         }
         candidates.push({ dist: 4, side: 0, lift: 10 });
-        // The trunk case: the player stands on a trunk, so its own
-        // canopy sits on every camera line and the world fade drops
-        // the whole canopy to 0.02. A line through faded canopy reads
-        // clearly, so the close candidates are accepted even when the
-        // line is geometrically blocked. Without this every candidate
+        // The trunk case: the player stands pressed against a trunk, so
+        // its own canopy sits on every camera line and the world fade
+        // drops the whole canopy to 0.02. A line through faded canopy
+        // reads clearly, so the close candidates are accepted even when
+        // the line is geometrically blocked. Without this every candidate
         // is rejected and the fallback looks down from 14 metres, so
         // the player is a speck on a dark forest floor. The condition
-        // matches the fade trigger in setCanopyFade.
+        // matches the fade trigger in setCanopyFade, widened to the
+        // distance a walking player actually stops at: the trunk blocks
+        // movement at 0.55 * s + 0.35, and the measured walk case stopped
+        // 1.4 m from a 1.37 scale trunk, outside the old 1.0 * s test.
         const onTrunk = (() => {
           for (const node of world.gatherables) {
             if (node.kind !== 'tree' || !node.pos) continue;
             const s = node.s || 1;
-            if (Math.hypot(node.pos.x - pos.x, node.pos.z - pos.z) < 1.0 * s) return true;
+            if (Math.hypot(node.pos.x - pos.x, node.pos.z - pos.z) < 1.5 * s) return true;
           }
           return false;
         })();
@@ -670,19 +697,34 @@ export function createPlayer(scene, state, world, opts = {}) {
           const nx = pos.x - Math.sin(yaw) * Math.cos(pitch) * c.dist + px * c.side;
           const nz = pos.z - Math.cos(yaw) * Math.cos(pitch) * c.dist + pz * c.side;
           const ny = pos.y + 2.2 + Math.sin(pitch) * c.dist + c.lift;
-          if (camInsideTree(nx, nz, ny)) continue;
+          // A camera inside a faded canopy still reads when the player
+          // is pressed against a trunk, because the trunk fade drops
+          // every canopy to near transparent. Rejecting those spots is
+          // what stranded the walk case at the top-down fallback.
+          if (camInsideTree(nx, nz, ny) && !onTrunk) continue;
           if (!segBlocked(nx, nz, ny) || onTrunk) {
             cx = nx; cz = nz; cy = ny; camDist = c.dist; placed = true;
             break;
           }
         }
         if (!placed) {
-          // Above the canopy tops, looking down at the player. A
-          // camera below the canopy tops still looks through leaves.
-          // The fallback keeps the 4 metre minimum distance too.
-          cx = pos.x - Math.sin(yaw) * 4;
-          cz = pos.z - Math.cos(yaw) * 4;
-          cy = pos.y + 14;
+          if (onTrunk) {
+            // Pressed against a trunk, take the close camera instead of
+            // the top-down view. The trunk camera measured 6.69 m and
+            // reads clearly, while the 14.56 m fallback leaves the
+            // player a speck in a dark green wash.
+            cx = pos.x - Math.sin(yaw) * Math.cos(pitch) * baseDist;
+            cz = pos.z - Math.cos(yaw) * Math.cos(pitch) * baseDist;
+            cy = pos.y + 2.2 + Math.sin(pitch) * baseDist;
+            camDist = baseDist;
+          } else {
+            // Above the canopy tops, looking down at the player. A
+            // camera below the canopy tops still looks through leaves.
+            // The fallback keeps the 4 metre minimum distance too.
+            cx = pos.x - Math.sin(yaw) * 4;
+            cz = pos.z - Math.cos(yaw) * 4;
+            cy = pos.y + 14;
+          }
         }
       }
       if (camera.position && typeof camera.position.set === 'function') camera.position.set(cx, cy, cz);
@@ -958,6 +1000,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     collectWater,
     nearRiverForWater,
     nearestCarcass,
+    nearestCarcassInfo,
     butcherCarcass,
     attack,
     spearAttack: (target) => attack('spear', target),

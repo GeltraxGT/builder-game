@@ -345,6 +345,11 @@ export async function boot() {
       if (!ui || !payload) return
       ui.toast(payload.reason === 'carry-full' ? 'Pack is full. Butchery refused.' : 'No carcass in reach.')
     })
+    // A gather or water collect refused for a full pack toasts, so the
+    // player learns the reason instead of watching E do nothing.
+    on('gather-refused', () => {
+      if (ui) ui.toast('Pack is full. Drop or spend something first.')
+    })
     // Fishing bobber. A small red and white float appears in front of
     // the player on cast, dips when the fish bites, and leaves on the
     // catch, the miss, or the escape, so the bite is visible in the
@@ -358,11 +363,19 @@ export async function boot() {
       const bz = pos.z + Math.cos(player.yaw) * 2.5
       const by = (world ? world.heightAt(bx, bz) : 0) + 0.25
       bobber = new THREE.Group()
-      const top = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe33d2e }))
-      top.position.y = 0.08
-      const bottom = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }))
-      bottom.position.y = -0.08
-      bobber.add(top, bottom)
+      // The float is big and carries a tall bright pole, so it reads
+      // from the default fishing camera angle. The old 0.18 m float sat
+      // low in a valley dip and the near terrain lip hid it, so the
+      // bite frame showed grass and no bobber.
+      const top = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe33d2e }))
+      top.position.y = 0.15
+      const bottom = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }))
+      bottom.position.y = -0.15
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.4, 6), new THREE.MeshBasicMaterial({ color: 0xffd23d }))
+      pole.position.y = 0.85
+      const flag = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe33d2e }))
+      flag.position.y = 1.6
+      bobber.add(top, bottom, pole, flag)
       bobber.position.set(bx, by, bz)
       scene.add(bobber)
     }

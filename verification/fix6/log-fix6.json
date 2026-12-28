@@ -1,0 +1,242 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "ready-after-clear",
+    true
+  ],
+  [
+    "shot-00-fix6-boot",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/00-fix6-boot.png"
+  ],
+  [
+    "walk-tree",
+    {
+      "x": -36.852419392835614,
+      "z": -14.032707528407244,
+      "s": 1.3722194304922595
+    }
+  ],
+  [
+    "walk-camDist-min",
+    6.69
+  ],
+  [
+    "walk-camDist-final",
+    6.69
+  ],
+  [
+    "walk-nearest-tree",
+    {
+      "x": -36.9,
+      "z": -14,
+      "s": 1.3722194304922595,
+      "dist": 1.4
+    }
+  ],
+  [
+    "shot-01-fix6-walk-tree",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/01-fix6-walk-tree.png"
+  ],
+  [
+    "map-label-overlaps",
+    {
+      "overlaps": [],
+      "pins": [
+        {
+          "t": "📍 Spawn Meadow",
+          "l": 994,
+          "top": 208,
+          "r": 1154,
+          "b": 240,
+          "mt": ""
+        },
+        {
+          "t": "📍 Forest",
+          "l": 930,
+          "top": 149,
+          "r": 1019,
+          "b": 181,
+          "mt": ""
+        },
+        {
+          "t": "📍 River",
+          "l": 1098,
+          "top": 273,
+          "r": 1178,
+          "b": 305,
+          "mt": ""
+        },
+        {
+          "t": "📍 Stone Field",
+          "l": 1118,
+          "top": 143,
+          "r": 1243,
+          "b": 175,
+          "mt": ""
+        },
+        {
+          "t": "📍 Quarry",
+          "l": 1147,
+          "top": 307,
+          "r": 1242,
+          "b": 339,
+          "mt": "84px"
+        },
+        {
+          "t": "📍 Hill",
+          "l": 1023,
+          "top": 104,
+          "r": 1089,
+          "b": 136,
+          "mt": ""
+        },
+        {
+          "t": "📍 Clearing",
+          "l": 951,
+          "top": 261,
+          "r": 1056,
+          "b": 293,
+          "mt": ""
+        }
+      ]
+    }
+  ],
+  [
+    "shot-02-fix6-map",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/02-fix6-map.png"
+  ],
+  [
+    "enable-debug",
+    null
+  ],
+  [
+    "grant-stage2",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "fishing-xp",
+    {
+      "level": 2,
+      "gained": 1,
+      "unlocked": [
+        "better-catch"
+      ]
+    }
+  ],
+  [
+    "craft-rod-click",
+    "clicked:Crafting... 4s"
+  ],
+  [
+    "fishing-spot",
+    {
+      "x": -22.622715390561385,
+      "z": -60
+    }
+  ],
+  [
+    "cast-click",
+    "clicked"
+  ],
+  [
+    "bobber-indicator-after-cast",
+    {
+      "visible": true,
+      "text": "🎣 Bobber in the water — waiting for a bite…"
+    }
+  ],
+  [
+    "bite-seen",
+    {
+      "state": "bite",
+      "waitedMs": 120706
+    }
+  ],
+  [
+    "bobber-at-bite",
+    {
+      "redBobberInScene": true,
+      "yellowPoleInScene": true,
+      "indicator": {
+        "visible": true,
+        "text": "🎣 BITE! Reel in now!"
+      },
+      "banner": true
+    }
+  ],
+  [
+    "shot-04-fix6-bite",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/04-fix6-bite.png"
+  ],
+  [
+    "reel-click",
+    "clicked"
+  ],
+  [
+    "fish-after-reel",
+    1
+  ],
+  [
+    "grant-stage4",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "craft-rope-click",
+    "clicked:Crafting... 5s"
+  ],
+  [
+    "craft-spear-click",
+    "btn-not-found"
+  ],
+  [
+    "has-spear",
+    false
+  ],
+  [
+    "rabbit",
+    {
+      "__error": "TypeError: list.find is not a function\n    at <anonymous>:1:79\n    at <anonymous>:1:174"
+    }
+  ],
+  [
+    "carcass-after-hunt",
+    null
+  ],
+  [
+    "over-cap-set",
+    817.2
+  ],
+  [
+    "weight-line-over-cap",
+    {
+      "text": "Weight 817.2 / 60 ⚠ Over cap",
+      "isOver": true,
+      "color": "rgb(255, 90, 60)"
+    }
+  ],
+  [
+    "shot-05-fix6-weight",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/05-fix6-weight.png"
+  ],
+  [
+    "carry-full-toast",
+    "Pack is full. Drop or spend something first."
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

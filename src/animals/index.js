@@ -181,6 +181,12 @@ function buildCarcassMesh(THREE, def) {
   const group = new THREE.Group();
   const body = box(THREE, 0.8 * def.size, 0.3, 0.5 * def.size, 0x4a2e22, 0, 0.15, 0);
   group.add(body);
+  // Floating red marker above the carcass, so a kill at spear range
+  // reads in the world from a distance instead of blending into the
+  // ground. The HUD pointer carries the exact distance.
+  const marker = box(THREE, 0.28 * def.size, 0.28 * def.size, 0.28 * def.size, 0xe33d2e, 0, 1.0, 0);
+  marker.rotation.y = Math.PI / 4;
+  group.add(marker);
   return { group, parts: {} };
 }
 

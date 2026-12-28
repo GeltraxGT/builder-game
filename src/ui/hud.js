@@ -62,7 +62,7 @@ function questProgress(questId, state) {
   return `${Math.min(c[0], c[1])} of ${c[1]} ${c[2]}`;
 }
 
-export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, weightFn, nearCarcassFn) {
+export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, weightFn, nearCarcassFn, carcassInfoFn) {
   const hud = el('div', 'bg-hud');
   hud.setAttribute('aria-label', 'Heads up display');
 
@@ -185,6 +185,12 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, wei
   const toast = el('div', 'bg-toast');
   toast.setAttribute('aria-live', 'polite');
   hud.append(toast);
+
+  // Carcass pointer. Shown when a carcass lies outside butcher range
+  // but close enough to walk to, so a long-range kill stays findable.
+  const carcassPointer = el('div', 'bg-carcass-pointer');
+  carcassPointer.setAttribute('aria-live', 'polite');
+  hud.append(carcassPointer);
   let toastTimer = null;
   function showToast(message) {
     toast.textContent = message;
@@ -204,6 +210,21 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, wei
         try { near = !!nearCarcassFn(); } catch (_e) { near = false; }
       }
       actionBtns.butcher.style.display = near ? '' : 'none';
+    }
+    // Carcass pointer. A kill outside butcher range shows its species
+    // and distance until the player walks within range, when the
+    // Butcher button takes over. Beyond 20 m the pointer hides: the
+    // carcass is a later trip, not a prompt.
+    if (carcassPointer) {
+      let info = null;
+      if (typeof carcassInfoFn === 'function') {
+        try { info = carcassInfoFn(); } catch (_e) { info = null; }
+      }
+      const show = !!(info && !info.inRange && info.dist <= 20);
+      carcassPointer.textContent = show
+        ? `🥩 ${info.species} carcass ${info.dist.toFixed(1)} m away — walk closer to butcher`
+        : '';
+      carcassPointer.classList.toggle('is-visible', show);
     }
     for (const bar of BARS) {
       const value = clamp01(player[bar.key] ?? 100);
@@ -225,7 +246,14 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, wei
     const weatherMap = { clear: night ? '🌙 Clear' : '☀️ Clear', rain: '🌧️ Rain', storm: '⛈️ Storm', snow: '❄️ Snow', fog: '🌫️ Fog', cloudy: '☁️ Cloudy' };
     weatherEl.textContent = weatherMap[weather] || `🌤️ ${weather}`;
     if (typeof weightFn === 'function') {
-      try { weightEl.textContent = `Weight ${weightFn().toFixed(1)} / 60`; } catch (_e) { /* weight display is best effort */ }
+      try {
+        const w = weightFn();
+        const over = w > 60;
+        weightEl.textContent = over
+          ? `Weight ${w.toFixed(1)} / 60 ⚠ Over cap`
+          : `Weight ${w.toFixed(1)} / 60`;
+        weightEl.classList.toggle('is-over', over);
+      } catch (_e) { /* weight display is best effort */ }
     }
     if (treeLevel(state, 'survival') >= 3) {
       forecastEl.textContent = `Forecast: ${state && state.forecast ? state.forecast : 'not yet known'}`;

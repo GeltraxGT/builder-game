@@ -116,7 +116,10 @@ export function createPanels(root, state, systems, building, callbacks) {
     setTitle('Inventory  [I]');
     body.replaceChildren();
     const weight = systems && systems.inventory ? systems.inventory.weight() : 0;
-    body.append(el('p', 'bg-note', `Weight ${weight.toFixed(1)} / 60. Over the cap, gathering stops and crafts refuse the result.`));
+    const weightLine = el('p', weight > 60 ? 'bg-warning' : 'bg-note', weight > 60
+      ? `Weight ${weight.toFixed(1)} / 60 ⚠ Over cap. Gathering stops and crafts refuse the result until you drop or spend something.`
+      : `Weight ${weight.toFixed(1)} / 60. Over the cap, gathering stops and crafts refuse the result.`);
+    body.append(weightLine);
     const tools = (state && state.tools) || {};
     const toolEntries = Object.entries(tools);
     if (toolEntries.length) {
@@ -459,6 +462,30 @@ export function createPanels(root, state, systems, building, callbacks) {
       map.append(you);
     }
     body.append(map);
+    // Location labels must not overlap each other. The You pass below
+    // only checks the marker against labels, so a label on label
+    // collision slipped through: the Quarry pill sat on the right end
+    // of Spawn Meadow. Measure the real rects in the DOM and push a
+    // later label down in 28 px steps until it clears every earlier
+    // label. Shifting down only never re-creates an overlap above.
+    {
+      const labels = [...map.querySelectorAll('.bg-pin')];
+      const rectsOverlap = (a, b) => {
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        return !(ra.right <= rb.left || ra.left >= rb.right || ra.bottom <= rb.top || ra.top >= rb.bottom);
+      };
+      for (let i = 0; i < labels.length; i++) {
+        for (let j = 0; j < i; j++) {
+          let guard = 0;
+          while (rectsOverlap(labels[i], labels[j]) && guard < 6) {
+            const cur = parseFloat(labels[i].style.marginTop || '0') || 0;
+            labels[i].style.marginTop = `${cur + 28}px`;
+            guard++;
+          }
+        }
+      }
+    }
     // The marker must not overlap any label pin. A fixed offset only
     // trades one collision for another: down and right of the Forest
     // label sits Spawn Meadow. Measure the real rects in the DOM and

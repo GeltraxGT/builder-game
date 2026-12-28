@@ -1,0 +1,145 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "ready-after-clear",
+    true
+  ],
+  [
+    "enable-debug",
+    null
+  ],
+  [
+    "grant-stage2",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "fishing-xp",
+    {
+      "level": 2,
+      "gained": 1,
+      "unlocked": [
+        "better-catch"
+      ]
+    }
+  ],
+  [
+    "craft-rod-click",
+    "clicked:Crafting... 4s"
+  ],
+  [
+    "fishing-spot",
+    {
+      "x": -22.622715390561385,
+      "z": -60
+    }
+  ],
+  [
+    "yaw-before-cast",
+    0
+  ],
+  [
+    "cast-click",
+    "clicked"
+  ],
+  [
+    "bobber-probe",
+    {
+      "found": true,
+      "bobber": {
+        "x": -22.62,
+        "y": 1.38,
+        "z": -57.5
+      },
+      "bobberScreen": {
+        "sx": 640,
+        "sy": 269,
+        "behind": false,
+        "ndcX": 0,
+        "ndcY": 0.07
+      },
+      "playerScreen": {
+        "sx": 640,
+        "sy": 319,
+        "behind": false,
+        "ndcX": 0,
+        "ndcY": -0.11
+      },
+      "yaw": 0,
+      "camDist": 6.69,
+      "fishing": {
+        "state": "waiting",
+        "waitLeft": 12.322994041368599,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      }
+    }
+  ],
+  [
+    "shot-probe-bobber-baseline",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/probe-bobber-baseline.png"
+  ],
+  [
+    "walk-tree",
+    {
+      "x": -36.852419392835614,
+      "z": -14.032707528407244,
+      "s": 1.3722194304922595
+    }
+  ],
+  [
+    "walk-camDist-min",
+    6.96
+  ],
+  [
+    "walk-camDist-final",
+    14.56
+  ],
+  [
+    "walk-nearest-tree",
+    {
+      "x": -36.9,
+      "z": -14,
+      "s": 1.3722194304922595,
+      "dist": 1.4,
+      "onTrunk": false
+    }
+  ],
+  [
+    "walk-player-screen",
+    {
+      "feet": {
+        "sx": 640,
+        "sy": 303,
+        "behind": false,
+        "ndcX": 0,
+        "ndcY": -0.05
+      },
+      "head": {
+        "sx": 640,
+        "sy": 285,
+        "behind": false,
+        "ndcX": 0,
+        "ndcY": 0.01
+      }
+    }
+  ],
+  [
+    "shot-probe-walk-baseline",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/probe-walk-baseline.png"
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

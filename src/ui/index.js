@@ -182,7 +182,8 @@ export function createUI(state, systems, building, player) {
     if (slot === -1) { openMap(); return; }
     useHotbarSlot(slot);
   }, () => openBook('cover'), handleAction, () => (systems && systems.inventory ? systems.inventory.weight() : 0),
-    () => (player && typeof player.nearestCarcass === 'function' ? !!player.nearestCarcass() : false));
+    () => (player && typeof player.nearestCarcass === 'function' ? !!player.nearestCarcass() : false),
+    () => (player && typeof player.nearestCarcassInfo === 'function' ? player.nearestCarcassInfo() : null));
 
   // Bite banner. Shown while the fishing line is in the bite window,
   // so the player sees the reel prompt without watching a toast.
@@ -190,6 +191,14 @@ export function createUI(state, systems, building, player) {
   biteBanner.className = 'bg-bite-banner';
   biteBanner.textContent = '🐟 BITE! Reel in now! Press the Fish button.';
   document.body.append(biteBanner);
+
+  // Bobber indicator. Shown the whole time the line is in the water,
+  // so the player sees the bobber state in the HUD even when the world
+  // bobber sits behind a terrain lip from the camera angle.
+  const bobberIndicator = document.createElement('div');
+  bobberIndicator.className = 'bg-bobber-indicator';
+  bobberIndicator.textContent = '🎣 Bobber in the water — waiting for a bite…';
+  document.body.append(bobberIndicator);
 
   // Death screen. Shown when survival sets flags.dead. Respawn
   // restores the player with the survival penalty and hides it.
@@ -318,6 +327,12 @@ export function createUI(state, systems, building, player) {
     syncDeathOverlay();
     const biting = !!(player && player.fishing && player.fishing.state === 'bite');
     biteBanner.classList.toggle('is-visible', biting);
+    const fishingState = player && player.fishing ? player.fishing.state : null;
+    const bobbing = fishingState === 'waiting' || fishingState === 'bite';
+    bobberIndicator.classList.toggle('is-visible', bobbing);
+    bobberIndicator.textContent = fishingState === 'bite'
+      ? '🎣 BITE! Reel in now!'
+      : '🎣 Bobber in the water — waiting for a bite…';
     checkLevelUps();
     if (book && book.isOpen) book.refresh();
   }

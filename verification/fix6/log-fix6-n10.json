@@ -1,0 +1,119 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "ready-after-clear",
+    true
+  ],
+  [
+    "enable-debug",
+    null
+  ],
+  [
+    "grant-stage2",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "hunting-xp",
+    {
+      "level": 2,
+      "gained": 1,
+      "unlocked": [
+        "bow"
+      ]
+    }
+  ],
+  [
+    "craft-rope-click",
+    "clicked:Crafting... 2s"
+  ],
+  [
+    "craft-spear-click",
+    "clicked:Crafting... 4s"
+  ],
+  [
+    "has-spear",
+    true
+  ],
+  [
+    "spear-durability",
+    {
+      "durability": 20
+    }
+  ],
+  [
+    "rabbit",
+    {
+      "x": -32.2,
+      "z": 19.9,
+      "hp": 10
+    }
+  ],
+  [
+    "carcass-after-hunt",
+    {
+      "species": "rabbit",
+      "dist": 0,
+      "inRange": true
+    }
+  ],
+  [
+    "pointer-after-step-away",
+    {
+      "pointer": {
+        "visible": true,
+        "text": "🥩 rabbit carcass 4.5 m away — walk closer to butcher"
+      },
+      "info": {
+        "species": "rabbit",
+        "dist": 4.5,
+        "inRange": false
+      },
+      "butcherBtnVisible": false
+    }
+  ],
+  [
+    "marker-in-scene",
+    {
+      "info": {
+        "species": "rabbit",
+        "dist": 4.5,
+        "inRange": false
+      },
+      "redBoxMarkerInScene": true
+    }
+  ],
+  [
+    "shot-03-fix6-carcass",
+    "/home/hatch/workspace/builder-game/repo/verification/fix6/03-fix6-carcass.png"
+  ],
+  [
+    "after-butcher",
+    {
+      "meat": 1,
+      "bone": 1,
+      "carcassInfo": null,
+      "toast": "Butchered: meat_raw 1, bone 1."
+    }
+  ],
+  [
+    "pointer-after-butcher",
+    {
+      "visible": false,
+      "text": ""
+    }
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

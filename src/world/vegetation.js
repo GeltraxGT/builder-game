@@ -251,7 +251,11 @@ export function buildVegetation(heightmap, rng) {
         for (const t of treePositions) {
           const s = t.s || 1;
           const pd = Math.hypot(t.x - playerPos.x, t.z - playerPos.z);
-          if (pd < 1.0 * s) { trunkBlocked = true; break; }
+          // 1.5 * s matches the camera trunk test in player/index.js.
+          // The measured walk case stopped 1.4 m from a 1.37 scale
+          // trunk, outside the old 1.0 * s test, so the hard fade never
+          // fired and the close camera was rejected.
+          if (pd < 1.5 * s) { trunkBlocked = true; break; }
           const segX = playerPos.x - camPos.x;
           const segZ = playerPos.z - camPos.z;
           const len2 = segX * segX + segZ * segZ;
