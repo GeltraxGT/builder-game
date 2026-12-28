@@ -1,0 +1,106 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "trunk-tree",
+    {
+      "x": -45.14079652159791,
+      "z": -70.073538631013
+    }
+  ],
+  [
+    "trunk-camDist",
+    6.69
+  ],
+  [
+    "trunk-cone-opacity",
+    1
+  ],
+  [
+    "shot-09-trunk-fixed",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/09-trunk-fixed.png"
+  ],
+  [
+    "walk-camDist",
+    14.56
+  ],
+  [
+    "shot-10-walk-fixed",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/10-walk-fixed.png"
+  ],
+  [
+    "forest-loc",
+    {
+      "x": -58.274336093105376,
+      "z": -40.27501413412392,
+      "r": 44,
+      "name": "Forest"
+    }
+  ],
+  [
+    "map-overlap",
+    {
+      "you": {
+        "left": 968,
+        "top": 120,
+        "right": 1019,
+        "bottom": 147,
+        "marginTop": "-44px",
+        "marginLeft": "0px"
+      },
+      "overlaps": []
+    }
+  ],
+  [
+    "shot-11-map-fixed",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/11-map-fixed.png"
+  ],
+  [
+    "enable-debug",
+    null
+  ],
+  [
+    "grant-stage3",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "build-wall-click",
+    "clicked"
+  ],
+  [
+    "wall-landed",
+    {
+      "landedAt": 1798434734662,
+      "buildings": 1
+    }
+  ],
+  [
+    "save-right-after-landing",
+    {
+      "savedAt": 1798434734565,
+      "buildings": 1,
+      "ageMs": 98
+    }
+  ],
+  [
+    "shot-12-build-placed",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/12-build-placed.png"
+  ],
+  [
+    "buildings-after-reload",
+    1
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

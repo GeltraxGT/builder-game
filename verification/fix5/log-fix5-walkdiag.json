@@ -1,0 +1,58 @@
+[
+  [
+    "walk-tree",
+    {
+      "x": -36.852419392835614,
+      "z": -14.032707528407244,
+      "s": 1.3722194304922595
+    }
+  ],
+  [
+    "before-walk",
+    {
+      "player": {
+        "x": -36.85,
+        "z": -9.03
+      },
+      "nearestTreeDist": 5,
+      "nearestTreeS": 1.3722194304922595
+    }
+  ],
+  [
+    "after-walk",
+    {
+      "player": {
+        "x": -36.85,
+        "z": -12.63
+      },
+      "nearestTreeDist": 1.4,
+      "nearestTreeS": 1.3722194304922595,
+      "onTrunk": false,
+      "camDist": 14.56,
+      "cam": {
+        "x": -36.9,
+        "y": 19.1,
+        "z": -16.6
+      }
+    }
+  ],
+  [
+    "cone-materials",
+    [
+      {
+        "name": "Mesh",
+        "opacity": 0.12,
+        "transparent": true
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.12,
+        "transparent": true
+      }
+    ]
+  ],
+  [
+    "shot-10b-walk-long",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/10b-walk-long.png"
+  ]
+]

@@ -348,6 +348,7 @@ check('fishing casts, waits, bites, and catches one raw fish', () => {
   const res = player.reelInFishing();
   assert.equal(res.reason, 'caught');
   assert.equal(state.inv.fish_raw, 1);
+  assert.equal(state.flags.fishCaught, 1);
   assert.equal(player.fishing.stock, 7);
 });
 

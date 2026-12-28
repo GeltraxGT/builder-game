@@ -242,18 +242,16 @@ export function buildVegetation(heightmap, rng) {
       if (!camPos) return;
       let inside = false;
       let trunkBlocked = false;
-      for (const t of treePositions) {
-        const s = t.s || 1;
-        const cy = t.h + 5.2 * s;
-        const d = Math.hypot(t.x - camPos.x, t.z - camPos.z);
-        if (d < 4.5 * s && camPos.y > cy - 3.5 * s && camPos.y < cy + 4 * s) { inside = true; break; }
-        if (playerPos) {
-          // The trunk case: the player stands on or inside a trunk.
-          // The camera-to-player line is short and low, so it never
-          // crosses the canopy band. The player position itself is
-          // the trigger here, and the trunk fades with the canopy.
+      // First pass: the trunk case, over every tree. This used to run
+      // in one loop that broke on the first line-crossing tree, so a
+      // forest tree between the camera and the player broke the scan
+      // before the trunk tree was reached and the hard trunk fade
+      // never applied. The trunk scan now always completes.
+      if (playerPos) {
+        for (const t of treePositions) {
+          const s = t.s || 1;
           const pd = Math.hypot(t.x - playerPos.x, t.z - playerPos.z);
-          if (pd < 1.0 * s) { inside = true; trunkBlocked = true; break; }
+          if (pd < 1.0 * s) { trunkBlocked = true; break; }
           const segX = playerPos.x - camPos.x;
           const segZ = playerPos.z - camPos.z;
           const len2 = segX * segX + segZ * segZ;
@@ -264,7 +262,28 @@ export function buildVegetation(heightmap, rng) {
             const nearZ = camPos.z + segZ * tt;
             const nd = Math.hypot(t.x - nearX, t.z - nearZ);
             const lineY = camPos.y + ((playerPos.y + 1.4) - camPos.y) * tt;
-            if (nd < 0.9 * s && lineY > t.h && lineY < t.h + 3.5 * s) trunkBlocked = true;
+            if (nd < 0.9 * s && lineY > t.h && lineY < t.h + 3.5 * s) { trunkBlocked = true; break; }
+          }
+        }
+      }
+      // Second pass: the camera sits inside a canopy, or the
+      // camera-to-player line passes through one.
+      for (const t of treePositions) {
+        const s = t.s || 1;
+        const cy = t.h + 5.2 * s;
+        const d = Math.hypot(t.x - camPos.x, t.z - camPos.z);
+        if (d < 4.5 * s && camPos.y > cy - 3.5 * s && camPos.y < cy + 4 * s) { inside = true; break; }
+        if (playerPos) {
+          const segX = playerPos.x - camPos.x;
+          const segZ = playerPos.z - camPos.z;
+          const len2 = segX * segX + segZ * segZ;
+          if (len2 > 0) {
+            let tt = ((t.x - camPos.x) * segX + (t.z - camPos.z) * segZ) / len2;
+            tt = Math.max(0, Math.min(1, tt));
+            const nearX = camPos.x + segX * tt;
+            const nearZ = camPos.z + segZ * tt;
+            const nd = Math.hypot(t.x - nearX, t.z - nearZ);
+            const lineY = camPos.y + ((playerPos.y + 1.4) - camPos.y) * tt;
             if (nd < 2.6 * s && lineY > t.h + 1.5 * s && lineY < t.h + 9 * s) { inside = true; break; }
           }
         }
@@ -272,8 +291,13 @@ export function buildVegetation(heightmap, rng) {
       // 0.12, not 0.22: in a dense forest several cones stack along
       // one view line, and 0.22 each still reads as a solid dark
       // wash. At 0.12 the player behind the faded canopy reads.
-      coneMat.opacity = inside ? 0.12 : 1;
-      trunkMat.opacity = trunkBlocked || inside ? 0.25 : 1;
+      // The trunk case fades harder still, to 0.02. The player stands
+      // under one tree, so its own canopy sits directly between the
+      // camera and the player on every line, and several cones stack
+      // along that line. At 0.12 the stack still reads as a dark
+      // green wash. At 0.02 the player reads clearly in daylight.
+      coneMat.opacity = trunkBlocked ? 0.02 : (inside ? 0.12 : 1);
+      trunkMat.opacity = trunkBlocked ? 0.1 : (inside ? 0.25 : 1);
     },
     update(dt, elapsed) {
       timeUniform.value = elapsed;

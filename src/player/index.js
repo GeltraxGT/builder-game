@@ -637,14 +637,32 @@ export function createPlayer(scene, state, world, opts = {}) {
         // whose line to the player clears every tree. A straight
         // pull-in, a step sideways either way, and a high look-down
         // are all tried, because in a dense forest one sideways step
-        // can land behind another tree.
+        // can land behind another tree. No candidate sits closer than
+        // 4 metres: at 2 metres the player fills most of the frame
+        // and the framing is unreadable, so the pull-in stops at 4.
         const candidates = [];
-        for (let d = baseDist; d >= 2; d -= 0.5) candidates.push({ dist: d, side: 0, lift: 0 });
+        for (let d = baseDist; d >= 4; d -= 0.5) candidates.push({ dist: d, side: 0, lift: 0 });
         for (const side of [4, -4]) {
-          candidates.push({ dist: 3, side, lift: 1.3 });
-          candidates.push({ dist: 2, side, lift: 2 });
+          candidates.push({ dist: 4, side, lift: 1.3 });
+          candidates.push({ dist: 4, side, lift: 2 });
         }
-        candidates.push({ dist: 2, side: 0, lift: 10 });
+        candidates.push({ dist: 4, side: 0, lift: 10 });
+        // The trunk case: the player stands on a trunk, so its own
+        // canopy sits on every camera line and the world fade drops
+        // the whole canopy to 0.02. A line through faded canopy reads
+        // clearly, so the close candidates are accepted even when the
+        // line is geometrically blocked. Without this every candidate
+        // is rejected and the fallback looks down from 14 metres, so
+        // the player is a speck on a dark forest floor. The condition
+        // matches the fade trigger in setCanopyFade.
+        const onTrunk = (() => {
+          for (const node of world.gatherables) {
+            if (node.kind !== 'tree' || !node.pos) continue;
+            const s = node.s || 1;
+            if (Math.hypot(node.pos.x - pos.x, node.pos.z - pos.z) < 1.0 * s) return true;
+          }
+          return false;
+        })();
         let placed = false;
         for (const c of candidates) {
           const px = Math.cos(yaw);
@@ -653,7 +671,7 @@ export function createPlayer(scene, state, world, opts = {}) {
           const nz = pos.z - Math.cos(yaw) * Math.cos(pitch) * c.dist + pz * c.side;
           const ny = pos.y + 2.2 + Math.sin(pitch) * c.dist + c.lift;
           if (camInsideTree(nx, nz, ny)) continue;
-          if (!segBlocked(nx, nz, ny)) {
+          if (!segBlocked(nx, nz, ny) || onTrunk) {
             cx = nx; cz = nz; cy = ny; camDist = c.dist; placed = true;
             break;
           }
@@ -661,8 +679,9 @@ export function createPlayer(scene, state, world, opts = {}) {
         if (!placed) {
           // Above the canopy tops, looking down at the player. A
           // camera below the canopy tops still looks through leaves.
-          cx = pos.x - Math.sin(yaw) * 3;
-          cz = pos.z - Math.cos(yaw) * 3;
+          // The fallback keeps the 4 metre minimum distance too.
+          cx = pos.x - Math.sin(yaw) * 4;
+          cz = pos.z - Math.cos(yaw) * 4;
           cy = pos.y + 14;
         }
       }
@@ -893,6 +912,10 @@ export function createPlayer(scene, state, world, opts = {}) {
     fishing = res.fishing;
     if (res.ok && res.caught) {
       state.inv[res.caught] = (state.inv[res.caught] || 0) + 1;
+      // The Catch a Fish quest counts this flag. The live reel path is
+      // the one the UI uses, so it increments the flag here. The
+      // systems catchFish does the same for its own path.
+      state.flags.fishCaught = (state.flags.fishCaught || 0) + 1;
       if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('fishing', 'catch');
       emit(bus, 'fish-caught', { caught: res.caught, inv: { ...state.inv } });
       emit(bus, 'inventory-changed', { yielded: { [res.caught]: 1 }, inv: { ...state.inv } });

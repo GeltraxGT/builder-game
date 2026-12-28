@@ -448,16 +448,41 @@ export function createPanels(root, state, systems, building, callbacks) {
       const px = Array.isArray(playerPos) ? playerPos[0] : playerPos.x;
       const pz = Array.isArray(playerPos) ? playerPos[2] : playerPos.z;
       const you = el('div', 'bg-pin bg-pin-you', '● You');
-      you.style.left = `${Math.max(6, Math.min(94, ((px + 128) / 256) * 100))}%`;
-      you.style.top = `${Math.max(6, Math.min(94, ((pz + 128) / 256) * 100))}%`;
+      const youLeft = Math.max(6, Math.min(94, ((px + 128) / 256) * 100));
+      const youTop = Math.max(6, Math.min(94, ((pz + 128) / 256) * 100));
+      you.style.left = `${youLeft}%`;
+      you.style.top = `${youTop}%`;
       // Offset the marker below the pin point so it never sits on top
       // of the Spawn Meadow label at the same coordinates. The pin is
       // centred on its point and about 28 px tall, so 34 px clears it.
-      you.style.marginTop = '34px';
       you.title = 'You are here';
       map.append(you);
     }
     body.append(map);
+    // The marker must not overlap any label pin. A fixed offset only
+    // trades one collision for another: down and right of the Forest
+    // label sits Spawn Meadow. Measure the real rects in the DOM and
+    // try offsets in order until one clears every label. This pass
+    // runs after the map is in the document: measuring while the map
+    // is still detached returns zero rects and the first offset wins
+    // even when it collides.
+    const you = map.querySelector('.bg-pin-you');
+    if (you) {
+      const pins = [...map.querySelectorAll('.bg-pin')].filter((p) => p !== you);
+      const overlaps = () => {
+        const yr = you.getBoundingClientRect();
+        return pins.some((p) => {
+          const r = p.getBoundingClientRect();
+          return !(r.right <= yr.left || r.left >= yr.right || r.bottom <= yr.top || r.top >= yr.bottom);
+        });
+      };
+      const offsets = [[0, 34], [0, 64], [20, 64], [-20, 64], [0, -44], [20, 34], [-20, 34], [40, 64], [-40, 64], [0, 96]];
+      for (const [mx, my] of offsets) {
+        you.style.marginLeft = `${mx}px`;
+        you.style.marginTop = `${my}px`;
+        if (!overlaps()) break;
+      }
+    }
     const legend = el('div', 'bg-list');
     locations.forEach((loc) => {
       legend.append(el('div', 'bg-card-sub', `${loc.name} — ${loc.note || ''}`));

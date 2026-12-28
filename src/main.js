@@ -141,6 +141,25 @@ function updateForecast() {
   }
 }
 
+// Autosave. Save is manual only through the Pause menu, so a build
+// placed and never saved was lost on reload. The game now saves every
+// 2 in-game hours, which covers the day change too, and on every
+// placed building piece. The toast is quiet and short.
+let lastAutosaveTotalHours = null
+function maybeAutosave() {
+  if (!state || !systems || typeof systems.save !== 'function') return
+  const total = (state.day - 1) * 24 + state.timeOfDay
+  if (lastAutosaveTotalHours === null) {
+    lastAutosaveTotalHours = total
+    return
+  }
+  if (total - lastAutosaveTotalHours >= 2) {
+    lastAutosaveTotalHours = total
+    systems.save()
+    if (ui) ui.toast('Autosaved.')
+  }
+}
+
 function onResize() {
   if (!renderer || !camera) return
   camera.aspect = window.innerWidth / window.innerHeight
@@ -174,6 +193,7 @@ function loop() {
       state.season = seasonForDay(state.day)
     }
   }
+  maybeAutosave()
   updateForecast()
   syncRoofFlag()
 
@@ -301,7 +321,12 @@ export async function boot() {
     const rawPlace = building.place.bind(building)
     building.place = (pieceId, gridPos, options) => {
       const result = rawPlace(pieceId, gridPos, options)
-      if (result && result.ok) syncBedFlag()
+      if (result && result.ok) {
+        syncBedFlag()
+        // A placed piece autosaves at once, so the build survives a
+        // reload even when the player never opens the Pause menu.
+        if (systems && typeof systems.save === 'function') systems.save()
+      }
       return result
     }
 
@@ -320,6 +345,45 @@ export async function boot() {
       if (!ui || !payload) return
       ui.toast(payload.reason === 'carry-full' ? 'Pack is full. Butchery refused.' : 'No carcass in reach.')
     })
+    // Fishing bobber. A small red and white float appears in front of
+    // the player on cast, dips when the fish bites, and leaves on the
+    // catch, the miss, or the escape, so the bite is visible in the
+    // world and not only in a toast.
+    let bobber = null
+    function placeBobber() {
+      removeBobber()
+      if (!scene || !player) return
+      const pos = player.position
+      const bx = pos.x + Math.sin(player.yaw) * 2.5
+      const bz = pos.z + Math.cos(player.yaw) * 2.5
+      const by = (world ? world.heightAt(bx, bz) : 0) + 0.25
+      bobber = new THREE.Group()
+      const top = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe33d2e }))
+      top.position.y = 0.08
+      const bottom = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }))
+      bottom.position.y = -0.08
+      bobber.add(top, bottom)
+      bobber.position.set(bx, by, bz)
+      scene.add(bobber)
+    }
+    function dipBobber() {
+      if (!bobber) return
+      bobber.position.y -= 0.3
+      bobber.scale.setScalar(1.4)
+    }
+    function removeBobber() {
+      if (!bobber || !scene) return
+      scene.remove(bobber)
+      bobber = null
+    }
+    on('fish-cast', () => placeBobber())
+    on('fish-bite', () => {
+      dipBobber()
+      if (ui) ui.toast('A fish is biting! Reel in now!')
+    })
+    on('fish-caught', () => removeBobber())
+    on('fish-missed', () => removeBobber())
+    on('fish-escaped', () => removeBobber())
 
     setProgress(92, 'Starting loop...')
     updateForecast()

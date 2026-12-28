@@ -1,0 +1,1175 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "ready-after-clear",
+    true
+  ],
+  [
+    "state-boot",
+    {
+      "day": 1,
+      "time": 8.1,
+      "inv": {},
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": false,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 0,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 0,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": false,
+        "stage": 0,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "shot-01-boot",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/01-boot.png"
+  ],
+  [
+    "enable-debug",
+    null
+  ],
+  [
+    "grant-stage2",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "fishing-xp",
+    {
+      "level": 2,
+      "gained": 1,
+      "unlocked": [
+        "better-catch"
+      ]
+    }
+  ],
+  [
+    "craft-rod-click",
+    "clicked"
+  ],
+  [
+    "craft-bait-click",
+    "clicked"
+  ],
+  [
+    "state-after-craft",
+    {
+      "day": 1,
+      "time": 8.63,
+      "inv": {
+        "wood": 8,
+        "stone": 5,
+        "fibre": 2,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 52,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 0,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": false,
+        "stage": 0,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "fishing-spot",
+    {
+      "x": -22.622715390561385,
+      "z": -60
+    }
+  ],
+  [
+    "teleport-to-spot",
+    true
+  ],
+  [
+    "cast-click",
+    "clicked"
+  ],
+  [
+    "state-after-cast",
+    {
+      "day": 1,
+      "time": 8.75,
+      "inv": {
+        "wood": 8,
+        "stone": 5,
+        "fibre": 2,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -22.6,
+        "z": -60
+      },
+      "fishing": {
+        "state": "waiting",
+        "waitLeft": 14.350561551234687,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 55,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 0,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": false,
+        "stage": 0,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "bobber-after-cast",
+    true
+  ],
+  [
+    "bite-seen",
+    {
+      "fishing": {
+        "state": "bite",
+        "waitLeft": 0,
+        "biteLeft": 2,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "banner": true,
+      "toast": "A fish is biting! Reel in now!"
+    }
+  ],
+  [
+    "bite-toast-seen",
+    "A fish is biting! Reel in now!"
+  ],
+  [
+    "shot-02-bite",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/02-bite.png"
+  ],
+  [
+    "reel-click",
+    "clicked"
+  ],
+  [
+    "state-after-reel",
+    {
+      "day": 1,
+      "time": 14.38,
+      "inv": {
+        "wood": 8,
+        "stone": 5,
+        "fibre": 2,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 1,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -22.6,
+        "z": -60
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 7,
+        "lastCatch": "fish_raw"
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 95,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 0,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": true,
+        "stage": 1,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "shot-03-caught",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/03-caught.png"
+  ],
+  [
+    "quest-after-catch",
+    {
+      "id": "catch-fish",
+      "title": "Catch a Fish",
+      "done": true,
+      "stage": 1,
+      "steps": 1
+    }
+  ],
+  [
+    "grant-stage3",
+    {
+      "ok": true,
+      "reason": null
+    }
+  ],
+  [
+    "build-wall-click",
+    "clicked"
+  ],
+  [
+    "state-after-build",
+    {
+      "day": 1,
+      "time": 14.94,
+      "inv": {
+        "wood": 38,
+        "stone": 15,
+        "fibre": 12,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "thatch": 20,
+        "plank": 10
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 1,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -22.6,
+        "z": -60
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 7,
+        "lastCatch": "fish_raw"
+      },
+      "skills": {
+        "building": {
+          "xp": 300,
+          "level": 4
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 95,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 0,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": true,
+        "stage": 1,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "save-after-place",
+    {
+      "savedAt": 1798434090462,
+      "buildings": 0
+    }
+  ],
+  [
+    "shot-04-after-build",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/04-after-build.png"
+  ],
+  [
+    "timer-autosave",
+    {
+      "savedAt": 1798434116562
+    }
+  ],
+  [
+    "state-before-reload",
+    {
+      "day": 1,
+      "time": 15.18,
+      "inv": {
+        "wood": 34,
+        "stone": 15,
+        "fibre": 12,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "thatch": 20,
+        "plank": 10
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 1,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -22.6,
+        "z": -60
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 7,
+        "lastCatch": "fish_raw"
+      },
+      "skills": {
+        "building": {
+          "xp": 305,
+          "level": 4
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 95,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 1,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": true,
+        "stage": 1,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "ready-after-reload",
+    true
+  ],
+  [
+    "state-after-reload",
+    {
+      "day": 1,
+      "time": 15.11,
+      "inv": {
+        "wood": 34,
+        "stone": 15,
+        "fibre": 12,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "thatch": 20,
+        "plank": 10
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 1,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -22.6,
+        "z": -60
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "skills": {
+        "building": {
+          "xp": 305,
+          "level": 4
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 95,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 1,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": true,
+        "stage": 1,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "shot-05-after-reload",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/05-after-reload.png"
+  ],
+  [
+    "trunk-tree",
+    {
+      "x": -45.14079652159791,
+      "z": -70.073538631013
+    }
+  ],
+  [
+    "teleport-to-trunk",
+    true
+  ],
+  [
+    "trunk-probe",
+    {
+      "cone": {
+        "opacity": 0.02
+      },
+      "trunk": {
+        "opacity": 1
+      },
+      "nearestTree": {
+        "x": -45.14079652159791,
+        "z": -70.073538631013,
+        "s": 1.532960581732914,
+        "dist": 1.19
+      },
+      "camDist": 14.56
+    }
+  ],
+  [
+    "state-on-trunk",
+    {
+      "day": 1,
+      "time": 15.39,
+      "inv": {
+        "wood": 34,
+        "stone": 15,
+        "fibre": 12,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "thatch": 20,
+        "plank": 10
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 1,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -43.9,
+        "z": -70.1
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "skills": {
+        "building": {
+          "xp": 305,
+          "level": 4
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 95,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 1,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": true,
+        "stage": 1,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "shot-06-trunk-day",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/06-trunk-day.png"
+  ],
+  [
+    "walk-tree",
+    {
+      "x": -36.852419392835614,
+      "z": -14.032707528407244
+    }
+  ],
+  [
+    "teleport-near-tree",
+    true
+  ],
+  [
+    "camera-distance",
+    14.56
+  ],
+  [
+    "state-after-walk",
+    {
+      "day": 1,
+      "time": 16.21,
+      "inv": {
+        "wood": 34,
+        "stone": 15,
+        "fibre": 12,
+        "food": 5,
+        "water": 3,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "thatch": 20,
+        "plank": 10
+      },
+      "flags": {
+        "hasFire": false,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": false,
+        "hasBow": false,
+        "hasFishingRod": true,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 0,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 1,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false
+      },
+      "pos": {
+        "x": -36.9,
+        "z": -12.6
+      },
+      "fishing": {
+        "state": "idle",
+        "waitLeft": 0,
+        "biteLeft": 0,
+        "stock": 8,
+        "lastCatch": null
+      },
+      "skills": {
+        "building": {
+          "xp": 305,
+          "level": 4
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 10,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 95,
+          "level": 2
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "farm": 0,
+      "buildings": 1,
+      "catchFishQuest": {
+        "id": "catch-fish",
+        "title": "Catch a Fish",
+        "done": true,
+        "stage": 1,
+        "steps": 1
+      }
+    }
+  ],
+  [
+    "shot-07-walk-tree",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/07-walk-tree.png"
+  ],
+  [
+    "forest-loc",
+    {
+      "x": -58.274336093105376,
+      "z": -40.27501413412392,
+      "r": 44,
+      "name": "Forest"
+    }
+  ],
+  [
+    "teleport-forest",
+    true
+  ],
+  [
+    "map-overlap",
+    {
+      "you": {
+        "left": 968,
+        "top": 198,
+        "right": 1019,
+        "bottom": 225,
+        "marginTop": "34px",
+        "marginLeft": "0px"
+      },
+      "overlaps": [
+        "📍 Spawn Meadow"
+      ]
+    }
+  ],
+  [
+    "shot-08-map",
+    "/home/hatch/workspace/builder-game/repo/verification/fix5/08-map.png"
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

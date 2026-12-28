@@ -184,6 +184,13 @@ export function createUI(state, systems, building, player) {
   }, () => openBook('cover'), handleAction, () => (systems && systems.inventory ? systems.inventory.weight() : 0),
     () => (player && typeof player.nearestCarcass === 'function' ? !!player.nearestCarcass() : false));
 
+  // Bite banner. Shown while the fishing line is in the bite window,
+  // so the player sees the reel prompt without watching a toast.
+  const biteBanner = document.createElement('div');
+  biteBanner.className = 'bg-bite-banner';
+  biteBanner.textContent = '🐟 BITE! Reel in now! Press the Fish button.';
+  document.body.append(biteBanner);
+
   // Death screen. Shown when survival sets flags.dead. Respawn
   // restores the player with the survival penalty and hides it.
   const deathOverlay = document.createElement('div');
@@ -309,6 +316,8 @@ export function createUI(state, systems, building, player) {
     void dt;
     hud.update();
     syncDeathOverlay();
+    const biting = !!(player && player.fishing && player.fishing.state === 'bite');
+    biteBanner.classList.toggle('is-visible', biting);
     checkLevelUps();
     if (book && book.isOpen) book.refresh();
   }
