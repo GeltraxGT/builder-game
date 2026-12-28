@@ -2,7 +2,7 @@
 // Each panel renders from GameState plus the optional systems and building
 // arguments passed to createUI. Missing systems fall back to state reads.
 // The build menu is a piece picker only. No house is bought whole.
-import { BUILD_KINDS, BUILD_MODULES, LOCATIONS, QUESTS, RECIPES, RESOURCES, clamp01, formatCost, hasSkill, resourceName } from './data.js';
+import { BUILD_KINDS, BUILD_MODULES, LOCATIONS, QUESTS, RECIPES, RESOURCES, TOOLS, clamp01, formatCost, hasTreeLevel, resourceName, treeLevel } from './data.js';
 import { animateIn, animatePanel, pulse, staggerChildren } from './motion.js';
 
 function el(tag, cls, text) {
@@ -23,31 +23,25 @@ function hasResource(state, id, qty) {
   return Number((state && state.inv && state.inv[id]) || 0) >= qty;
 }
 
-function skillUnlocked(state, skill) {
-  if (!skill) return true;
-  if (typeof skill === 'string') {
-    return Object.values((state && state.skills) || {}).flatMap((t) => t.unlocked || []).includes(skill);
-  }
-  return hasSkill(state, skill.tree, skill.node);
-}
-
 function lockedReason(state, recipe) {
   if (recipe.needsFlag && !(state && state.flags && state.flags[recipe.needsFlag])) {
     return `Locked: discover ${recipe.needsFlag} first`;
   }
-  if (recipe.needsSkill && !skillUnlocked(state, recipe.needsSkill)) {
-    const s = recipe.needsSkill;
-    return `Locked: needs skill ${typeof s === 'string' ? s : `${s.tree}:${s.node}`}`;
+  const gates = [];
+  if (recipe.needsSkill) gates.push(recipe.needsSkill);
+  if (recipe.needsSkills) gates.push(...recipe.needsSkills);
+  for (const gate of gates) {
+    if (gate.node) {
+      const unlocked = Object.values((state && state.skills) || {}).flatMap((t) => t.unlocked || []);
+      if (!unlocked.includes(gate.node)) return `Locked: needs skill ${gate.tree}:${gate.node}`;
+    } else if (treeLevel(state, gate.tree) < Number(gate.level || 1)) {
+      return `Locked: needs ${gate.tree} level ${gate.level}`;
+    }
   }
   const missing = Object.entries(recipe.needs || {}).filter(([id, qty]) => !hasResource(state, id, qty));
   if (missing.length) return `Needs ${missing.map(([id, qty]) => `${qty} ${resourceName(id)}`).join(', ')}`;
   return null;
 }
-
-// Building lane MODULES still carries whole-house entries. The UI picker
-// deliberately excludes kind house and shelter: houses are assembled
-// piece by piece, never bought. Only piece kinds reach the picker.
-const PIECE_KINDS = new Set(['foundation', 'floor', 'wall', 'window', 'door', 'roof', 'stairs', 'pillar', 'beam', 'chimney', 'porch', 'fence', 'garden-bed']);
 
 function pieceModules(building) {
   const supplied = building && (building.modules || building.list);
@@ -86,6 +80,25 @@ export function createPanels(root, state, systems, building, callbacks) {
   function renderInventory() {
     setTitle('Inventory  [I]');
     body.replaceChildren();
+    const tools = (state && state.tools) || {};
+    const toolEntries = Object.entries(tools);
+    if (toolEntries.length) {
+      body.append(el('h3', 'bg-tree-title', 'Tools'));
+      const toolList = el('div', 'bg-list');
+      toolEntries.forEach(([id, tool]) => {
+        const def = TOOLS[id] || { name: id, durabilityMax: Number(tool && tool.durabilityMax) || 0, icon: '🔧' };
+        const cur = Number(tool && tool.durability) || 0;
+        const max = Number(def.durabilityMax) || 0;
+        const card = el('div', 'bg-card');
+        card.append(el('div', 'bg-card-name', `${def.icon || ''} ${def.name}`));
+        card.append(el('div', 'bg-card-sub', max ? `Durability: ${cur} of ${max}` : `Durability: ${cur}`));
+        if (cur === 0) card.append(el('div', 'bg-locked', 'Broken. Repair for half the craft cost or remake it.'));
+        else if (max && cur / max < 0.25) card.append(el('div', 'bg-warning', 'Worn. Repair it soon.'));
+        toolList.append(card);
+      });
+      body.append(toolList);
+      body.append(el('h3', 'bg-tree-title', 'Resources'));
+    }
     const inv = (state && state.inv) || {};
     const entries = Object.entries(inv).filter(([, qty]) => Number(qty) > 0);
     if (!entries.length) {
@@ -166,7 +179,13 @@ export function createPanels(root, state, systems, building, callbacks) {
   }
 
   function pieceLockedReason(mod) {
-    if (mod.unlockSkill && !skillUnlocked(state, mod.unlockSkill)) return mod.unlockText || `Locked: needs skill ${mod.unlockSkill.tree}:${mod.unlockSkill.node}`;
+    if (mod.requires && treeLevel(state, mod.requires.tree) < Number(mod.requires.level || 1)) {
+      return mod.unlockText || `Locked: needs ${mod.requires.tree} level ${mod.requires.level}`;
+    }
+    if (mod.unlockSkill) {
+      const unlocked = Object.values((state && state.skills) || {}).flatMap((t) => t.unlocked || []);
+      if (!unlocked.includes(mod.unlockSkill.node)) return mod.unlockText || `Locked: needs skill ${mod.unlockSkill.tree}:${mod.unlockSkill.node}`;
+    }
     return null;
   }
 

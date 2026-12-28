@@ -33,6 +33,10 @@
 import { applyGatherHit, freshProgress, gatherRule, staminaCostFor, cooldownFor } from './gather.js';
 import { freshPose, stepWalk, startPunch, stepPunch, applyPose } from './animation.js';
 import { weaponDef, ownsWeapon, rollHit, CROUCH_SPEED_FACTOR } from './weapons.js';
+import { toolUsable, useTool, ensureTools } from './tools.js';
+import { freshPlot, plantSeed, waterPlot, harvestPlot, advancePlotDay, isHarvestReady, TILL_STAMINA, PLANT_STAMINA, WATER_STAMINA, HARVEST_STAMINA, TILL_RANGE } from './farming.js';
+import { freshFishing, castLine, stepFishing, reelIn as reelInLine, advanceFishingDay, BITE_MIN_SEC, BITE_MAX_SEC, CAST_STAMINA } from './fishing.js';
+import { sleepNight } from './sleep.js';
 
 export const WALK_SPEED = 4;
 export const SPRINT_SPEED = 7;
@@ -47,8 +51,10 @@ function ensurePlayerState(state) {
   const p = state.player;
   if (!p.pos || typeof p.pos !== 'object') p.pos = { x: 0, y: 0, z: 0 };
   if (typeof p.stamina !== 'number') p.stamina = MAX_STAMINA;
+  if (typeof p.sleep !== 'number') p.sleep = 100;
   if (!state.inv || typeof state.inv !== 'object') state.inv = {};
   if (!state.flags || typeof state.flags !== 'object') state.flags = {};
+  if (!Array.isArray(state.farm)) state.farm = [];
   return state;
 }
 
@@ -160,6 +166,7 @@ function targetPos(target) {
 
 export function createPlayer(scene, state, world, opts = {}) {
   ensurePlayerState(state);
+  ensureTools(state);
   const THREE = opts.THREE || null;
   const bus = resolveBus(state, world, opts);
   const camera = opts.camera || null;
@@ -167,8 +174,8 @@ export function createPlayer(scene, state, world, opts = {}) {
   // Core state stores pos as an array [x, y, z]. Tests and other callers
   // may pass an object {x, y, z}. Keep one local vec and sync it back to
   // whichever container the state uses, so saves keep the real position.
-  const rawPos = state.player.pos;
-  const posIsArray = Array.isArray(rawPos);
+  let rawPos = state.player.pos;
+  let posIsArray = Array.isArray(rawPos);
   const pos = {
     x: posIsArray ? (rawPos[0] ?? spawn.x) : (rawPos.x ?? spawn.x),
     y: posIsArray ? (rawPos[1] ?? 0) : (rawPos.y ?? 0),
@@ -211,7 +218,35 @@ export function createPlayer(scene, state, world, opts = {}) {
   let noise = 0;
 
   function hasAxe() {
-    return state.flags.hasAxe === true;
+    return state.flags.hasAxe === true && toolUsable(state, 'stone_axe');
+  }
+
+  function hasPick() {
+    return (state.flags.hasPick === true || (state.inv && state.inv.stone_pick > 0)) && toolUsable(state, 'stone_pick');
+  }
+
+  // Stamina lock. At 0 stamina the player cannot sprint, chop, or attack
+  // until stamina rises above 20. The flag is maintained by update().
+  function staminaLocked() {
+    if (state.player.stamina <= 0) {
+      state.player.exhausted = true;
+      return true;
+    }
+    if (state.player.exhausted) {
+      if (state.player.stamina <= 20) return true;
+      state.player.exhausted = false;
+    }
+    return false;
+  }
+  // Spend 1 durability on a tool use. On break the ownership flag clears
+  // and a tool-broke event goes out. Returns true when the tool broke.
+  function spendTool(toolId, flag) {
+    const spent = useTool(state, toolId);
+    if (spent.broke) {
+      if (flag) state.flags[flag] = false;
+      emit(bus, 'tool-broke', { toolId, durability: 0 });
+    }
+    return spent.broke;
   }
 
   function listGatherables() {
@@ -242,6 +277,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     const p = targetPos(target);
     const dist = Math.hypot(p.x - pos.x, p.z - pos.z);
     if (dist > GATHER_RANGE) return { ok: false, yielded: {}, reason: 'out-of-range' };
+    if (staminaLocked()) return { ok: false, yielded: {}, reason: 'exhausted' };
     const axe = hasAxe();
     const cost = staminaCostFor(kind, axe);
     if (state.player.stamina < cost) return { ok: false, yielded: {}, reason: 'exhausted' };
@@ -254,6 +290,10 @@ export function createPlayer(scene, state, world, opts = {}) {
     progressByNode.set(id, result.progress);
     state.player.stamina = Math.max(0, state.player.stamina - cost);
     lastHitAt = time;
+    // Tool durability. An axe chop costs 1 stone axe durability. A pick
+    // swing costs 1 stone pick durability. Bare hands cost nothing.
+    if (kind === 'tree' && axe) spendTool('stone_axe', 'hasAxe');
+    if (kind === 'stone' && hasPick()) spendTool('stone_pick', 'hasPick');
     startPunch(pose);
     emit(bus, 'player-punch', { kind, targetId: id, stamina: state.player.stamina });
     if (!result.ok) {
@@ -280,6 +320,10 @@ export function createPlayer(scene, state, world, opts = {}) {
     // Without this a direct write to state.player.pos is overwritten by
     // the stale local vec on the next tick. This was caught by the smoke
     // test: a teleported player punched at the old spot and missed.
+    // The reference itself is re-read each tick, since a load may replace
+    // the pos object wholesale instead of mutating it in place.
+    rawPos = state.player.pos;
+    posIsArray = Array.isArray(rawPos);
     if (posIsArray) {
       if (rawPos[0] !== pos.x || rawPos[1] !== pos.y || rawPos[2] !== pos.z) {
         pos.x = rawPos[0] ?? pos.x;
@@ -292,6 +336,19 @@ export function createPlayer(scene, state, world, opts = {}) {
       pos.z = rawPos.z ?? pos.z;
     }
     time += dt;
+    staminaLocked();
+    // A new day advances farm growth and returns one fish per stretch.
+    if (state.day !== undefined && state.day !== lastDay) {
+      lastDay = state.day;
+      advanceFarmDay(state.season);
+    }
+    // Fishing wait and bite window advance with the frame.
+    if (fishing.state === 'waiting' || fishing.state === 'bite') {
+      const stepped = stepFishing(fishing, dt);
+      fishing = stepped.fishing;
+      if (stepped.event === 'bite') emit(bus, 'fish-bite', { pos: { ...pos } });
+      if (stepped.event === 'escaped') emit(bus, 'fish-escaped', { pos: { ...pos } });
+    }
     const keys = input.keys || input;
     if (typeof input.lookDX === 'number') yaw -= input.lookDX * 0.003;
     if (typeof input.lookDY === 'number') pitch = Math.max(-0.6, Math.min(0.9, pitch + input.lookDY * 0.003));
@@ -310,7 +367,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     const moving = len > 0.01;
     crouched = keyDown(keys, ['KeyC', 'c', 'ControlLeft', 'ControlRight', 'crouch']) || input.crouch === true;
     state.player.crouched = crouched;
-    const wantSprint = (keyDown(keys, ['ShiftLeft', 'ShiftRight', 'shift', 'sprint']) || input.sprint === true) && !crouched;
+    const wantSprint = (keyDown(keys, ['ShiftLeft', 'ShiftRight', 'shift', 'sprint']) || input.sprint === true) && !crouched && !staminaLocked();
     const sprinting = moving && wantSprint && state.player.stamina > 0;
     const speed = crouched ? WALK_SPEED * CROUCH_SPEED_FACTOR : (sprinting ? SPRINT_SPEED : WALK_SPEED);
     noise = crouched ? (moving ? 0.5 : 0) : (sprinting ? 2 : (moving ? 1 : 0));
@@ -394,6 +451,9 @@ export function createPlayer(scene, state, world, opts = {}) {
     const def = weaponDef(weapon);
     if (!def) return { ok: false, hit: false, damage: 0, reason: 'unknown-weapon' };
     if (!ownsWeapon(state, weapon)) return { ok: false, hit: false, damage: 0, reason: `no-${weapon}` };
+    const toolId = weapon === 'spear' ? 'spear' : 'bow';
+    if (!toolUsable(state, toolId)) return { ok: false, hit: false, damage: 0, reason: 'tool-broken' };
+    if (staminaLocked()) return { ok: false, hit: false, damage: 0, reason: 'exhausted' };
     if (state.player.stamina < def.stamina) return { ok: false, hit: false, damage: 0, reason: 'exhausted' };
     const lastAt = attackCooldowns.get(weapon) ?? -Infinity;
     if (time - lastAt < def.cooldownSec) return { ok: false, hit: false, damage: 0, reason: 'cooling-down' };
@@ -404,6 +464,9 @@ export function createPlayer(scene, state, world, opts = {}) {
     state.player.stamina = Math.max(0, state.player.stamina - def.stamina);
     attackCooldowns.set(weapon, time);
     if (def.arrows) state.inv[def.arrows] -= 1;
+    // Every spear throw and bow shot costs 1 durability. At 0 the tool
+    // breaks and the flag clears, so the next attack reports no weapon.
+    spendTool(toolId, weapon === 'spear' ? 'hasSpear' : 'hasBow');
     startPunch(pose);
     emit(bus, 'player-attack', { weapon, pos: { ...pos }, range: def.range });
     if (!resolved) {
@@ -423,11 +486,141 @@ export function createPlayer(scene, state, world, opts = {}) {
     }
     if (opts.animals && typeof opts.animals.damage === 'function' && opts.animals.animals.includes(resolved)) {
       const outcome = opts.animals.damage(resolved, def.damage);
-      emit(bus, 'attack-hit', { weapon, targetId: resolved.id, damage: def.damage, down: outcome.down });
+      emit(bus, 'attack-hit', { weapon, targetId: resolved.id, damage: def.damage, down: outcome.down, applied: true });
       return { ok: true, hit: true, damage: def.damage, reason: 'hit', targetId: resolved.id, down: outcome.down };
     }
     emit(bus, 'attack-hit', { weapon, targetId: resolved.id, damage: def.damage });
     return { ok: true, hit: true, damage: def.damage, reason: 'hit', targetId: resolved.id };
+  }
+
+  // Farming. Plots live on state.farm. Growth takes days and needs daily
+  // water. Winter stops outdoor growth. Day advance runs from update()
+  // when state.day changes. Stamina costs follow farming.js.
+  let nextPlotId = 1;
+  let lastDay = state.day ?? 1;
+  let fishing = freshFishing(opts.fishStock);
+
+  function soilTillable(x, z) {
+    if (!world) return true;
+    if (typeof world.isTillable === 'function') return world.isTillable(x, z);
+    if (typeof world.tillableAt === 'function') return world.tillableAt(x, z);
+    return true;
+  }
+
+  function till(x, z) {
+    const d = Math.hypot(x - pos.x, z - pos.z);
+    if (d > TILL_RANGE) return { ok: false, reason: 'out-of-range' };
+    if (staminaLocked()) return { ok: false, reason: 'exhausted' };
+    if (state.player.stamina < TILL_STAMINA) return { ok: false, reason: 'exhausted' };
+    if (!soilTillable(x, z)) return { ok: false, reason: 'not-tillable' };
+    if (state.farm.some((p) => Math.hypot(p.pos.x - x, p.pos.z - z) < 1)) {
+      return { ok: false, reason: 'already-tilled' };
+    }
+    state.player.stamina = Math.max(0, state.player.stamina - TILL_STAMINA);
+    const plot = freshPlot(`plot-${nextPlotId}`, x, z);
+    nextPlotId += 1;
+    state.farm.push(plot);
+    emit(bus, 'farm-till', { plotId: plot.id, pos: { ...plot.pos } });
+    return { ok: true, plot, reason: 'tilled' };
+  }
+
+  function plant(plotId, seedId) {
+    const plot = state.farm.find((p) => p.id === plotId);
+    if (!plot) return { ok: false, reason: 'unknown-plot' };
+    if (staminaLocked()) return { ok: false, reason: 'exhausted' };
+    if (state.player.stamina < PLANT_STAMINA) return { ok: false, reason: 'exhausted' };
+    const res = plantSeed(plot, seedId, state.inv);
+    if (!res.ok) return res;
+    state.player.stamina = Math.max(0, state.player.stamina - PLANT_STAMINA);
+    state.farm[state.farm.indexOf(plot)] = res.plot;
+    emit(bus, 'farm-plant', { plotId, seed: seedId });
+    return res;
+  }
+
+  function water(plotId) {
+    const plot = state.farm.find((p) => p.id === plotId);
+    if (!plot) return { ok: false, reason: 'unknown-plot' };
+    if (staminaLocked()) return { ok: false, reason: 'exhausted' };
+    if (state.player.stamina < WATER_STAMINA) return { ok: false, reason: 'exhausted' };
+    const res = waterPlot(plot, state.inv);
+    if (!res.ok) return res;
+    state.player.stamina = Math.max(0, state.player.stamina - WATER_STAMINA);
+    state.farm[state.farm.indexOf(plot)] = res.plot;
+    emit(bus, 'farm-water', { plotId });
+    return res;
+  }
+
+  function harvest(plotId) {
+    const plot = state.farm.find((p) => p.id === plotId);
+    if (!plot) return { ok: false, yielded: {}, reason: 'unknown-plot' };
+    if (staminaLocked()) return { ok: false, yielded: {}, reason: 'exhausted' };
+    if (state.player.stamina < HARVEST_STAMINA) return { ok: false, yielded: {}, reason: 'exhausted' };
+    const res = harvestPlot(plot, state.inv);
+    if (!res.ok) return res;
+    state.player.stamina = Math.max(0, state.player.stamina - HARVEST_STAMINA);
+    state.farm[state.farm.indexOf(plot)] = res.plot;
+    emit(bus, 'farm-harvest', { plotId, yielded: res.yielded, inv: { ...state.inv } });
+    emit(bus, 'inventory-changed', { yielded: res.yielded, inv: { ...state.inv } });
+    return res;
+  }
+
+  function advanceFarmDay(season) {
+    const s = season || state.season || 'spring';
+    state.farm = state.farm.map((p) => advancePlotDay(p, s));
+    fishing = advanceFishingDay(fishing);
+    emit(bus, 'farm-day', { day: state.day, season: s });
+    return state.farm;
+  }
+
+  // Fishing. Cast only at a river spot. The world reports river distance
+  // or fishing spots when it can. With no river info available the cast
+  // is allowed, so the action still works before the world lane lands.
+  function nearRiver(x, z) {
+    if (!world) return null;
+    if (typeof world.riverDistance === 'function') return world.riverDistance(x, z) < 6;
+    if (typeof world.heightmap?.riverDistance === 'function') return world.heightmap.riverDistance(x, z) < 6;
+    if (Array.isArray(world.fishingSpots)) {
+      return world.fishingSpots.some((s) => Math.hypot((s.x ?? s.pos?.x ?? 0) - x, (s.z ?? s.pos?.z ?? 0) - z) < 3);
+    }
+    if (typeof world.biomeAt === 'function') return world.biomeAt(x, z) === 'river';
+    if (typeof world.heightmap?.biomeAt === 'function') return world.heightmap.biomeAt(x, z) === 'river';
+    return null;
+  }
+
+  function castFishing() {
+    const near = nearRiver(pos.x, pos.z);
+    if (near === false) return { ok: false, reason: 'not-at-river' };
+    if (staminaLocked()) return { ok: false, reason: 'exhausted' };
+    if (state.player.stamina < CAST_STAMINA) return { ok: false, reason: 'exhausted' };
+    if (!toolUsable(state, 'fishing_rod')) return { ok: false, reason: 'no-rod' };
+    const res = castLine(fishing, BITE_MIN_SEC + rng() * (BITE_MAX_SEC - BITE_MIN_SEC));
+    if (!res.ok) return res;
+    fishing = res.fishing;
+    state.player.stamina = Math.max(0, state.player.stamina - CAST_STAMINA);
+    spendTool('fishing_rod', 'hasFishingRod');
+    emit(bus, 'fish-cast', { pos: { ...pos } });
+    return { ok: true, reason: 'cast' };
+  }
+
+  function reelInFishing() {
+    const res = reelInLine(fishing);
+    fishing = res.fishing;
+    if (res.ok && res.caught) {
+      state.inv[res.caught] = (state.inv[res.caught] || 0) + 1;
+      emit(bus, 'fish-caught', { caught: res.caught, inv: { ...state.inv } });
+      emit(bus, 'inventory-changed', { yielded: { [res.caught]: 1 }, inv: { ...state.inv } });
+    } else {
+      emit(bus, 'fish-missed', { reason: res.reason });
+    }
+    return res;
+  }
+
+  // Sleep. Bed restores 80 sleep. Rough ground restores 30 and costs 20
+  // warmth on waking. See sleep.js for the numbers.
+  function sleep(kind) {
+    const res = sleepNight(state, kind);
+    if (res.ok) emit(bus, 'sleep', { kind: res.kind, restored: res.restored, coldPenalty: res.coldPenalty });
+    return res;
   }
 
   function dispose() {
@@ -448,6 +641,16 @@ export function createPlayer(scene, state, world, opts = {}) {
     attack,
     spearAttack: (target) => attack('spear', target),
     bowAttack: (target) => attack('bow', target),
+    till,
+    plant,
+    water,
+    harvest,
+    advanceFarmDay,
+    castFishing,
+    reelInFishing,
+    sleep,
+    get fishing() { return fishing; },
+    get farm() { return state.farm; },
     findTarget: nearestGatherable,
     listGatherables,
     dispose,

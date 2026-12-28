@@ -273,7 +273,7 @@ export const PIECES = [
     demerits: ['Burns', 'Takes floor space'],
   },
   {
-    id: 'beam', kind: 'beam', support: 'below',
+    id: 'beam', kind: 'beam', support: 'beam-ends',
     cost: { wood: 4, plank: 2 }, timeSec: 12, staminaCost: 6,
     durability: 50, insulation: 0, fireRisk: 45, upkeepPerDay: 0,
     requires: [{ tree: 'building', level: 1 }],

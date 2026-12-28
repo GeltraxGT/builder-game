@@ -24,12 +24,16 @@ function stubScene() {
 function freshState() {
   return {
     seed: 1337,
-    player: { pos: { x: 0, y: 0, z: 0 }, stamina: 100 },
+    day: 1,
+    season: 'spring',
+    player: { pos: { x: 0, y: 0, z: 0 }, stamina: 100, sleep: 100, warmth: 100, health: 100 },
     inv: {},
     flags: { hasAxe: false },
-    skills: {},
+    tools: {},
+    skills: { hunting: { xp: 0, level: 0 } },
     quests: {},
     buildings: [],
+    farm: [],
   };
 }
 
@@ -164,6 +168,194 @@ check('core array pos [x,y,z] stays in sync after movement', () => {
   assert.ok(Array.isArray(state.player.pos));
   assert.ok(state.player.pos[2] !== 0 || state.player.pos[0] !== 0);
   assert.equal(state.player.pos[1], 0);
+});
+
+check('axe chop costs 1 stone axe durability per hit', () => {
+  const state = freshState();
+  state.flags.hasAxe = true;
+  const world = { heightAt: () => 0, gatherables: [{ kind: 'tree', id: 't1', pos: { x: 1, y: 0, z: 0 } }] };
+  const player = createPlayer(stubScene(), state, world, {});
+  player.gather(world.gatherables[0]);
+  assert.equal(state.tools.stone_axe.durability, 39);
+  player.update(1, {});
+  player.gather(world.gatherables[0]);
+  assert.equal(state.tools.stone_axe.durability, 38);
+});
+
+check('spear throw costs 1 durability and breaks at 0', () => {
+  const state = freshState();
+  state.flags.hasSpear = true;
+  state.tools.spear = { durability: 1 };
+  const herd = { animals: [{ id: 'a1', pos: { x: 1, y: 0, z: 0 }, hp: 10 }], damage(a, d) { a.hp -= d; return { ok: true, hp: a.hp, down: a.hp <= 0 }; } };
+  const events = [];
+  const bus = { emit: (n, p) => events.push([n, p]) };
+  const player = createPlayer(stubScene(), state, flatWorld, { bus, animals: herd });
+  const res = player.spearAttack();
+  assert.equal(res.hit, true);
+  assert.equal(state.tools.spear.durability, 0);
+  assert.equal(state.flags.hasSpear, false);
+  assert.ok(events.some(([n]) => n === 'tool-broke'));
+  const again = player.spearAttack();
+  assert.equal(again.reason, 'no-spear');
+});
+
+check('bow shot consumes one arrow and one bow durability', () => {
+  const state = freshState();
+  state.flags.hasBow = true;
+  state.inv.arrow = 2;
+  state.tools.bow = { durability: 60 };
+  const herd = { animals: [{ id: 'a1', pos: { x: 5, y: 0, z: 0 }, hp: 10 }], damage(a, d) { a.hp -= d; return { ok: true, hp: a.hp, down: a.hp <= 0 }; } };
+  const player = createPlayer(stubScene(), state, flatWorld, { animals: herd, rng: () => 0.1 });
+  const res = player.bowAttack();
+  assert.equal(res.hit, true);
+  assert.equal(state.inv.arrow, 1);
+  assert.equal(state.tools.bow.durability, 59);
+});
+
+check('bow misses without arrows', () => {
+  const state = freshState();
+  state.flags.hasBow = true;
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  assert.equal(player.bowAttack().reason, 'no-arrows');
+});
+
+check('bow accuracy rises with hunting level', () => {
+  const state = freshState();
+  state.flags.hasBow = true;
+  state.inv.arrow = 5;
+  state.skills.hunting.level = 0;
+  const herd = { animals: [{ id: 'a1', pos: { x: 5, y: 0, z: 0 }, hp: 10 }], damage(a, d) { a.hp -= d; return { ok: true, hp: a.hp, down: a.hp <= 0 }; } };
+  const low = createPlayer(stubScene(), state, flatWorld, { animals: herd, rng: () => 0.6 });
+  assert.equal(low.bowAttack().hit, false);
+  state.skills.hunting.level = 4;
+  state.inv.arrow = 5;
+  const high = createPlayer(stubScene(), state, flatWorld, { animals: herd, rng: () => 0.6 });
+  assert.equal(high.bowAttack().hit, true);
+});
+
+check('stamina lock blocks gather at 0 until above 20', () => {
+  const state = freshState();
+  const world = { heightAt: () => 0, gatherables: [{ kind: 'tree', id: 't1', pos: { x: 1, y: 0, z: 0 } }] };
+  const player = createPlayer(stubScene(), state, world, {});
+  for (let i = 0; i < 10; i++) player.update(1, { keys: new Set(['KeyW', 'ShiftLeft']) });
+  assert.equal(state.player.stamina, 0);
+  state.player.pos = { x: 0, y: 0, z: 0 };
+  player.update(0.1, { keys: new Set() });
+  assert.equal(player.gather(world.gatherables[0]).reason, 'exhausted');
+  player.update(1, { keys: new Set() });
+  assert.equal(player.gather(world.gatherables[0]).reason, 'exhausted');
+  player.update(1, { keys: new Set() });
+  player.update(1, { keys: new Set() });
+  assert.ok(state.player.stamina > 20);
+  assert.equal(player.gather(world.gatherables[0]).reason, 'hit');
+});
+
+check('crouch is slower and sets the crouched flag', () => {
+  const state = freshState();
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const res = player.update(1, { keys: new Set(['KeyW', 'KeyC']) });
+  assert.equal(res.crouched, true);
+  assert.equal(state.player.crouched, true);
+  assert.ok(Math.hypot(state.player.pos.x, state.player.pos.z) < 4);
+  assert.ok(Math.hypot(state.player.pos.x, state.player.pos.z) > 1);
+});
+
+check('till plant water harvest takes days, not instants', () => {
+  const state = freshState();
+  state.inv.seed_wheat = 2;
+  state.inv.water = 10;
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const tilled = player.till(1, 0);
+  assert.equal(tilled.ok, true);
+  const plotId = tilled.plot.id;
+  assert.equal(player.plant(plotId, 'seed_wheat').ok, true);
+  assert.equal(state.inv.seed_wheat, 1);
+  assert.equal(player.harvest(plotId).reason, 'not-ready');
+  for (let day = 2; day <= 5; day++) {
+    assert.equal(player.water(plotId).ok, true);
+    state.day = day;
+    player.update(0.1, {});
+  }
+  const res = player.harvest(plotId);
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.yielded, { crop_wheat: 2 });
+  assert.equal(state.inv.crop_wheat, 2);
+});
+
+check('winter stops outdoor crop growth', () => {
+  const state = freshState();
+  state.inv.seed_berry = 1;
+  state.inv.water = 5;
+  state.season = 'winter';
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const plotId = player.till(1, 0).plot.id;
+  player.plant(plotId, 'seed_berry');
+  player.water(plotId);
+  state.day = 2;
+  player.update(0.1, {});
+  state.day = 3;
+  player.update(0.1, {});
+  assert.equal(state.farm[0].growth, 0);
+  assert.equal(player.harvest(plotId).reason, 'not-ready');
+});
+
+check('planting without seeds fails and watering without water fails', () => {
+  const state = freshState();
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const plotId = player.till(1, 0).plot.id;
+  assert.equal(player.plant(plotId, 'seed_wheat').reason, 'no-seeds');
+  state.inv.seed_wheat = 1;
+  assert.equal(player.plant(plotId, 'seed_wheat').ok, true);
+  assert.equal(player.water(plotId).reason, 'no-water');
+});
+
+check('fishing casts, waits, bites, and catches one raw fish', () => {
+  const state = freshState();
+  state.flags.hasFishingRod = true;
+  const player = createPlayer(stubScene(), state, flatWorld, { rng: () => 0 });
+  assert.equal(player.castFishing().ok, true);
+  assert.equal(player.reelInFishing().reason, 'too-early');
+  assert.equal(player.castFishing().ok, true);
+  player.update(5.1, {});
+  assert.equal(player.fishing.state, 'bite');
+  const res = player.reelInFishing();
+  assert.equal(res.reason, 'caught');
+  assert.equal(state.inv.fish_raw, 1);
+  assert.equal(player.fishing.stock, 7);
+});
+
+check('fishing without a rod fails', () => {
+  const state = freshState();
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  assert.equal(player.castFishing().reason, 'no-rod');
+});
+
+check('bed sleep restores 80 sleep', () => {
+  const state = freshState();
+  state.player.sleep = 10;
+  state.flags.hasBed = true;
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const res = player.sleep('bed');
+  assert.equal(res.ok, true);
+  assert.equal(state.player.sleep, 90);
+  assert.equal(state.player.warmth, 100);
+});
+
+check('rough sleep restores 30 and costs 20 warmth', () => {
+  const state = freshState();
+  state.player.sleep = 10;
+  state.player.warmth = 100;
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const res = player.sleep('rough');
+  assert.equal(res.ok, true);
+  assert.equal(state.player.sleep, 40);
+  assert.equal(state.player.warmth, 80);
+});
+
+check('bed sleep without a bed fails', () => {
+  const state = freshState();
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  assert.equal(player.sleep('bed').reason, 'no-bed');
 });
 
 console.log(`${passed} player checks passed`);

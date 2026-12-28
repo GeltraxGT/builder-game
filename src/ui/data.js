@@ -1,9 +1,9 @@
-// Domain registries for the Builder-game UI.
+// Domain registries for the Builder-game UI, survival-first rewrite.
 // The UI never invents a second state store. It reads GameState and, when a
 // systems lane or the building lane supplies a registry, prefers that data.
-// These tables are fallbacks that mirror the real systems tables
-// (src/systems/skills.js, crafting.js, quests.js, src/building/modules.js)
-// so every panel renders before those lanes are wired into main.js.
+// These tables are fallbacks that mirror the rewritten PLAN.md. The systems
+// skill and crafting lanes still use the older points and node model, so
+// the book prefers these level-based tables and the UI tolerates both.
 export const RESOURCES = {
   wood: { id: 'wood', name: 'Wood', icon: '🪵', weight: 1, stackMax: 999 },
   stone: { id: 'stone', name: 'Stone', icon: '🪨', weight: 2, stackMax: 999 },
@@ -17,130 +17,264 @@ export const RESOURCES = {
   plank: { id: 'plank', name: 'Plank', icon: '🪜', weight: 2, stackMax: 999 },
   thatch: { id: 'thatch', name: 'Thatch', icon: '🌾', weight: 1, stackMax: 999 },
   glass: { id: 'glass', name: 'Glass', icon: '🪟', weight: 2, stackMax: 999 },
+  meat_raw: { id: 'meat_raw', name: 'Raw Meat', icon: '🥩', weight: 1, stackMax: 99, perishable: true, spoilDays: 2 },
+  meat_cooked: { id: 'meat_cooked', name: 'Cooked Meat', icon: '🍖', weight: 1, stackMax: 99, perishable: true, spoilDays: 4 },
+  hide: { id: 'hide', name: 'Hide', icon: '🦺', weight: 1, stackMax: 99 },
+  leather: { id: 'leather', name: 'Leather', icon: '👜', weight: 1, stackMax: 99 },
+  bone: { id: 'bone', name: 'Bone', icon: '🦴', weight: 1, stackMax: 99 },
+  seed_wheat: { id: 'seed_wheat', name: 'Wheat Seed', icon: '🌾', weight: 0.1, stackMax: 99 },
+  seed_berry: { id: 'seed_berry', name: 'Berry Seed', icon: '🫐', weight: 0.1, stackMax: 99 },
+  crop_wheat: { id: 'crop_wheat', name: 'Wheat', icon: '🌾', weight: 1, stackMax: 99 },
+  crop_berry: { id: 'crop_berry', name: 'Berries', icon: '🫐', weight: 0.5, stackMax: 99, perishable: true, spoilDays: 3 },
+  fish_raw: { id: 'fish_raw', name: 'Raw Fish', icon: '🐟', weight: 1, stackMax: 99, perishable: true, spoilDays: 2 },
+  fish_cooked: { id: 'fish_cooked', name: 'Cooked Fish', icon: '🍣', weight: 1, stackMax: 99, perishable: true, spoilDays: 4 },
+  herb: { id: 'herb', name: 'Herb', icon: '🌿', weight: 0.1, stackMax: 99 },
+  charcoal: { id: 'charcoal', name: 'Charcoal', icon: '⬛', weight: 1, stackMax: 99 },
 };
 
-// Mirrors src/systems/crafting.js RECIPES. needsSkill is { tree, node }.
-export const RECIPES = [
-  { id: 'stone-axe', name: 'Stone Axe', needs: { stone: 1, wood: 2, fibre: 2 }, needsSkill: null, needsFlag: null, unlocks: 'Chop trees for 3 wood, faster, less stamina', result: { flag: 'hasAxe' }, timeSec: 5 },
-  { id: 'rope', name: 'Rope', needs: { fibre: 3 }, needsSkill: null, needsFlag: null, unlocks: 'Binds wood and thatch in building', result: { resource: 'rope', qty: 1 }, timeSec: 2 },
-  { id: 'plank', name: 'Plank', needs: { wood: 2 }, needsSkill: { tree: 'crafting', node: 'woodworking' }, needsFlag: null, unlocks: 'Floors, walls, and furniture', result: { resource: 'plank', qty: 1 }, timeSec: 3 },
-  { id: 'campfire-kit', name: 'Campfire Kit', needs: { wood: 3, stone: 2, fibre: 1 }, needsSkill: null, needsFlag: 'hasFire', unlocks: 'Light, warmth radius, cook food', result: { resource: 'campfire-kit', qty: 1 }, timeSec: 4 },
-  { id: 'torch', name: 'Torch', needs: { wood: 1, fibre: 1 }, needsSkill: { tree: 'crafting', node: 'fire-keeping' }, needsFlag: 'hasFire', unlocks: 'Portable light at night', result: { resource: 'torch', qty: 1 }, timeSec: 2 },
-  { id: 'lean-to-kit', name: 'Lean-to Kit', needs: { wood: 4, fibre: 2 }, needsSkill: { tree: 'building', node: 'shelter-basics' }, needsFlag: null, unlocks: 'First shelter, place it with the build menu', result: { resource: 'lean-to-kit', qty: 1 }, timeSec: 6 },
-  // Hunting recipes from PLAN.md. The systems crafting lane has not landed
-  // these yet, so they are fallback-only until it does.
-  { id: 'wooden-spear', name: 'Wooden Spear', needs: { wood: 2, stone: 1, rope: 1 }, needsSkill: null, needsFlag: null, unlocks: 'First hunting weapon, short range', result: { resource: 'wooden-spear', qty: 1 }, timeSec: 8 },
-  { id: 'bow', name: 'Bow', needs: { wood: 3, fibre: 2 }, needsSkill: { tree: 'hunting', node: 'bow' }, needsFlag: null, unlocks: 'Ranged hunting, the bow makes hunting viable', result: { resource: 'bow', qty: 1 }, timeSec: 10 },
-  { id: 'arrows', name: 'Arrows', needs: { wood: 1, fibre: 1 }, needsSkill: { tree: 'hunting', node: 'bow' }, needsFlag: null, unlocks: 'Ammunition for the bow', result: { resource: 'arrows', qty: 5 }, timeSec: 4 },
-  { id: 'cooked-meat', name: 'Cooked Meat', needs: { food: 1, wood: 1 }, needsSkill: null, needsFlag: 'hasFire', unlocks: 'Restores hunger. Raw meat harms when eaten.', result: { resource: 'cooked-meat', qty: 1 }, timeSec: 6 },
-  { id: 'leather', name: 'Leather', needs: {}, needsSkill: { tree: 'hunting', node: 'butchery' }, needsFlag: null, unlocks: 'Tanned hide for clothing and gear. Needs hide from a hunt.', result: { resource: 'leather', qty: 1 }, timeSec: 12 },
-  { id: 'bone-tool', name: 'Bone Tool', needs: { wood: 1 }, needsSkill: { tree: 'hunting', node: 'butchery' }, needsFlag: null, unlocks: 'Sharper, tougher tools from bone', result: { resource: 'bone-tool', qty: 1 }, timeSec: 8 },
-];
+// Tools. Every tool has durability. At 0 it breaks and must be repaired
+// for half the craft cost or remade. Durability is shown in the hotbar.
+export const TOOLS = {
+  'stone-axe': { id: 'stone-axe', name: 'Stone Axe', icon: '🪓', durabilityMax: 40, repairCost: { stone: 1, wood: 1, fibre: 1 } },
+  'wooden-spear': { id: 'wooden-spear', name: 'Wooden Spear', icon: '🔱', durabilityMax: 20, repairCost: { wood: 1, rope: 1 } },
+  bow: { id: 'bow', name: 'Bow', icon: '🏹', durabilityMax: 60, repairCost: { wood: 2, fibre: 1 } },
+  'stone-pick': { id: 'stone-pick', name: 'Stone Pick', icon: '⛏️', durabilityMax: 50, repairCost: { stone: 2, wood: 1 } },
+  'fishing-rod': { id: 'fishing-rod', name: 'Fishing Rod', icon: '🎣', durabilityMax: 30, repairCost: { wood: 1, fibre: 1 } },
+  hammer: { id: 'hammer', name: 'Hammer', icon: '🔨', durabilityMax: 80, repairCost: { wood: 1, stone: 1 } },
+};
 
-// Tree catalog for the slow-survival rewrite. XP is earned by doing,
-// per tree, and each tree levels up on its own. Only Gathering,
-// Crafting, Building, and Hunting have designed nodes so far. The rest
-// are chapters the coordinator designs next, so the book shows them as
-// preview pages, never as invented unlockables.
+// XP thresholds are cumulative XP per PLAN.md. Level 1 at 0 XP.
+export const XP_THRESHOLDS = [0, 50, 150, 300, 500, 750, 1050, 1400, 1800, 2250];
+
+export function levelFromXp(xp) {
+  const total = Number(xp) || 0;
+  let level = 1;
+  for (let i = 0; i < XP_THRESHOLDS.length; i += 1) {
+    if (total >= XP_THRESHOLDS[i]) level = i + 1;
+  }
+  return level;
+}
+
+export function xpToNextLevel(xp, level) {
+  if (level >= XP_THRESHOLDS.length) return null;
+  return XP_THRESHOLDS[level] - (Number(xp) || 0);
+}
+
+export function treeLevel(state, tree) {
+  const t = state && state.skills && state.skills[tree];
+  if (!t) return 1;
+  // The level field can lag behind XP, so the level is the higher of the
+  // stored level and the level the XP total implies.
+  return Math.max(Number(t.level) || 1, levelFromXp(t.xp || 0));
+}
+
+export function treeXp(state, tree) {
+  const t = state && state.skills && state.skills[tree];
+  return Number((t && t.xp) || 0);
+}
+
+// Seasons are 10 days each: spring, summer, autumn, winter, then repeat.
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+
+export function seasonFor(day) {
+  const d = Math.max(1, Number(day) || 1);
+  return SEASONS[Math.floor((d - 1) / 10) % 4];
+}
+
+export function seasonLabel(day, season) {
+  const s = season || seasonFor(day);
+  const labels = { spring: '🌱 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+  return labels[s] || s;
+}
+
+// Tree catalog in PLAN.md chapter order. xpInfo states the XP gain per
+// action, so the player sees why progress is slow on purpose.
 export const TREE_CATALOG = [
-  { id: 'gathering', name: 'Gathering', icon: '🌲', desc: 'Finding and picking what the valley offers.' },
-  { id: 'crafting', name: 'Crafting', icon: '🔨', desc: 'Turning raw material into tools and goods.' },
-  { id: 'building', name: 'Building', icon: '🏠', desc: 'Raising shelter piece by piece.' },
-  { id: 'hunting', name: 'Hunting', icon: '🏹', desc: 'Tracking, stalking, and taking animals.' },
-  { id: 'survival', name: 'Survival', icon: '🧭', desc: 'Staying alive: fire, shelter, and reading the weather.' },
-  { id: 'butchering', name: 'Butchering', icon: '🥩', desc: 'Dressing a kill into meat, hide, and bone.' },
-  { id: 'farming', name: 'Farming', icon: '🌾', desc: 'Growing food near home, season by season.' },
-  { id: 'cooking', name: 'Cooking', icon: '🍲', desc: 'Turning raw food into meals that restore more.' },
-  { id: 'fishing', name: 'Fishing', icon: '🎣', desc: 'Catching food from the river.' },
-  { id: 'woodcutting', name: 'Woodcutting', icon: '🪓', desc: 'Felling trees and working timber.' },
-  { id: 'mining', name: 'Mining', icon: '⛏️', desc: 'Quarrying stone, clay, and iron from the earth.' },
+  { id: 'building', name: 'Building', icon: '🏠', desc: 'Raising shelter piece by piece.', xpInfo: '5 XP per piece placed, 3 XP per piece repaired, 2 XP per piece upgraded.' },
+  { id: 'hunting', name: 'Hunting', icon: '🏹', desc: 'Tracking, stalking, and taking animals.', xpInfo: '5 XP per track found, 10 XP per hit landed, 25 XP per kill, 5 XP per trap set.' },
+  { id: 'survival', name: 'Survival', icon: '🧭', desc: 'Staying alive: fire, shelter, and reading the weather.', xpInfo: '3 XP per fire started, 2 XP per hour sheltered in bad weather, 5 XP per first aid use, 3 XP per water purified.' },
+  { id: 'butchering', name: 'Butchering', icon: '🥩', desc: 'Dressing a kill into meat, hide, and bone.', xpInfo: '5 XP per animal skinned, 3 XP per meat harvested, 5 XP per hide tanned.' },
+  { id: 'farming', name: 'Farming', icon: '🌾', desc: 'Growing food near home, season by season.', xpInfo: '3 XP per plot tilled, 2 XP per seed planted, 2 XP per plot watered, 8 XP per crop harvested.' },
+  { id: 'gathering', name: 'Gathering', icon: '🌲', desc: 'Finding and picking what the valley offers.', xpInfo: '2 XP per fibre gathered, 2 XP per berry picked, 3 XP per herb picked, 1 XP per stone picked.' },
+  { id: 'crafting', name: 'Crafting', icon: '🔨', desc: 'Turning raw material into tools and goods.', xpInfo: '5 XP per recipe crafted, 10 XP per tool crafted.' },
+  { id: 'cooking', name: 'Cooking', icon: '🍲', desc: 'Turning raw food into meals that restore more.', xpInfo: '3 XP per item cooked, 5 XP per new recipe discovered, 2 XP per water boiled.' },
+  { id: 'fishing', name: 'Fishing', icon: '🎣', desc: 'Catching food from the river.', xpInfo: '3 XP per cast, 10 XP per fish caught, 2 XP per bait made.' },
+  { id: 'woodcutting', name: 'Woodcutting', icon: '🪓', desc: 'Felling trees and working timber.', xpInfo: '3 XP per punch harvest, 5 XP per axe chop, 2 XP per log split.' },
+  { id: 'mining', name: 'Mining', icon: '⛏️', desc: 'Quarrying stone, clay, and iron from the earth.', xpInfo: '3 XP per stone mined, 5 XP per clay dug, 8 XP per iron ore mined.' },
 ];
 
-// Mirrors src/systems/skills.js SKILL_NODES. Node ids are short per tree.
+// Skill nodes, level-based per the rewrite. Unlocks come from tree level,
+// not generic points. A node is learned when the tree reaches its
+// levelRequired. Each entry names what it unlocks and, where relevant,
+// its merit and demerit.
 export const SKILL_TREES = {
+  building: {
+    id: 'building', name: 'Building', icon: '🏠',
+    nodes: [
+      { id: 'wood-pieces', tree: 'building', name: 'Wood Pieces', desc: 'Wood wall, wood floor, thatch roof, fence.', levelRequired: 1, effect: 'Unlocks wood wall, wood floor, thatch roof, fence', merits: ['First shelter, cheap and fast'], demerits: ['Thatch leaks, wood burns and rots'] },
+      { id: 'door-window-stairs', tree: 'building', name: 'Doors, Windows, Stairs', desc: 'Wood door, window, stairs.', levelRequired: 2, effect: 'Unlocks wood door, window, stairs', merits: ['Light, access, and an upper floor'], demerits: ['Windows are cold at night, stairs cost space'] },
+      { id: 'stone-pieces', tree: 'building', name: 'Stone Pieces', desc: 'Stone wall, stone floor, chimney.', levelRequired: 3, effect: 'Unlocks stone wall, stone floor, chimney', merits: ['Durable and fireproof'], demerits: ['Slow and expensive, cold without insulation. Chimney also needs Mining 2'] },
+      { id: 'slate-workbench', tree: 'building', name: 'Slate Roof and Workbench', desc: 'Slate roof, storage chest, workbench.', levelRequired: 4, effect: 'Unlocks slate roof, storage chest, workbench', merits: ['Weatherproof roof, storage, advanced crafting'], demerits: ['Slate is heavy and needs strong supports'] },
+      { id: 'fortifications', tree: 'building', name: 'Fortifications', desc: 'Spike wall, reinforced door, greenhouse pieces.', levelRequired: 5, effect: 'Unlocks spike wall, reinforced door, greenhouse pieces', merits: ['Safer home, winter growing'], demerits: ['Costly iron and wood'] },
+      { id: 'large-rooms', tree: 'building', name: 'Large Rooms', desc: 'Large rooms, stone stairs, advanced storage.', levelRequired: 6, effect: 'Unlocks large rooms, stone stairs, advanced storage', merits: ['A real home, room by room'], demerits: ['The longest, costliest builds'] },
+    ],
+  },
+  hunting: {
+    id: 'hunting', name: 'Hunting', icon: '🏹',
+    nodes: [
+      { id: 'spear-tracking', tree: 'hunting', name: 'Spear and Tracking', desc: 'Wooden spear. Tracking signs become visible.', levelRequired: 1, effect: 'Unlocks wooden spear, tracking signs visible', merits: ['First hunts, signs point to prey'], demerits: ['A spear is short range, early hunting is hard'] },
+      { id: 'bow-arrows', tree: 'hunting', name: 'Bow and Arrows', desc: 'Bow and arrows.', levelRequired: 2, effect: 'Unlocks bow and arrows', merits: ['Hunt from a safe distance, bow makes hunting viable'], demerits: ['Arrows miss in wind, bow needs fibre string'] },
+      { id: 'traps-aim', tree: 'hunting', name: 'Traps and Aim', desc: 'Snare traps, better aim with less sway.', levelRequired: 3, effect: 'Unlocks snare traps, less sway', merits: ['Passive catches overnight, steadier shots'], demerits: ['Traps need checking, snares catch little'] },
+      { id: 'animal-knowledge', tree: 'hunting', name: 'Animal Knowledge', desc: 'Bestiary entries show habits.', levelRequired: 4, effect: 'Bestiary entries show habits', merits: ['Know where prey feeds and when'], demerits: ['Knowledge alone feeds no one'] },
+      { id: 'hunting-blind', tree: 'hunting', name: 'Hunting Blind', desc: 'Hunting blind, quieter movement.', levelRequired: 5, effect: 'Unlocks hunting blind, quieter movement', merits: ['Closer approaches, fewer failed hunts'], demerits: ['A blind is fixed in one place'] },
+      { id: 'master-tracking', tree: 'hunting', name: 'Master Tracking', desc: 'Signs show direction and age.', levelRequired: 6, effect: 'Signs show direction and age', merits: ['Read the valley like a book'], demerits: ['Signs still fade in rain'] },
+    ],
+  },
+  survival: {
+    id: 'survival', name: 'Survival', icon: '🧭',
+    nodes: [
+      { id: 'campfire-torch', tree: 'survival', name: 'Campfire and Torch', desc: 'Campfire, torch.', levelRequired: 1, effect: 'Unlocks campfire and torch', merits: ['Light, warmth, and cooking'], demerits: ['Rain puts out an unprotected fire'] },
+      { id: 'bed-purify', tree: 'survival', name: 'Bed and Purification', desc: 'Bed, water purification by boiling.', levelRequired: 2, effect: 'Unlocks bed, boiled water', merits: ['Sleep restores 80, boiled water has no sickness risk'], demerits: ['Boiling takes time and firewood'] },
+      { id: 'fire-upgrade-forecast', tree: 'survival', name: 'Fire Upgrade and Forecast', desc: 'Stone ring campfire with longer burn, weather forecast shown.', levelRequired: 3, effect: 'Unlocks stone ring fire, forecast shown', merits: ['Longer burn, see the weather coming'], demerits: ['A forecast does not stop the rain'] },
+      { id: 'first-aid', tree: 'survival', name: 'First Aid', desc: 'Bandage, herb remedy medicine.', levelRequired: 4, effect: 'Unlocks bandage and herb remedy', merits: ['Heal wounds from boar and wolf hits'], demerits: ['Medicine needs herbs, which regrow slowly'] },
+      { id: 'cold-resistance', tree: 'survival', name: 'Cold Resistance', desc: 'Insulated shelter bonus, cold resistance.', levelRequired: 5, effect: 'Insulated shelter bonus, cold resistance', merits: ['Winter hurts less'], demerits: ['Winter still stops outdoor crops'] },
+    ],
+  },
+  butchering: {
+    id: 'butchering', name: 'Butchering', icon: '🥩',
+    nodes: [
+      { id: 'skin-gut', tree: 'butchering', name: 'Skin and Gut', desc: 'Meat plus hide plus bone at 50 percent yield.', levelRequired: 1, effect: 'Skin and gut, 50 percent yield', merits: ['Every hunt yields something'], demerits: ['Half the animal is wasted'] },
+      { id: 'better-yield', tree: 'butchering', name: 'Better Yield', desc: 'More yield at 75 percent, less waste.', levelRequired: 2, effect: '75 percent yield, less waste', merits: ['More food per hunt'], demerits: ['Still not the full animal'] },
+      { id: 'leather-working', tree: 'butchering', name: 'Leather Working', desc: 'Tan hide into leather.', levelRequired: 3, effect: 'Unlocks leather working', merits: ['Leather clothing halves warmth drain'], demerits: ['Tanning takes time'] },
+      { id: 'bone-tools', tree: 'butchering', name: 'Bone Tools', desc: 'Bone tools from the kill.', levelRequired: 4, effect: 'Unlocks bone tools', merits: ['Sharper, tougher tools'], demerits: ['Bone tools still wear out'] },
+      { id: 'full-yield', tree: 'butchering', name: 'Full Yield', desc: 'Full yield, rare drops: trophy, sinew rope.', levelRequired: 5, effect: 'Full yield, rare drops', merits: ['Nothing wasted, rare drops'], demerits: ['Rare drops stay rare'] },
+    ],
+  },
+  farming: {
+    id: 'farming', name: 'Farming', icon: '🌾',
+    nodes: [
+      { id: 'till-berries', tree: 'farming', name: 'Till and Berries', desc: 'Till soil, plant berries.', levelRequired: 1, effect: 'Unlocks tilling and berry planting', merits: ['Food that regrows near home'], demerits: ['Berries take 2 days to grow'] },
+      { id: 'wheat-watering', tree: 'farming', name: 'Wheat and Watering', desc: 'Wheat, watering can.', levelRequired: 2, effect: 'Unlocks wheat and watering can', merits: ['Wheat for bread, watered plots grow steady'], demerits: ['Wheat takes 4 days, plots need daily water'] },
+      { id: 'compost', tree: 'farming', name: 'Compost', desc: 'Compost, faster growth.', levelRequired: 3, effect: 'Unlocks compost, faster growth', merits: ['Growth 1 day faster'], demerits: ['Compost needs scraps and time'] },
+      { id: 'irrigation-scarecrow', tree: 'farming', name: 'Irrigation and Scarecrow', desc: 'Irrigation, scarecrow.', levelRequired: 4, effect: 'Unlocks irrigation and scarecrow', merits: ['Less watering, less crop loss to animals'], demerits: ['Irrigation costs clay and stone'] },
+      { id: 'greenhouse-crops', tree: 'farming', name: 'Greenhouse and New Crops', desc: 'Greenhouse pieces, new crops: pumpkin, herbs.', levelRequired: 5, effect: 'Unlocks greenhouse pieces, pumpkin, herbs', merits: ['Winter growing, new crops'], demerits: ['Greenhouse needs Building 5 too'] },
+    ],
+  },
   gathering: {
     id: 'gathering', name: 'Gathering', icon: '🌲',
     nodes: [
-      { id: 'keen-eye', tree: 'gathering', name: 'Keen Eye', desc: 'Spot loose stones and fibre bushes more easily.', cost: 1, requires: [], effect: 'spot-bonus' },
-      { id: 'strong-arms', tree: 'gathering', name: 'Strong Arms', desc: 'Punching and chopping cost less stamina.', cost: 1, requires: ['keen-eye'], effect: 'stamina-discount' },
-      { id: 'forager', tree: 'gathering', name: 'Forager', desc: 'Gather extra fibre and food from bushes.', cost: 1, requires: [], effect: 'gather-bonus' },
-      { id: 'stone-sense', tree: 'gathering', name: 'Stone Sense', desc: 'Find clay and iron deposits in the field.', cost: 2, requires: ['forager'], effect: 'deposit-sense' },
-      { id: 'master-gatherer', tree: 'gathering', name: 'Master Gatherer', desc: 'Double yield from every gathering action.', cost: 3, requires: ['strong-arms', 'stone-sense'], effect: 'double-yield' },
+      { id: 'basics', tree: 'gathering', name: 'Foraging Basics', desc: 'Fibre, berries, stones.', levelRequired: 1, effect: 'Gather fibre, berries, stones', merits: ['Food and material from day one'], demerits: ['Yields are small early'] },
+      { id: 'herbs-mushrooms', tree: 'gathering', name: 'Herbs and Mushrooms', desc: 'Herbs, mushrooms.', levelRequired: 2, effect: 'Unlocks herbs and mushrooms', merits: ['Medicine and extra food'], demerits: ['Herbs regrow after 3 days'] },
+      { id: 'rare-plants', tree: 'gathering', name: 'Rare Plants', desc: 'Rare plants, better yields.', levelRequired: 3, effect: 'Unlocks rare plants, better yields', merits: ['More per node'], demerits: ['Rare plants are scarce'] },
+      { id: 'beekeeping', tree: 'gathering', name: 'Beekeeping Basics', desc: 'Beekeeping basics.', levelRequired: 4, effect: 'Unlocks beekeeping basics', merits: ['Honey, a food that keeps'], demerits: ['Bees sting the careless'] },
+      { id: 'expert-foraging', tree: 'gathering', name: 'Expert Foraging', desc: 'Finds more per node.', levelRequired: 5, effect: 'Expert foraging, more per node', merits: ['Every node gives more'], demerits: ['The valley still sets the pace'] },
     ],
   },
   crafting: {
     id: 'crafting', name: 'Crafting', icon: '🔨',
     nodes: [
-      { id: 'knot-tying', tree: 'crafting', name: 'Knot Tying', desc: 'Tie fibre into sturdy rope without waste.', cost: 1, requires: [], effect: 'rope-bonus' },
-      { id: 'woodworking', tree: 'crafting', name: 'Woodworking', desc: 'Saw logs into planks. Unlocks the plank recipe.', cost: 1, requires: ['knot-tying'], effect: 'unlock-plank' },
-      { id: 'toolcraft', tree: 'crafting', name: 'Toolcraft', desc: 'Shape stone and wood into reliable tools.', cost: 1, requires: ['woodworking'], effect: 'tool-bonus' },
-      { id: 'fire-keeping', tree: 'crafting', name: 'Fire Keeping', desc: 'Keep a campfire burning through the night.', cost: 2, requires: ['toolcraft'], effect: 'fire-bonus' },
-      { id: 'master-crafter', tree: 'crafting', name: 'Master Crafter', desc: 'Craft twice as fast with fewer materials.', cost: 3, requires: ['fire-keeping'], effect: 'craft-bonus' },
+      { id: 'rope-plank-axe', tree: 'crafting', name: 'Rope, Plank, Stone Axe', desc: 'Rope, plank, stone axe.', levelRequired: 1, effect: 'Unlocks rope, plank, stone axe', merits: ['The first real tools'], demerits: ['The stone axe needs Woodcutting 1 too'] },
+      { id: 'workbench-hammer', tree: 'crafting', name: 'Workbench and Hammer', desc: 'Workbench recipes, hammer.', levelRequired: 2, effect: 'Unlocks workbench recipes and hammer', merits: ['Better recipes, repairs'], demerits: ['A workbench needs shelter'] },
+      { id: 'leather-bone-gear', tree: 'crafting', name: 'Leather and Bone Gear', desc: 'Leather gear, bone tools.', levelRequired: 3, effect: 'Unlocks leather gear and bone tools', merits: ['Warmer clothing, tougher tools'], demerits: ['Needs hunts and Butchering 3 to 4'] },
+      { id: 'iron-tools', tree: 'crafting', name: 'Iron Tools', desc: 'Iron tools.', levelRequired: 4, effect: 'Unlocks iron tools', merits: ['The strongest tools'], demerits: ['Needs Mining 3 for iron ore'] },
+      { id: 'advanced-gear', tree: 'crafting', name: 'Advanced Gear', desc: 'Advanced gear, repair kits.', levelRequired: 5, effect: 'Unlocks advanced gear and repair kits', merits: ['Top gear, fix tools in the field'], demerits: ['Repair kits cost iron'] },
     ],
   },
-  building: {
-    id: 'building', name: 'Building', icon: '🏠',
+  cooking: {
+    id: 'cooking', name: 'Cooking', icon: '🍲',
     nodes: [
-      { id: 'shelter-basics', tree: 'building', name: 'Shelter Basics', desc: 'Lash together a lean-to. Unlocks the lean-to kit.', cost: 1, requires: [], effect: 'unlock-lean-to' },
-      { id: 'sturdy-walls', tree: 'building', name: 'Sturdy Walls', desc: 'Raise walls that stand through storms.', cost: 1, requires: ['shelter-basics'], effect: 'wall-bonus' },
-      { id: 'roofing', tree: 'building', name: 'Roofing', desc: 'Frame and thatch a watertight roof.', cost: 2, requires: ['shelter-basics'], effect: 'roof-bonus' },
-      { id: 'stonework', tree: 'building', name: 'Stonework', desc: 'Cut and lay stone walls and floors.', cost: 2, requires: ['sturdy-walls'], effect: 'stone-bonus', merits: ['Unlocks durable, fireproof stone pieces'], demerits: ['Stone pieces are slow and expensive to place'] },
-      { id: 'master-builder', tree: 'building', name: 'Master Builder', desc: 'Design and raise large houses piece by piece.', cost: 3, requires: ['roofing', 'stonework'], effect: 'mansion-bonus', merits: ['Unlocks slate roofs, large windows, and iron doors'], demerits: ['Needs the most skill points of any building node'] },
+      { id: 'cook-fire', tree: 'cooking', name: 'Cooking on Fire', desc: 'Cook meat and fish on fire.', levelRequired: 1, effect: 'Unlocks cooking meat and fish', merits: ['Cooked meat restores 35 hunger, raw meat harms'], demerits: ['Cooking takes time on the fire'] },
+      { id: 'stew-bread', tree: 'cooking', name: 'Stew and Bread', desc: 'Stew, bread.', levelRequired: 2, effect: 'Unlocks stew and bread', merits: ['Bigger, warmer meals'], demerits: ['Bread needs Farming 2 wheat'] },
+      { id: 'preserved-food', tree: 'cooking', name: 'Preserved Food', desc: 'Smoked meat, keeps longer.', levelRequired: 3, effect: 'Unlocks smoked meat, keeps 10 days', merits: ['Food stores for winter'], demerits: ['Smoking takes time and firewood'] },
+      { id: 'hearty-meals', tree: 'cooking', name: 'Hearty Meals', desc: 'Bigger hunger restore.', levelRequired: 4, effect: 'Unlocks hearty meals', merits: ['Fewer meals, more restore'], demerits: ['Hearty meals need more ingredients'] },
+      { id: 'feasts', tree: 'cooking', name: 'Feasts', desc: 'Buffs stamina regen.', levelRequired: 5, effect: 'Unlocks feasts, stamina regen buff', merits: ['A feast before a hard day'], demerits: ['A feast costs a hunt and a harvest'] },
     ],
   },
-  // Hunting tree from PLAN.md. The systems skills lane has not landed a
-  // hunting tree yet, so these nodes are fallback-only until it does.
-  hunting: {
-    id: 'hunting', name: 'Hunting', icon: '🏹',
+  fishing: {
+    id: 'fishing', name: 'Fishing', icon: '🎣',
     nodes: [
-      { id: 'tracking', tree: 'hunting', name: 'Tracking', desc: 'Read footprints and animal signs in the world.', cost: 1, requires: [], effect: 'tracking', merits: ['Find animals before they find you'], demerits: ['Signs fade in rain'] },
-      { id: 'stealth', tree: 'hunting', name: 'Stealth', desc: 'Crouch and move quietly. Approach closer before prey flees.', cost: 1, requires: ['tracking'], effect: 'stealth', merits: ['Closer shots, fewer failed hunts'], demerits: ['Moving slow costs time and stamina'] },
-      { id: 'bow', tree: 'hunting', name: 'Bow', desc: 'Craft and use a bow. Ranged hunting becomes viable.', cost: 2, requires: ['stealth'], effect: 'unlock-bow', merits: ['Hunt from a safe distance', 'Arrows are cheap to make'], demerits: ['Arrows miss in wind', 'Bow needs fibre string'] },
-      { id: 'butchery', tree: 'hunting', name: 'Butchery', desc: 'Dress a kill cleanly. More meat, hide, and bone per animal.', cost: 2, requires: ['bow'], effect: 'butchery', merits: ['More drops per hunt', 'Unlocks leather and bone tools'], demerits: ['Butchery takes time at the kill site'] },
+      { id: 'rod-bait', tree: 'fishing', name: 'Rod and Bait', desc: 'Fishing rod from wood plus fibre, bait.', levelRequired: 1, effect: 'Unlocks fishing rod and bait', merits: ['A steady food source from the river'], demerits: ['Fish stocks are limited, 8 per stretch'] },
+      { id: 'better-catch', tree: 'fishing', name: 'Better Catch Rate', desc: 'Better catch rate.', levelRequired: 2, effect: 'Better catch rate', merits: ['Fewer empty casts'], demerits: ['The river still sets the pace'] },
+      { id: 'fish-trap', tree: 'fishing', name: 'Fish Trap', desc: 'Fish trap.', levelRequired: 3, effect: 'Unlocks fish trap', merits: ['Catches passively overnight'], demerits: ['Traps need checking and bait'] },
+      { id: 'rare-fish', tree: 'fishing', name: 'Rare Fish', desc: 'Rare fish.', levelRequired: 4, effect: 'Unlocks rare fish', merits: ['Bigger, better meals'], demerits: ['Rare fish are rare'] },
+      { id: 'net-fishing', tree: 'fishing', name: 'Net Fishing', desc: 'Net fishing.', levelRequired: 5, effect: 'Unlocks net fishing', merits: ['More fish per trip'], demerits: ['Nets cost rope and fibre'] },
     ],
   },
-  // Preview chapters. No nodes yet. The coordinator designs these trees.
-  survival: { id: 'survival', name: 'Survival', icon: '🧭', nodes: [] },
-  butchering: { id: 'butchering', name: 'Butchering', icon: '🥩', nodes: [] },
-  farming: { id: 'farming', name: 'Farming', icon: '🌾', nodes: [] },
-  cooking: { id: 'cooking', name: 'Cooking', icon: '🍲', nodes: [] },
-  fishing: { id: 'fishing', name: 'Fishing', icon: '🎣', nodes: [] },
-  woodcutting: { id: 'woodcutting', name: 'Woodcutting', icon: '🪓', nodes: [] },
-  mining: { id: 'mining', name: 'Mining', icon: '⛏️', nodes: [] },
+  woodcutting: {
+    id: 'woodcutting', name: 'Woodcutting', icon: '🪓',
+    nodes: [
+      { id: 'punch-wood', tree: 'woodcutting', name: 'Punch Wood', desc: 'Punch wood, slow, 1 wood per 3 hits.', levelRequired: 1, effect: 'Punch wood', merits: ['Wood from bare hands'], demerits: ['Slow, 5 stamina per hit'] },
+      { id: 'stone-axe-chop', tree: 'woodcutting', name: 'Stone Axe', desc: 'Stone axe, 3 wood per tree.', levelRequired: 2, effect: 'Unlocks stone axe, 3 wood per tree', merits: ['Real chopping, faster'], demerits: ['The axe has 40 uses, then it breaks'] },
+      { id: 'iron-axe-chop', tree: 'woodcutting', name: 'Iron Axe', desc: 'Iron axe, 5 wood per tree.', levelRequired: 3, effect: 'Unlocks iron axe, 5 wood per tree', merits: ['The best wood yield'], demerits: ['Needs Mining 3 and Crafting 4'] },
+      { id: 'faster-chopping', tree: 'woodcutting', name: 'Faster Chopping', desc: 'Faster chopping, less stamina.', levelRequired: 4, effect: 'Faster chopping, less stamina', merits: ['More wood per day'], demerits: ['Trees take 3 days to regrow'] },
+      { id: 'rare-wood', tree: 'woodcutting', name: 'Rare Wood', desc: 'Rare wood types.', levelRequired: 5, effect: 'Unlocks rare wood types', merits: ['Beautiful, strong timber'], demerits: ['Rare wood grows far away'] },
+    ],
+  },
+  mining: {
+    id: 'mining', name: 'Mining', icon: '⛏️',
+    nodes: [
+      { id: 'loose-stones', tree: 'mining', name: 'Loose Stones', desc: 'Pick loose stones.', levelRequired: 1, effect: 'Pick loose stones', merits: ['Stone from day one'], demerits: ['Loose stones do not respawn in the same spot'] },
+      { id: 'stone-pick-quarry', tree: 'mining', name: 'Stone Pick and Quarry', desc: 'Stone pick, quarry stone.', levelRequired: 2, effect: 'Unlocks stone pick and quarrying', merits: ['Real stone for walls and floors'], demerits: ['New stones appear in the quarry, 5 per day'] },
+      { id: 'clay-iron', tree: 'mining', name: 'Clay and Iron', desc: 'Clay digging, iron ore.', levelRequired: 3, effect: 'Unlocks clay digging and iron ore', merits: ['Clay for walls, iron for tools'], demerits: ['Iron is on the hill, far from home'] },
+      { id: 'better-ore', tree: 'mining', name: 'Better Ore Yield', desc: 'Better ore yield.', levelRequired: 4, effect: 'Better ore yield', merits: ['More iron per trip'], demerits: ['The hill is still a long walk'] },
+      { id: 'deep-mining', tree: 'mining', name: 'Deep Mining', desc: 'Deep mining, gems, late.', levelRequired: 5, effect: 'Unlocks deep mining and gems', merits: ['Gems, the rarest find'], demerits: ['Deep mining is late and slow'] },
+    ],
+  },
 };
+
+// Recipes. needsSkill is { tree, level } per the rewrite. needsSkills
+// lists extra gates, such as the stone axe needing Woodcutting 1 too.
+export const RECIPES = [
+  { id: 'stone-axe', name: 'Stone Axe', needs: { stone: 1, wood: 2, fibre: 2 }, needsSkill: { tree: 'crafting', level: 1 }, needsSkills: [{ tree: 'woodcutting', level: 1 }], needsFlag: null, needsTool: null, unlocks: 'Chop trees for 3 wood, faster, less stamina', result: { flag: 'hasAxe' }, timeSec: 5 },
+  { id: 'rope', name: 'Rope', needs: { fibre: 3 }, needsSkill: { tree: 'crafting', level: 1 }, needsFlag: null, needsTool: null, unlocks: 'Binds wood and thatch in building', result: { resource: 'rope', qty: 1 }, timeSec: 2 },
+  { id: 'plank', name: 'Plank', needs: { wood: 2 }, needsSkill: { tree: 'crafting', level: 1 }, needsFlag: null, needsTool: null, unlocks: 'Floors, walls, and furniture', result: { resource: 'plank', qty: 1 }, timeSec: 3 },
+  { id: 'campfire-kit', name: 'Campfire Kit', needs: { wood: 3, stone: 2, fibre: 1 }, needsSkill: { tree: 'survival', level: 1 }, needsFlag: 'hasFire', unlocks: 'Light, warmth radius, cook food', result: { resource: 'campfire-kit', qty: 1 }, timeSec: 4 },
+  { id: 'torch', name: 'Torch', needs: { wood: 1, fibre: 1 }, needsSkill: { tree: 'survival', level: 1 }, needsFlag: 'hasFire', unlocks: 'Portable light at night', result: { resource: 'torch', qty: 1 }, timeSec: 2 },
+  { id: 'lean-to-kit', name: 'Lean-to Kit', needs: { wood: 4, fibre: 2 }, needsSkill: { tree: 'building', level: 1 }, needsFlag: null, needsTool: null, unlocks: 'First shelter, place it with the build menu', result: { resource: 'lean-to-kit', qty: 1 }, timeSec: 6 },
+  { id: 'wooden-spear', name: 'Wooden Spear', needs: { wood: 2, stone: 1, rope: 1 }, needsSkill: { tree: 'hunting', level: 1 }, needsFlag: null, needsTool: null, unlocks: 'First hunting weapon, short range', result: { resource: 'wooden-spear', qty: 1 }, timeSec: 8 },
+  { id: 'bow', name: 'Bow', needs: { wood: 3, fibre: 2 }, needsSkill: { tree: 'hunting', level: 2 }, needsFlag: null, needsTool: null, unlocks: 'Ranged hunting, the bow makes hunting viable', result: { resource: 'bow', qty: 1 }, timeSec: 10 },
+  { id: 'arrows', name: 'Arrows', needs: { wood: 1, fibre: 1 }, needsSkill: { tree: 'hunting', level: 2 }, needsFlag: null, needsTool: null, unlocks: 'Ammunition for the bow', result: { resource: 'arrows', qty: 5 }, timeSec: 4 },
+  { id: 'fishing-rod', name: 'Fishing Rod', needs: { wood: 2, fibre: 2 }, needsSkill: { tree: 'fishing', level: 1 }, needsFlag: null, needsTool: null, unlocks: 'Catch fish from the river', result: { resource: 'fishing-rod', qty: 1 }, timeSec: 6 },
+  { id: 'cooked-meat', name: 'Cooked Meat', needs: { meat_raw: 1, wood: 1 }, needsSkill: { tree: 'cooking', level: 1 }, needsFlag: 'hasFire', unlocks: 'Restores 35 hunger. Raw meat harms when eaten.', result: { resource: 'meat_cooked', qty: 1 }, timeSec: 6 },
+  { id: 'cooked-fish', name: 'Cooked Fish', needs: { fish_raw: 1, wood: 1 }, needsSkill: { tree: 'cooking', level: 1 }, needsFlag: 'hasFire', unlocks: 'Restores hunger, a steady river meal', result: { resource: 'fish_cooked', qty: 1 }, timeSec: 6 },
+  { id: 'leather', name: 'Leather', needs: {}, needsSkill: { tree: 'butchering', level: 3 }, needsFlag: null, needsTool: null, unlocks: 'Tanned hide for clothing and gear. Needs hide from a hunt.', result: { resource: 'leather', qty: 1 }, timeSec: 12 },
+  { id: 'bone-tool', name: 'Bone Tool', needs: { wood: 1 }, needsSkill: { tree: 'butchering', level: 4 }, needsFlag: null, needsTool: null, unlocks: 'Sharper, tougher tools from bone', result: { resource: 'bone-tool', qty: 1 }, timeSec: 8 },
+];
 
 // Piece picker data. Every entry is ONE placeable piece, never a house.
 // Houses are assembled by the player from these pieces on the grid.
-// unlockSkill is { tree, node } or null. unlockText names the gate in
-// plain words. staminaCost is stamina spent to place one piece.
+// requires is { tree, level } per the rewrite. unlockText names the gate
+// in plain words. staminaCost is stamina spent to place one piece.
 // Every piece carries merits and demerits. No exception.
 export const BUILD_MODULES = [
-  { id: 'foundation', tier: 1, kind: 'foundation', name: 'Foundation', cost: { stone: 4, clay: 1 }, timeSec: 30, staminaCost: 15, durability: 95, insulation: 10, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Stable base, needed on slopes', 'Fireproof'], demerits: ['Costs stone and time', 'Heavy to place'] },
-  { id: 'wood-floor', tier: 1, kind: 'floor', name: 'Wood Floor', cost: { wood: 3 }, timeSec: 8, staminaCost: 5, durability: 45, insulation: 20, fireRisk: 'Medium', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Dry footing off the ground', 'Cheap'], demerits: ['Wood floor rots', 'Cold underfoot'] },
-  { id: 'stone-floor', tier: 3, kind: 'floor', name: 'Stone Floor', cost: { stone: 4, clay: 1 }, timeSec: 30, staminaCost: 15, durability: 95, insulation: 10, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'stonework' }, unlockText: 'Unlocks after quarrying stone and learning Stonework', merits: ['Durable', 'Fireproof', 'No upkeep'], demerits: ['Cold underfoot', 'Slow to lay'] },
-  { id: 'wood-wall', tier: 1, kind: 'wall', name: 'Wood Wall', cost: { wood: 4 }, timeSec: 10, staminaCost: 8, durability: 40, insulation: 30, fireRisk: 'High', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Warm and cheap', 'Quick to raise'], demerits: ['Burns easily', 'Rots in damp'] },
-  { id: 'stone-wall', tier: 3, kind: 'wall', name: 'Stone Wall', cost: { stone: 8, clay: 2 }, timeSec: 60, staminaCost: 20, durability: 95, insulation: 20, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'stonework' }, unlockText: 'Unlocks after quarrying stone and learning Stonework', merits: ['Durable', 'Fireproof', 'Almost no upkeep'], demerits: ['Slow to build', 'Expensive', 'Cold without insulation'] },
-  { id: 'plaster-wall', tier: 2, kind: 'wall', name: 'Plaster Wall', cost: { clay: 2, wood: 2 }, timeSec: 20, staminaCost: 10, durability: 50, insulation: 45, fireRisk: 'Low', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Warm', 'Smooth bright finish'], demerits: ['Cracks without upkeep', 'Needs river clay'] },
-  { id: 'small-window', tier: 2, kind: 'window', name: 'Small Window', cost: { wood: 2, glass: 1 }, timeSec: 8, staminaCost: 4, durability: 30, insulation: 15, fireRisk: 'Low', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Lets light in', 'Cheap glass'], demerits: ['Cold at night', 'Fragile'] },
-  { id: 'large-window', tier: 4, kind: 'window', name: 'Large Window', cost: { wood: 2, glass: 4 }, timeSec: 15, staminaCost: 6, durability: 30, insulation: 5, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'master-builder' }, unlockText: 'Unlocks with the Master Builder skill', merits: ['Bright interior', 'Prestige'], demerits: ['Costly glass', 'Cold at night', 'Fragile'] },
-  { id: 'wood-door', tier: 1, kind: 'door', name: 'Wood Door', cost: { wood: 3 }, timeSec: 8, staminaCost: 5, durability: 40, insulation: 25, fireRisk: 'Medium', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Keeps animals out', 'Easy to build'], demerits: ['Wood door warps', 'Lets draughts in'] },
-  { id: 'iron-door', tier: 4, kind: 'door', name: 'Iron Door', cost: { iron: 3, wood: 1 }, timeSec: 30, staminaCost: 12, durability: 95, insulation: 30, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'master-builder' }, unlockText: 'Unlocks with the Master Builder skill, needs hill iron', merits: ['Very durable', 'Fireproof'], demerits: ['Needs iron', 'Heavy'] },
-  { id: 'thatch-roof', tier: 1, kind: 'roof', name: 'Thatch Roof', cost: { wood: 4, thatch: 6 }, timeSec: 15, staminaCost: 10, durability: 30, insulation: 25, fireRisk: 'High', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'roofing' }, unlockText: 'Unlocks with the Roofing skill', merits: ['Cheap and fast', 'Keeps rain off when supported'], demerits: ['Thatch is flammable', 'Leaks in rain', 'Collapses without a wall or beam below'] },
-  { id: 'wood-roof', tier: 2, kind: 'roof', name: 'Wood Shingle Roof', cost: { wood: 4, plank: 2 }, timeSec: 25, staminaCost: 12, durability: 60, insulation: 45, fireRisk: 'Medium', upkeepPerDay: 1, unlockSkill: { tree: 'building', node: 'roofing' }, unlockText: 'Unlocks with the Roofing skill', merits: ['Warm and sturdy', 'Sheds rain well'], demerits: ['Burns', 'Needs a wall, pillar, or beam below'] },
-  { id: 'stone-roof', tier: 3, kind: 'roof', name: 'Stone Roof', cost: { stone: 10, clay: 2 }, timeSec: 70, staminaCost: 25, durability: 100, insulation: 25, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'stonework' }, unlockText: 'Unlocks after quarrying stone and learning Stonework', merits: ['Fireproof', 'Never leaks', 'Very durable'], demerits: ['Heavy, needs strong support', 'Slow and expensive', 'Cold without insulation'] },
-  { id: 'slate-roof', tier: 5, kind: 'roof', name: 'Slate Roof', cost: { stone: 8, clay: 2 }, timeSec: 60, staminaCost: 22, durability: 100, insulation: 35, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'master-builder' }, unlockText: 'Unlocks with the Master Builder skill, a later skill', merits: ['Durable', 'Weatherproof', 'Prestige blue slate'], demerits: ['Heavy, needs strong supports', 'Late unlock', 'Slow to place'] },
-  { id: 'stairs', tier: 2, kind: 'stairs', name: 'Stairs', cost: { wood: 6, plank: 2 }, timeSec: 20, staminaCost: 10, durability: 50, insulation: 0, fireRisk: 'Medium', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'sturdy-walls' }, unlockText: 'Unlocks with the Sturdy Walls skill', merits: ['Reach upper floors', 'Opens two-storey builds'], demerits: ['Costs wood and space', 'No insulation'] },
-  { id: 'wood-pillar', tier: 1, kind: 'pillar', name: 'Wood Pillar', cost: { wood: 3 }, timeSec: 10, staminaCost: 6, durability: 45, insulation: 0, fireRisk: 'High', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Supports a roof above it', 'Cheap'], demerits: ['Burns', 'Takes floor space'] },
-  { id: 'stone-pillar', tier: 3, kind: 'pillar', name: 'Stone Pillar', cost: { stone: 6 }, timeSec: 40, staminaCost: 18, durability: 95, insulation: 0, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: { tree: 'building', node: 'stonework' }, unlockText: 'Unlocks after quarrying stone and learning Stonework', merits: ['Strong support, fireproof', 'Holds heavy roofs'], demerits: ['Slow and expensive', 'Takes floor space'] },
-  { id: 'wood-beam', tier: 1, kind: 'beam', name: 'Wood Beam', cost: { wood: 3 }, timeSec: 12, staminaCost: 6, durability: 45, insulation: 0, fireRisk: 'High', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Supports a roof above it', 'Spans a room'], demerits: ['Burns', 'No insulation on its own'] },
-  { id: 'chimney', tier: 3, kind: 'chimney', name: 'Chimney', cost: { stone: 8, clay: 2 }, timeSec: 40, staminaCost: 15, durability: 90, insulation: 5, fireRisk: 'Low', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Smoke out, warmth in', 'Fireproof stone'], demerits: ['Heavy stone cost', 'Needs a fire below'] },
-  { id: 'porch', tier: 3, kind: 'porch', name: 'Porch', cost: { wood: 8, plank: 4 }, timeSec: 30, staminaCost: 12, durability: 50, insulation: 5, fireRisk: 'Medium', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Dry entry in rain', 'A place to sit outside'], demerits: ['Extra wood cost', 'Its little roof needs support too'] },
-  { id: 'fence', tier: 1, kind: 'fence', name: 'Fence', cost: { wood: 2 }, timeSec: 5, staminaCost: 3, durability: 25, insulation: 0, fireRisk: 'Medium', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Keeps animals out of the garden', 'Cheap'], demerits: ['Burns', 'Rots and needs replacing'] },
-  { id: 'garden-bed', tier: 1, kind: 'garden-bed', name: 'Garden Bed', cost: { wood: 2, water: 2 }, timeSec: 10, staminaCost: 5, durability: 30, insulation: 0, fireRisk: 'None', upkeepPerDay: 0, unlockSkill: null, unlockText: null, merits: ['Grows food near home', 'Easy to tend'], demerits: ['Needs water every day', 'Animals eat the crop without a fence'] },
+  { id: 'foundation', tier: 1, kind: 'foundation', name: 'Foundation', cost: { stone: 4, clay: 1 }, timeSec: 30, staminaCost: 15, durability: 95, insulation: 10, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Stable base, needed on slopes', 'Fireproof'], demerits: ['Costs stone and time', 'Heavy to place'] },
+  { id: 'wood-floor', tier: 1, kind: 'floor', name: 'Wood Floor', cost: { wood: 3 }, timeSec: 8, staminaCost: 5, durability: 45, insulation: 20, fireRisk: 'Medium', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Dry footing off the ground', 'Cheap'], demerits: ['Wood floor rots', 'Cold underfoot'] },
+  { id: 'stone-floor', tier: 3, kind: 'floor', name: 'Stone Floor', cost: { stone: 4, clay: 1 }, timeSec: 30, staminaCost: 15, durability: 95, insulation: 10, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 3 }, unlockText: 'Unlocks at Building level 3, after quarrying stone', merits: ['Durable', 'Fireproof', 'No upkeep'], demerits: ['Cold underfoot', 'Slow to lay'] },
+  { id: 'wood-wall', tier: 1, kind: 'wall', name: 'Wood Wall', cost: { wood: 4 }, timeSec: 10, staminaCost: 8, durability: 40, insulation: 30, fireRisk: 'High', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Warm and cheap', 'Quick to raise'], demerits: ['Burns easily', 'Rots in damp'] },
+  { id: 'stone-wall', tier: 3, kind: 'wall', name: 'Stone Wall', cost: { stone: 8, clay: 2 }, timeSec: 60, staminaCost: 20, durability: 95, insulation: 20, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 3 }, unlockText: 'Unlocks at Building level 3, after quarrying stone', merits: ['Durable', 'Fireproof', 'Almost no upkeep'], demerits: ['Slow to build', 'Expensive', 'Cold without insulation'] },
+  { id: 'plaster-wall', tier: 2, kind: 'wall', name: 'Plaster Wall', cost: { clay: 2, wood: 2 }, timeSec: 20, staminaCost: 10, durability: 50, insulation: 45, fireRisk: 'Low', upkeepPerDay: 0, requires: { tree: 'building', level: 2 }, unlockText: null, merits: ['Warm', 'Smooth bright finish'], demerits: ['Cracks without upkeep', 'Needs river clay'] },
+  { id: 'small-window', tier: 2, kind: 'window', name: 'Small Window', cost: { wood: 2, glass: 1 }, timeSec: 8, staminaCost: 4, durability: 30, insulation: 15, fireRisk: 'Low', upkeepPerDay: 0, requires: { tree: 'building', level: 2 }, unlockText: null, merits: ['Lets light in', 'Cheap glass'], demerits: ['Cold at night', 'Fragile'] },
+  { id: 'large-window', tier: 4, kind: 'window', name: 'Large Window', cost: { wood: 2, glass: 4 }, timeSec: 15, staminaCost: 6, durability: 30, insulation: 5, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 4 }, unlockText: 'Unlocks at Building level 4', merits: ['Bright interior', 'Prestige'], demerits: ['Costly glass', 'Cold at night', 'Fragile'] },
+  { id: 'wood-door', tier: 2, kind: 'door', name: 'Wood Door', cost: { wood: 3 }, timeSec: 8, staminaCost: 5, durability: 40, insulation: 25, fireRisk: 'Medium', upkeepPerDay: 0, requires: { tree: 'building', level: 2 }, unlockText: null, merits: ['Keeps animals out', 'Easy to build'], demerits: ['Wood door warps', 'Lets draughts in'] },
+  { id: 'iron-door', tier: 4, kind: 'door', name: 'Iron Door', cost: { iron: 3, wood: 1 }, timeSec: 30, staminaCost: 12, durability: 95, insulation: 30, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 5 }, unlockText: 'Unlocks at Building level 5, needs hill iron', merits: ['Very durable', 'Fireproof'], demerits: ['Needs iron', 'Heavy'] },
+  { id: 'thatch-roof', tier: 1, kind: 'roof', name: 'Thatch Roof', cost: { wood: 4, thatch: 6 }, timeSec: 15, staminaCost: 10, durability: 30, insulation: 25, fireRisk: 'High', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Cheap and fast', 'Keeps rain off when supported'], demerits: ['Thatch is flammable', 'Leaks in rain', 'Collapses without a wall or beam below'] },
+  { id: 'wood-roof', tier: 2, kind: 'roof', name: 'Wood Shingle Roof', cost: { wood: 4, plank: 2 }, timeSec: 25, staminaCost: 12, durability: 60, insulation: 45, fireRisk: 'Medium', upkeepPerDay: 1, requires: { tree: 'building', level: 2 }, unlockText: null, merits: ['Warm and sturdy', 'Sheds rain well'], demerits: ['Burns', 'Needs a wall, pillar, or beam below'] },
+  { id: 'stone-roof', tier: 3, kind: 'roof', name: 'Stone Roof', cost: { stone: 10, clay: 2 }, timeSec: 70, staminaCost: 25, durability: 100, insulation: 25, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 3 }, unlockText: 'Unlocks at Building level 3, after quarrying stone', merits: ['Fireproof', 'Never leaks', 'Very durable'], demerits: ['Heavy, needs strong support', 'Slow and expensive', 'Cold without insulation'] },
+  { id: 'slate-roof', tier: 4, kind: 'roof', name: 'Slate Roof', cost: { stone: 8, clay: 2 }, timeSec: 60, staminaCost: 22, durability: 100, insulation: 35, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 4 }, unlockText: 'Unlocks at Building level 4', merits: ['Durable', 'Weatherproof', 'Prestige blue slate'], demerits: ['Heavy, needs strong supports', 'Late unlock', 'Slow to place'] },
+  { id: 'stairs', tier: 2, kind: 'stairs', name: 'Stairs', cost: { wood: 6, plank: 2 }, timeSec: 20, staminaCost: 10, durability: 50, insulation: 0, fireRisk: 'Medium', upkeepPerDay: 0, requires: { tree: 'building', level: 2 }, unlockText: null, merits: ['Reach upper floors', 'Opens two-storey builds'], demerits: ['Costs wood and space', 'No insulation'] },
+  { id: 'wood-pillar', tier: 1, kind: 'pillar', name: 'Wood Pillar', cost: { wood: 3 }, timeSec: 10, staminaCost: 6, durability: 45, insulation: 0, fireRisk: 'High', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Supports a roof above it', 'Cheap'], demerits: ['Burns', 'Takes floor space'] },
+  { id: 'stone-pillar', tier: 3, kind: 'pillar', name: 'Stone Pillar', cost: { stone: 6 }, timeSec: 40, staminaCost: 18, durability: 95, insulation: 0, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'building', level: 3 }, unlockText: 'Unlocks at Building level 3, after quarrying stone', merits: ['Strong support, fireproof', 'Holds heavy roofs'], demerits: ['Slow and expensive', 'Takes floor space'] },
+  { id: 'wood-beam', tier: 1, kind: 'beam', name: 'Wood Beam', cost: { wood: 3 }, timeSec: 12, staminaCost: 6, durability: 45, insulation: 0, fireRisk: 'High', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Supports a roof above it', 'Spans a room'], demerits: ['Burns', 'No insulation on its own'] },
+  { id: 'chimney', tier: 3, kind: 'chimney', name: 'Chimney', cost: { stone: 8, clay: 2 }, timeSec: 40, staminaCost: 15, durability: 90, insulation: 5, fireRisk: 'Low', upkeepPerDay: 0, requires: { tree: 'building', level: 3 }, unlockText: 'Unlocks at Building level 3. Also needs Mining 2.', merits: ['Smoke out, warmth in', 'Fireproof stone'], demerits: ['Heavy stone cost', 'Needs a fire below'] },
+  { id: 'porch', tier: 3, kind: 'porch', name: 'Porch', cost: { wood: 8, plank: 4 }, timeSec: 30, staminaCost: 12, durability: 50, insulation: 5, fireRisk: 'Medium', upkeepPerDay: 0, requires: { tree: 'building', level: 3 }, unlockText: null, merits: ['Dry entry in rain', 'A place to sit outside'], demerits: ['Extra wood cost', 'Its little roof needs support too'] },
+  { id: 'storage-chest', tier: 4, kind: 'storage', name: 'Storage Chest', cost: { wood: 6, iron: 2 }, timeSec: 25, staminaCost: 8, durability: 60, insulation: 0, fireRisk: 'Medium', upkeepPerDay: 0, requires: { tree: 'building', level: 4 }, unlockText: 'Unlocks at Building level 4', merits: ['Stores resources', 'Keeps the pack light'], demerits: ['Costs wood and iron', 'Can be raided by animals if outside'] },
+  { id: 'workbench', tier: 4, kind: 'workbench', name: 'Workbench', cost: { wood: 8, stone: 4 }, timeSec: 35, staminaCost: 10, durability: 70, insulation: 0, fireRisk: 'Low', upkeepPerDay: 0, requires: { tree: 'building', level: 4 }, unlockText: 'Unlocks at Building level 4', merits: ['Unlocks advanced crafting', 'Repairs tools'], demerits: ['Costs wood and stone', 'Needs shelter'] },
+  { id: 'fence', tier: 1, kind: 'fence', name: 'Fence', cost: { wood: 2 }, timeSec: 5, staminaCost: 3, durability: 25, insulation: 0, fireRisk: 'Medium', upkeepPerDay: 0, requires: { tree: 'building', level: 1 }, unlockText: null, merits: ['Keeps animals out of the garden', 'Cheap'], demerits: ['Burns', 'Rots and needs replacing'] },
+  { id: 'garden-bed', tier: 1, kind: 'garden-bed', name: 'Garden Bed', cost: { wood: 2, water: 2 }, timeSec: 10, staminaCost: 5, durability: 30, insulation: 0, fireRisk: 'None', upkeepPerDay: 0, requires: { tree: 'farming', level: 1 }, unlockText: null, merits: ['Grows food near home', 'Easy to tend'], demerits: ['Needs water every day', 'Animals eat the crop without a fence'] },
 ];
 
 // Kinds shown as picker categories, in the order a player builds.
-export const BUILD_KINDS = ['foundation', 'floor', 'wall', 'window', 'door', 'roof', 'stairs', 'pillar', 'beam', 'chimney', 'porch', 'fence', 'garden-bed'];
+export const BUILD_KINDS = ['foundation', 'floor', 'wall', 'window', 'door', 'roof', 'stairs', 'pillar', 'beam', 'chimney', 'porch', 'storage', 'workbench', 'fence', 'garden-bed'];
 
 // Bestiary. The first five species are the animals lane herd
 // (src/animals/species.js) with its real drops. The last five are planned
@@ -168,8 +302,6 @@ export const LOCATIONS = [
   { id: 'clearing', name: 'Clearing', x: 30, y: 68, note: 'Open building ground' },
 ];
 
-// Mirrors src/systems/quests.js QUEST_CHAIN. Step text only; the systems
-// lane owns the check functions and the live stage.
 export const QUESTS = [
   { id: 'first-wood', title: 'Punch Your First Wood', steps: [{ text: 'Find a tree and punch it' }], reward: 'Gathering XP' },
   { id: 'gather-fibre', title: 'Gather Fibre', steps: [{ text: 'Gather fibre from leaf spines and bushes' }], reward: 'Gathering XP' },
@@ -201,7 +333,8 @@ export function clamp01(value) {
   return Math.max(0, Math.min(100, n));
 }
 
-// Skill points live per tree in state.skills[tree].points.
+// No generic skill points exist in the rewrite. This helper only reads
+// the older systems model when it is present, so old saves do not break.
 export function skillPoints(state) {
   return Object.values((state && state.skills) || {}).reduce((sum, t) => sum + Number((t && t.points) || 0), 0);
 }
@@ -213,4 +346,8 @@ export function unlockedSkills(state) {
 export function hasSkill(state, tree, node) {
   const t = state && state.skills && state.skills[tree];
   return Boolean(t && (t.unlocked || []).includes(node));
+}
+
+export function hasTreeLevel(state, tree, level) {
+  return treeLevel(state, tree) >= Number(level || 1);
 }

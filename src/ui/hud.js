@@ -1,13 +1,13 @@
 // HUD: survival bars, hotbar, clock, weather, day counter, quest tracker.
 // Reads GameState only. It never writes state except through systems callbacks.
-import { LOCATIONS, QUESTS, clamp01, resourceIcon, resourceName } from './data.js';
+import { LOCATIONS, QUESTS, TOOLS, clamp01, resourceIcon, resourceName, seasonLabel, treeLevel } from './data.js';
 import { pulse } from './motion.js';
 
 const BARS = [
-  { key: 'health', label: 'Health', icon: '❤️' },
   { key: 'hunger', label: 'Hunger', icon: '🍖' },
   { key: 'thirst', label: 'Thirst', icon: '💧' },
   { key: 'warmth', label: 'Warmth', icon: '🔥' },
+  { key: 'health', label: 'Health', icon: '❤️' },
   { key: 'stamina', label: 'Stamina', icon: '⚡' },
   { key: 'sleep', label: 'Sleep', icon: '😴' },
 ];
@@ -60,10 +60,12 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
 
   const clockBox = el('div', 'bg-clock');
   const dayEl = el('div', 'bg-day', 'Day 1');
+  const seasonEl = el('div', 'bg-season', '🌱 Spring');
   const timeEl = el('div', 'bg-time', '--:--');
   const phaseEl = el('div', 'bg-phase', 'Day');
   const weatherEl = el('div', 'bg-weather', '☀️ Clear');
-  clockBox.append(dayEl, timeEl, phaseEl, weatherEl);
+  const forecastEl = el('div', 'bg-forecast', 'Forecast: reach Survival 3');
+  clockBox.append(dayEl, seasonEl, timeEl, phaseEl, weatherEl, forecastEl);
   hud.append(clockBox);
 
   const questBox = el('div', 'bg-quest-tracker');
@@ -103,11 +105,27 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
     slot.append(el('span', 'bg-slot-key', String(i + 1)));
     slot.append(el('span', 'bg-slot-icon', '·'));
     slot.append(el('span', 'bg-slot-count', ''));
+    const durTrack = el('div', 'bg-slot-durability');
+    const durFill = el('div', 'bg-slot-durability-fill');
+    durTrack.append(durFill);
+    slot.append(durTrack);
     slot.addEventListener('click', () => onHotbarSelect(i));
     hotbar.append(slot);
     slotEls.push(slot);
   }
   hud.append(hotbar);
+
+  const levelup = el('div', 'bg-levelup');
+  levelup.setAttribute('aria-live', 'polite');
+  hud.append(levelup);
+  let levelupTimer = null;
+  function showLevelUp(treeName, level, unlocks) {
+    levelup.textContent = `🎉 ${treeName} reached level ${level}!${unlocks ? ` Unlocked: ${unlocks}` : ''}`;
+    levelup.classList.add('is-visible');
+    pulse(levelup, 'good');
+    if (levelupTimer) clearTimeout(levelupTimer);
+    levelupTimer = setTimeout(() => levelup.classList.remove('is-visible'), 4000);
+  }
 
   const toast = el('div', 'bg-toast');
   toast.setAttribute('aria-live', 'polite');
@@ -134,33 +152,60 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
       prev[bar.key] = value;
     }
     dayEl.textContent = `Day ${state && state.day ? state.day : 1}`;
+    seasonEl.textContent = seasonLabel(state ? state.day : 1, state ? state.season : undefined);
     timeEl.textContent = formatTime(state ? state.timeOfDay : 0);
     phaseEl.textContent = timeLabel(state ? state.timeOfDay : 0);
     const weather = (state && state.weather) || 'clear';
     const weatherMap = { clear: '☀️ Clear', rain: '🌧️ Rain', storm: '⛈️ Storm', snow: '❄️ Snow', fog: '🌫️ Fog', cloudy: '☁️ Cloudy' };
     weatherEl.textContent = weatherMap[weather] || `🌤️ ${weather}`;
+    if (treeLevel(state, 'survival') >= 3) {
+      forecastEl.textContent = `Forecast: ${state && state.forecast ? state.forecast : 'not yet known'}`;
+    } else {
+      forecastEl.textContent = 'Forecast: reach Survival 3';
+    }
 
     const quests = (state && state.quests) || {};
     const active = Object.entries(quests).find(([, q]) => q && !q.done);
     const activeQuest = active ? QUESTS.find((q) => q.id === active[0]) : null;
     questText.textContent = activeQuest ? activeQuest.title : (active ? active[0] : 'No active quest yet.');
 
+    // Tools first, then resources. A tool slot shows its durability bar.
+    const tools = (state && state.tools) || {};
+    const toolItems = Object.entries(tools).map(([id, tool]) => ({ id, qty: Number(tool && tool.durability) || 0, tool: TOOLS[id] || { name: id, durabilityMax: Number(tool && tool.durabilityMax) || 0 } }));
     const inv = (state && state.inv) || {};
-    const items = Object.entries(inv).filter(([, qty]) => Number(qty) > 0).slice(0, 9);
+    const resourceItems = Object.entries(inv).filter(([, qty]) => Number(qty) > 0).map(([id, qty]) => ({ id, qty: Number(qty), tool: null }));
+    const items = [...toolItems, ...resourceItems].slice(0, 9);
     slotEls.forEach((slot, i) => {
       const item = items[i];
       const icon = slot.querySelector('.bg-slot-icon');
       const count = slot.querySelector('.bg-slot-count');
+      const durFill = slot.querySelector('.bg-slot-durability-fill');
+      const durTrack = slot.querySelector('.bg-slot-durability');
       if (item) {
-        icon.textContent = resourceIcon(item[0]);
-        count.textContent = String(item[1]);
-        slot.title = `${resourceName(item[0])} x${item[1]}`;
+        icon.textContent = item.tool ? (item.tool.icon || '🔧') : resourceIcon(item.id);
+        if (item.tool) {
+          const max = Number(item.tool.durabilityMax) || 0;
+          const cur = Number(item.qty) || 0;
+          count.textContent = max ? `${cur}/${max}` : String(cur);
+          slot.title = `${item.tool.name}: ${cur}${max ? ` of ${max}` : ''} durability${cur === 0 ? ' (broken)' : ''}`;
+          durTrack.style.display = 'block';
+          durFill.style.width = max ? `${Math.max(0, Math.min(100, (cur / max) * 100))}%` : '0%';
+          durFill.dataset.level = max && cur / max < 0.25 ? 'low' : 'high';
+          slot.classList.toggle('is-broken', cur === 0);
+        } else {
+          count.textContent = String(item.qty);
+          slot.title = `${resourceName(item.id)} x${item.qty}`;
+          durTrack.style.display = 'none';
+          slot.classList.toggle('is-broken', false);
+        }
         slot.classList.toggle('is-filled', true);
       } else {
         icon.textContent = '·';
         count.textContent = '';
         slot.title = 'Empty slot';
+        durTrack.style.display = 'none';
         slot.classList.toggle('is-filled', false);
+        slot.classList.toggle('is-broken', false);
       }
       slot.classList.toggle('is-selected', i === 0);
     });
@@ -168,5 +213,5 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
 
   root.append(hud);
   update();
-  return { element: hud, update, showToast };
+  return { element: hud, update, showToast, showLevelUp };
 }

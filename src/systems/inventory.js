@@ -44,6 +44,8 @@ export function createInventory(state, emit) {
     const rejected = amount - allowed;
     if (allowed > 0) {
       state.inv[id] = qty(id) + allowed;
+      // Perishable food starts its shelf life on the day it is first stored.
+      if (res.perishable && state.spoil && state.spoil[id] === undefined) state.spoil[id] = state.day;
       emit('inventory:add', { id, added: allowed, total: state.inv[id] });
     }
     let reason = null;
@@ -62,7 +64,10 @@ export function createInventory(state, emit) {
     const missingAmount = amount - removed;
     if (removed > 0) {
       state.inv[id] = held - removed;
-      if (state.inv[id] <= 0) delete state.inv[id];
+      if (state.inv[id] <= 0) {
+        delete state.inv[id];
+        if (state.spoil) delete state.spoil[id];
+      }
       emit('inventory:remove', { id, removed, total: qty(id) });
     }
     return {

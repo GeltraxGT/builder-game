@@ -4,6 +4,14 @@
 // absent, placement still works and meshes are placeholders, so save and load
 // and the structural rules stay testable without a renderer.
 // Placed pieces persist in state.buildings, so save and load restore them.
+// Unlocks come from skill tree LEVELS (state.skills.<tree>.level), never from
+// generic points or an unlocked skill-id list. When state.skills is absent,
+// nothing is locked. A tree that is present but has no level counts as level 1,
+// the starting level, so level 1 pieces are placeable by a fresh player.
+// Building actions grant Building XP per PLAN.md: 5 per piece placed, 3 per
+// repair, 2 per upgrade. The XP is added to state.skills.building.xp. The
+// systems lane owns turning XP into level-ups; this lane never invents a
+// second level curve.
 
 import {
   GRID_SIZE,
@@ -12,14 +20,34 @@ import {
   PIECES,
   SUPPORT_KINDS,
   COLLAPSE_KINDS,
+  XP_PER_PLACE,
+  XP_PER_REPAIR,
+  XP_PER_UPGRADE,
   getPiece,
   placementCost,
+  repairCost,
+  repairStamina,
+  upgradeTarget,
+  upgradeCost,
   describe,
   assessBuild,
 } from './modules.js';
 import { buildModuleMesh } from './meshes.js';
 
-export { GRID_SIZE, COLLAPSE_DELAY_MS, PIECE_DATA, PIECES, describe, assessBuild, placementCost, getPiece };
+export {
+  GRID_SIZE,
+  COLLAPSE_DELAY_MS,
+  PIECE_DATA,
+  PIECES,
+  describe,
+  assessBuild,
+  placementCost,
+  repairCost,
+  repairStamina,
+  upgradeTarget,
+  upgradeCost,
+  getPiece,
+};
 
 export function snapToGrid(value) {
   return Math.round(value / GRID_SIZE) * GRID_SIZE;
@@ -139,51 +167,91 @@ export function createBuilding(scene, state, world, three) {
     if (scene && typeof scene.add === 'function') scene.add(mesh);
   }
 
-  // Restore meshes for pieces saved in state.buildings.
+  function dropMesh(id) {
+    const mesh = meshes.get(id);
+    if (mesh && scene && typeof scene.remove === 'function') scene.remove(mesh);
+    meshes.delete(id);
+  }
+
+  // Restore meshes for pieces saved in state.buildings. Entries saved before
+  // condition existed start at full durability.
   for (const entry of [...state.buildings]) {
-    if (getPiece(entry.pieceId)) placeMesh(entry);
+    const def = getPiece(entry.pieceId);
+    if (!def) continue;
+    if (typeof entry.condition !== 'number') entry.condition = def.durability;
+    placeMesh(entry);
   }
 
-  function skillUnlocked(def) {
-    if (!def.requiresSkill) return true;
-    const unlocked = state.skills && state.skills.building && state.skills.building.unlocked;
-    if (!Array.isArray(unlocked)) return true;
-    return unlocked.includes(def.requiresSkill);
+  // Effective level of one skill tree. Level 1 is the starting level.
+  function treeLevel(tree) {
+    if (!state.skills) return null;
+    const data = state.skills[tree];
+    if (!data) return 1;
+    const level = data.level;
+    if (typeof level !== 'number' || Number.isNaN(level)) return 1;
+    return Math.max(1, level);
   }
 
-  function place(pieceId, gridPos, options = {}) {
-    const def = getPiece(pieceId);
-    if (!def) return { ok: false, error: 'unknown-piece', pieceId };
-    if (!skillUnlocked(def)) {
-      return { ok: false, error: 'locked', pieceId, requiresSkill: def.requiresSkill };
-    }
-    const grid = snapGridPos(gridPos || {});
-    const rotation = normalizeRotation(options.rotation);
-    const cost = placementCost(pieceId, options);
+  // The gates this piece does not yet meet. Empty means unlocked. When
+  // state.skills is absent entirely, nothing is locked.
+  function unmetRequires(def) {
+    if (!state.skills) return [];
+    return (def.requires || []).filter((req) => {
+      const level = treeLevel(req.tree);
+      return level !== null && level < req.level;
+    });
+  }
+
+  function grantBuildingXp(amount) {
+    const building = state.skills && state.skills.building;
+    if (building && typeof building.xp === 'number') building.xp += amount;
+  }
+
+  function missingResources(cost) {
     const missing = {};
     for (const [res, qty] of Object.entries(cost)) {
       const have = state.inv[res] || 0;
       if (have < qty) missing[res] = qty - have;
     }
-    if (Object.keys(missing).length > 0) {
-      return { ok: false, error: 'insufficient-resources', pieceId, missing };
-    }
-    const staminaHave = state.player ? state.player.stamina : null;
-    if (staminaHave !== null && staminaHave !== undefined && staminaHave < def.staminaCost) {
-      return {
-        ok: false,
-        error: 'insufficient-stamina',
-        pieceId,
-        needed: def.staminaCost,
-        have: staminaHave,
-      };
-    }
+    return missing;
+  }
+
+  function staminaShort(needed) {
+    const have = state.player ? state.player.stamina : null;
+    if (have === null || have === undefined) return null;
+    if (have < needed) return { needed, have };
+    return null;
+  }
+
+  function deduct(cost, stamina) {
     for (const [res, qty] of Object.entries(cost)) {
       state.inv[res] -= qty;
     }
-    if (staminaHave !== null && staminaHave !== undefined) {
-      state.player.stamina -= def.staminaCost;
+    if (state.player && typeof state.player.stamina === 'number' && stamina) {
+      state.player.stamina -= stamina;
     }
+  }
+
+  function place(pieceId, gridPos, options = {}) {
+    const def = getPiece(pieceId);
+    if (!def) return { ok: false, error: 'unknown-piece', pieceId };
+    const unmet = unmetRequires(def);
+    if (unmet.length > 0) {
+      return { ok: false, error: 'locked', pieceId, requires: unmet };
+    }
+    const grid = snapGridPos(gridPos || {});
+    const rotation = normalizeRotation(options.rotation);
+    const cost = placementCost(pieceId, options);
+    const missing = missingResources(cost);
+    if (Object.keys(missing).length > 0) {
+      return { ok: false, error: 'insufficient-resources', pieceId, missing };
+    }
+    const short = staminaShort(def.staminaCost);
+    if (short) {
+      return { ok: false, error: 'insufficient-stamina', pieceId, needed: short.needed, have: short.have };
+    }
+    deduct(cost, def.staminaCost);
+    grantBuildingXp(XP_PER_PLACE);
     const entry = {
       id: makeId(),
       pieceId,
@@ -191,12 +259,13 @@ export function createBuilding(scene, state, world, three) {
       rotation,
       options: { ...options, rotation },
       placedAt: Date.now(),
+      condition: def.durability,
       collapsing: false,
       collapseAt: null,
       unsupported: false,
     };
     const supported = isSupported(state.buildings, def, grid);
-    const result = { ok: true, id: entry.id, placed: { ...entry, grid: { ...grid } } };
+    const result = { ok: true, id: entry.id, xpGranted: XP_PER_PLACE, placed: { ...entry, grid: { ...grid } } };
     if (!supported) {
       entry.unsupported = true;
       const collapses = COLLAPSE_KINDS.has(def.kind);
@@ -219,10 +288,84 @@ export function createBuilding(scene, state, world, three) {
     const index = state.buildings.findIndex((p) => p.id === id);
     if (index === -1) return { ok: false, error: 'not-found', id };
     const [entry] = state.buildings.splice(index, 1);
-    const mesh = meshes.get(id);
-    if (mesh && scene && typeof scene.remove === 'function') scene.remove(mesh);
-    meshes.delete(id);
+    dropMesh(id);
     return { ok: true, id, removed: { ...entry } };
+  }
+
+  // Repair a damaged piece. Costs half its base resources and half its
+  // stamina, restores condition to full, grants 3 Building XP. A piece at
+  // full condition cannot be repaired.
+  function repair(id) {
+    const entry = state.buildings.find((p) => p.id === id);
+    if (!entry) return { ok: false, error: 'not-found', id };
+    const def = getPiece(entry.pieceId);
+    if (!def) return { ok: false, error: 'unknown-piece', pieceId: entry.pieceId };
+    if (typeof entry.condition !== 'number') entry.condition = def.durability;
+    if (entry.condition >= def.durability) {
+      return { ok: false, error: 'not-damaged', id, pieceId: entry.pieceId, condition: entry.condition };
+    }
+    const cost = repairCost(entry.pieceId);
+    const stamina = repairStamina(entry.pieceId);
+    const missing = missingResources(cost);
+    if (Object.keys(missing).length > 0) {
+      return { ok: false, error: 'insufficient-resources', id, pieceId: entry.pieceId, missing };
+    }
+    const short = staminaShort(stamina);
+    if (short) {
+      return { ok: false, error: 'insufficient-stamina', id, pieceId: entry.pieceId, needed: short.needed, have: short.have };
+    }
+    deduct(cost, stamina);
+    entry.condition = def.durability;
+    grantBuildingXp(XP_PER_REPAIR);
+    return { ok: true, id, pieceId: entry.pieceId, condition: entry.condition, xpGranted: XP_PER_REPAIR };
+  }
+
+  // Upgrade a piece to a better material where valid. Costs only the extra
+  // material over the current piece, needs the target piece's level gates,
+  // grants 2 Building XP. Grid, rotation, and options are kept.
+  function upgrade(id) {
+    const entry = state.buildings.find((p) => p.id === id);
+    if (!entry) return { ok: false, error: 'not-found', id };
+    const targetId = upgradeTarget(entry.pieceId);
+    if (!targetId) {
+      return { ok: false, error: 'no-upgrade', id, pieceId: entry.pieceId };
+    }
+    const target = getPiece(targetId);
+    if (!target) return { ok: false, error: 'unknown-piece', pieceId: targetId };
+    const unmet = unmetRequires(target);
+    if (unmet.length > 0) {
+      return { ok: false, error: 'locked', id, pieceId: entry.pieceId, upgradeTo: targetId, requires: unmet };
+    }
+    const cost = upgradeCost(entry.pieceId);
+    const missing = missingResources(cost);
+    if (Object.keys(missing).length > 0) {
+      return { ok: false, error: 'insufficient-resources', id, pieceId: entry.pieceId, upgradeTo: targetId, missing };
+    }
+    const short = staminaShort(target.staminaCost);
+    if (short) {
+      return { ok: false, error: 'insufficient-stamina', id, pieceId: entry.pieceId, upgradeTo: targetId, needed: short.needed, have: short.have };
+    }
+    deduct(cost, target.staminaCost);
+    const from = entry.pieceId;
+    dropMesh(id);
+    entry.pieceId = targetId;
+    entry.condition = target.durability;
+    const others = state.buildings.filter((p) => p.id !== id);
+    const supported = isSupported(others, target, entry.grid);
+    entry.unsupported = !supported;
+    entry.collapsing = false;
+    entry.collapseAt = null;
+    if (!supported && COLLAPSE_KINDS.has(target.kind)) {
+      entry.collapsing = true;
+      entry.collapseAt = Date.now() + COLLAPSE_DELAY_MS;
+    }
+    placeMesh(entry);
+    grantBuildingXp(XP_PER_UPGRADE);
+    const result = { ok: true, id, from, to: targetId, condition: entry.condition, xpGranted: XP_PER_UPGRADE };
+    if (!supported) {
+      result.warning = `Upgraded ${target.kind} has no support below. It is unstable.`;
+    }
+    return result;
   }
 
   function list() {
@@ -279,15 +422,11 @@ export function createBuilding(scene, state, world, three) {
     const grid = snapGridPos(gridPos || {});
     const rotation = normalizeRotation(options.rotation);
     const cost = placementCost(pieceId, options);
-    const missing = {};
-    for (const [res, qty] of Object.entries(cost)) {
-      const have = state.inv[res] || 0;
-      if (have < qty) missing[res] = qty - have;
-    }
+    const missing = missingResources(cost);
     let mesh = null;
     let valid = true;
     let reason = null;
-    if (!skillUnlocked(def)) {
+    if (unmetRequires(def).length > 0) {
       valid = false;
       reason = 'locked';
     } else if (Object.keys(missing).length > 0) {
@@ -310,6 +449,8 @@ export function createBuilding(scene, state, world, three) {
   return {
     place,
     remove,
+    repair,
+    upgrade,
     list,
     validateSupport,
     tick,

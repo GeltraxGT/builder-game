@@ -11,6 +11,7 @@
 // showLoading below only drives that overlay when it exists, and falls
 // back to a minimal #bg-loading overlay when it does not.
 import { createBook } from './book.js';
+import { SKILL_TREES, TREE_CATALOG, treeLevel } from './data.js';
 import { createHud } from './hud.js';
 import { createPanels } from './panels.js';
 import { loadAnime } from './motion.js';
@@ -142,9 +143,26 @@ export function createUI(state, systems, building) {
     loadingEl.classList.remove('is-visible');
   }
 
+  const prevLevels = {};
+  function checkLevelUps() {
+    for (const tree of TREE_CATALOG) {
+      const level = treeLevel(safeState, tree.id);
+      if (prevLevels[tree.id] !== undefined && level > prevLevels[tree.id]) {
+        const unlocks = (SKILL_TREES[tree.id] ? SKILL_TREES[tree.id].nodes : [])
+          .filter((n) => Number(n.levelRequired || 1) === level)
+          .map((n) => n.name)
+          .join(', ');
+        hud.showLevelUp(tree.name, level, unlocks || null);
+        if (book) book.showLevelUp(tree.name, level, unlocks || null);
+      }
+      prevLevels[tree.id] = level;
+    }
+  }
+
   function update(dt) {
     void dt;
     hud.update();
+    checkLevelUps();
     if (book && book.isOpen) book.refresh();
   }
 
