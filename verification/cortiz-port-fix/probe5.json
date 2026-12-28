@@ -1,0 +1,20 @@
+{
+  "trample": {
+    "biggestRock": [
+      78.1,
+      46.3,
+      2.19
+    ],
+    "rockCount": 24,
+    "radiusMul": 1.6,
+    "falloff": 0.5,
+    "flatten": 0.85,
+    "bend": 0.25,
+    "trampleRadius": 3.5,
+    "bladesInsideRadius": 1,
+    "bladesInsideRock": 0,
+    "grassSeason": "spring"
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

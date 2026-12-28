@@ -1,0 +1,24 @@
+{
+  "consoleMsgs": [],
+  "exceptions": [],
+  "perfMeadow": {
+    "frames": 5,
+    "seconds": 11.123699999999953,
+    "fps": 0.44949072700630377,
+    "calls": 185,
+    "triangles": 121204,
+    "geometries": 211,
+    "textures": 1
+  },
+  "perfForest": {
+    "frames": 4,
+    "seconds": 12.000299999999815,
+    "fps": 0.3333250002083333,
+    "calls": 172,
+    "triangles": 111428,
+    "geometries": 221,
+    "textures": 1
+  },
+  "biteSeen": false,
+  "caught": null
+}

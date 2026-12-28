@@ -1,0 +1,29 @@
+{
+  "uA": {
+    "uTime": 5,
+    "uWindStrength": 0.6,
+    "timeOfDay": 13.75
+  },
+  "uB": {
+    "uTime": 8.9,
+    "uWindStrength": 0.6,
+    "timeOfDay": 12.08
+  },
+  "trample": {
+    "biggestRock": [
+      0,
+      0,
+      0
+    ],
+    "rockCount": 0,
+    "radiusMul": 1.6,
+    "falloff": 0.5,
+    "flatten": 0.85,
+    "bend": 0.25,
+    "trampleRadius": 0,
+    "bladesInsideRadius": 0,
+    "bladesInsideRock": 0
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

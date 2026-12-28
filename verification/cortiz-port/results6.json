@@ -1,0 +1,17 @@
+{
+  "consoleMsgs": [],
+  "exceptions": [],
+  "biteSeen": true,
+  "reeled": {
+    "ok": true,
+    "fishing": {
+      "state": "idle",
+      "waitLeft": 0,
+      "biteLeft": 0,
+      "stock": 7,
+      "lastCatch": "fish_raw"
+    },
+    "caught": "fish_raw",
+    "reason": "caught"
+  }
+}

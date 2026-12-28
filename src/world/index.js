@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { createHeightmap, mulberry32, DEFAULT_SEED, WATER_LEVEL } from './heightmap.js';
+import { createGrassUniforms, setSeason as setGrassSeason } from './cortiz/grass.js';
 import { buildTerrain } from './terrain.js';
 import { buildSky } from './sky.js';
 import { buildWeather, WEATHERS } from './weather.js';
 import { buildVegetation } from './vegetation.js';
 import { createChunkManager } from './chunks.js';
+import { emitRipple } from './cortiz/water.js';
 
 export { createHeightmap, mulberry32, DEFAULT_SEED, WATER_LEVEL, WEATHERS };
 export { buildTerrain, buildSky, buildWeather, buildVegetation, createChunkManager };
@@ -95,10 +97,14 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
   const group = new THREE.Group();
   group.name = 'world';
 
-  const terrain = buildTerrain(heightmap, rng);
+  // One shared Cortiz uniform bag for the terrain, the blades and the
+  // flowers. The terrain mesh is passed to vegetation so grass and flowers
+  // can be placed over its triangles.
+  const grassUniforms = createGrassUniforms();
+  const terrain = buildTerrain(heightmap, rng, grassUniforms);
   const sky = buildSky(scene, rng);
   const weather = buildWeather(scene, rng);
-  const vegetation = buildVegetation(heightmap, rng);
+  const vegetation = buildVegetation(heightmap, rng, terrain.mesh, grassUniforms);
   const chunks = createChunkManager(vegetation.grassChunks);
 
   // Gatherables the player lane reads. Trees and stones are the real
@@ -152,6 +158,8 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
   };
   let elapsed = 0;
   let focus = { x: 0, y: 0, z: 0 };
+  let wasInRiver = false;
+  let lastRippleAt = -Infinity;
 
   const world = {
     group,
@@ -185,6 +193,19 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
       state.flags.isRaining = name === 'rain';
       return true;
     },
+    // Only Spring and Autumn grass presets exist. Summer grass is green,
+    // so it takes the Spring preset; winter grass is dry, so it takes the
+    // Autumn preset. state.season keeps the game season the HUD shows;
+    // state.grassSeason records the preset actually applied.
+    setSeason(name) {
+      const preset = name === 'autumn' || name === 'winter' ? 'autumn' : 'spring';
+      const ok = setGrassSeason(grassUniforms, preset);
+      if (ok) {
+        state.season = name;
+        state.grassSeason = preset;
+      }
+      return ok;
+    },
     setFocus(pos) {
       if (pos) focus = pos;
     },
@@ -200,10 +221,23 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
       }
       if (focusPos) focus = focusPos;
       const skyInfo = sky.update(state.timeOfDay, weather.dim);
-      sky.updateClouds(dt, state.weather);
+      sky.updateClouds(dt, state.weather, skyInfo.daylight);
       weather.update(dt, focus);
-      terrain.water.update(elapsed);
-      vegetation.update(dt, elapsed);
+      // Daylight folds the weather dim in, so the river dims at night
+      // and in rain. The focus position doubles as the camera XZ proxy
+      // for the shader distance fade; the camera follows the player.
+      const daylight = skyInfo.daylight * weather.dim;
+      terrain.water.update(focus, elapsed, daylight);
+      // River entry ripple: the focus crossing into riverDistance
+      // under 2 emits one ripple, throttled to at most one per 0.8 s
+      // while wading. Fishing and water collection are untouched.
+      const inRiver = heightmap.riverDistance(focus.x, focus.z) < 2;
+      if (inRiver && (!wasInRiver || elapsed - lastRippleAt >= 0.8)) {
+        emitRipple(focus.x, focus.z, elapsed);
+        lastRippleAt = elapsed;
+      }
+      wasInRiver = inRiver;
+      vegetation.update(dt, elapsed, { sunDir: skyInfo.sunDir, sunColor: sky.sunLight.color });
       chunks.update(focus);
       return skyInfo;
     },

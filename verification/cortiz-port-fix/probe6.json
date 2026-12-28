@@ -1,0 +1,54 @@
+{
+  "top": [
+    {
+      "x": -119.5,
+      "z": -97.5,
+      "s": 2.01,
+      "radius": 3.21,
+      "blades": 16,
+      "biome": "meadow"
+    },
+    {
+      "x": 124.7,
+      "z": -103.3,
+      "s": 2.08,
+      "radius": 3.34,
+      "blades": 14,
+      "biome": "meadow"
+    },
+    {
+      "x": -125.5,
+      "z": -95.3,
+      "s": 2.05,
+      "radius": 3.27,
+      "blades": 11,
+      "biome": "meadow"
+    },
+    {
+      "x": -62.9,
+      "z": -45,
+      "s": 1.99,
+      "radius": 3.18,
+      "blades": 11,
+      "biome": "forest"
+    },
+    {
+      "x": -10.2,
+      "z": -69.2,
+      "s": 1.98,
+      "radius": 3.17,
+      "blades": 10,
+      "biome": "meadow"
+    },
+    {
+      "x": -110.1,
+      "z": -40.8,
+      "s": 2.03,
+      "radius": 3.24,
+      "blades": 5,
+      "biome": "meadow"
+    }
+  ],
+  "consoleMsgs": [],
+  "exceptions": []
+}

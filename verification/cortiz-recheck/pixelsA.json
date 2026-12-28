@@ -1,0 +1,64 @@
+{
+  "mine-02": {
+    "ground_px": 348500,
+    "purple": 0,
+    "yellow": 642,
+    "grey_white": 149
+  },
+  "fix-02": {
+    "ground_px": 348500,
+    "purple": 0,
+    "yellow": 1361,
+    "grey_white": 99
+  },
+  "mine-03-grass": {
+    "ground_px": 348500,
+    "purple": 0,
+    "yellow": 1632,
+    "grey_white": 94
+  },
+  "fix-05-grass": {
+    "ground_px": 348500,
+    "purple": 42,
+    "yellow": 1556,
+    "grey_white": 2881
+  },
+  "sway": {
+    "whole_frame_pct": 3.5,
+    "centre_ground_pct": 1.6,
+    "sky_pct": 10.72
+  },
+  "spring_mean": [
+    78.4,
+    110.8,
+    42.1
+  ],
+  "autumn_mean": [
+    126.3,
+    135.7,
+    42.0
+  ],
+  "sky_day": 150.2,
+  "sky_night": 13.0,
+  "grass_mine_03": {
+    "mean_green": 136.4,
+    "dark_green_px": 7045,
+    "dark_green_pct": 2.02,
+    "dirt_px": 4308,
+    "dirt_pct": 1.24
+  },
+  "grass_fix_05": {
+    "mean_green": 135.3,
+    "dark_green_px": 14602,
+    "dark_green_pct": 4.19,
+    "dirt_px": 9140,
+    "dirt_pct": 2.62
+  },
+  "boot_dirt": {
+    "mean_green": 110.8,
+    "dark_green_px": 19798,
+    "dark_green_pct": 5.68,
+    "dirt_px": 4273,
+    "dirt_pct": 1.23
+  }
+}

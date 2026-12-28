@@ -183,12 +183,35 @@ No audio yet. The assets lane adds entries here as audio lands.
 
 ## References (not shipped)
 
-- cortiz2894/stylized-components — read-only reference for structure and
-  ideas. Clone completed 2026-12-28 into `refs/stylized-components/`
-  (clean clone, no edits). Licence: MIT, Copyright (c) 2026 Christian
-  Ortiz (Cortiz). The clone is kept as a local reference only and is NOT
-  committed into this repo, so its source is never shipped with the game.
-  Credit recorded when borrowed from. Top level holds LICENSE, README.md,
-  src, public, package.json, and a Next.js config.
+- cortiz2894/stylized-components — read-only reference clone completed
+  2026-12-28 into `refs/stylized-components/` (clean clone, no edits).
+  Licence: MIT, Copyright (c) 2026 Christian Ortiz (Cortiz). The clone
+  itself is kept as a local reference only and is NOT committed into this
+  repo, so its source is never shipped with the game. Top level holds
+  LICENSE, README.md, src, public, package.json, and a Next.js config.
+
+## Cortiz port (shipped, rewritten into vanilla Three.js)
+
+- Source: https://github.com/cortiz2894/stylized-components, by Christian
+  Ortiz (Cortiz), MIT licence. The GrassField and WaterFloor systems were
+  read as text only and rewritten into vanilla Three.js by hand; no Cortiz
+  file was copied into this repo and no Cortiz code is imported. Credit
+  is given in the headers of `src/world/cortiz/grass.js`,
+  `src/world/cortiz/water.js`, and `src/world/cortiz/rippleStore.js`.
+- GrassField port (`src/world/cortiz/grass.js`, `src/world/vegetation.js`):
+  7-vertex tapered blades, quadratic wind with the local-space fix, shared
+  groundDirt FBM dirt mask, rock trampling, ring-averaged soft shadows,
+  translucency back-light, ground material, procedural-petal cross-billboard
+  flowers, one shared uniform bag, Spring and Autumn presets,
+  area-weighted seeded placement. Deliberately simplified: no Mars preset,
+  no pine/bark materials, no debug views, no texture maps (flowers use a
+  procedural petal and instance colour), uTintFloor 0.6 so biome colours
+  survive. 350 blades per chunk, 21639 total after the fix round.
+- WaterFloor port (`src/world/cortiz/water.js`,
+  `src/world/cortiz/rippleStore.js`, `src/world/terrain.js`): Voronoi
+  F1 minus SmoothF1 cel ramp, 3-stop colour ramp, fBm distortion, flow,
+  8 ripple slots, bank glow, daylight-gated sparkles, night/rain dimming.
+  Deliberately simplified: no PDE wave simulation, depth glow is a bank
+  approximation not a screen-space depth pass, no seabed.
 - mint.gg low-poly animals collection page — reference only, see the
   huntable animals section above. Collection licence: CC0 1.0 Universal.

@@ -1,75 +1,78 @@
 import * as THREE from 'three';
 import { WORLD_SIZE } from './heightmap.js';
+import {
+  GRASS_PER_CHUNK,
+  BLADE_WIDTH,
+  FLOWER_COUNT,
+  createGrassUniforms,
+  setSeason as setGrassSeason,
+  feedRockUniforms,
+  buildSurfaceSampler,
+  seededLcg,
+  makeBladeGeometry,
+  makeBladeMaterial,
+  makeFlowerGeometry,
+  makeFlowerMaterial,
+  makeFlowerDepthMaterial,
+  placeGrass,
+  placeFlowers,
+} from './cortiz/grass.js';
 
 export const CHUNK_SIZE = 32;
 export const CHUNK_COUNT = WORLD_SIZE / CHUNK_SIZE;
 
-const GRASS_PER_CHUNK = 120;
 const TREE_COUNT = 140;
 const ROCK_COUNT = 200;
-const FLOWER_COUNT = 900;
 
-function bladeGeometry() {
-  const geo = new THREE.BufferGeometry();
-  const verts = new Float32Array([
-    -0.16, 0, 0, 0.16, 0, 0, 0.02, 0.95, 0,
-  ]);
-  geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function windMaterial(color, timeUniform) {
-  const mat = new THREE.MeshLambertMaterial({
-    color,
-    side: THREE.DoubleSide,
-    flatShading: true,
-  });
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = timeUniform;
-    shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`;
-    shader.vertexShader = shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      `#include <begin_vertex>
-      transformed.x += sin(uTime * 1.7 + float(instanceMatrix[3][0]) * 0.35 + float(instanceMatrix[3][2]) * 0.41) * transformed.y * 0.28;`,
-    );
-  };
-  return mat;
-}
-
-export function buildVegetation(heightmap, rng) {
+export function buildVegetation(heightmap, rng, terrainMesh = null, uniforms = null) {
   const group = new THREE.Group();
   group.name = 'vegetation';
   const dummy = new THREE.Object3D();
-  const timeUniform = { value: 0 };
   const counts = { grass: 0, trees: 0, rocks: 0, flowers: 0 };
-
-  const grassGeo = bladeGeometry();
-  const grassMat = windMaterial(0xffffff, timeUniform);
-  const grassChunks = [];
+  const grassUniforms = uniforms || createGrassUniforms();
   const half = WORLD_SIZE / 2;
-  const perChunk = [];
-  for (let i = 0; i < CHUNK_COUNT * CHUNK_COUNT; i++) perChunk.push([]);
-  let attempts = 0;
-  while (attempts < 32000) {
-    attempts++;
-    const x = (rng() * 2 - 1) * half;
-    const z = (rng() * 2 - 1) * half;
+
+  // Rocks are placed first: the 24 largest feed the blade shader's rock
+  // trampling uniforms, so grass must come after them.
+  const rockPositions = [];
+  let guard = 0;
+  while (rockPositions.length < ROCK_COUNT && guard < 20000) {
+    guard++;
+    let x;
+    let z;
+    if (rockPositions.length < 120) {
+      const a = rng() * Math.PI * 2;
+      const r = Math.sqrt(rng()) * heightmap.locations.quarry.r;
+      x = heightmap.locations.quarry.x + Math.cos(a) * r;
+      z = heightmap.locations.quarry.z + Math.sin(a) * r;
+    } else {
+      x = (rng() * 2 - 1) * half;
+      z = (rng() * 2 - 1) * half;
+    }
     const biome = heightmap.biomeAt(x, z);
-    if (biome !== 'meadow' && biome !== 'forest' && biome !== 'clearing') continue;
-    if (heightmap.pathDistance(x, z) < 0.9) continue;
-    if (heightmap.riverDistance(x, z) < 4) continue;
-    const cx = Math.min(CHUNK_COUNT - 1, Math.max(0, Math.floor((x + half) / CHUNK_SIZE)));
-    const cz = Math.min(CHUNK_COUNT - 1, Math.max(0, Math.floor((z + half) / CHUNK_SIZE)));
-    const list = perChunk[cz * CHUNK_COUNT + cx];
-    if (list.length >= GRASS_PER_CHUNK) continue;
-    list.push({ x, z, h: heightmap.heightAt(x, z), s: 0.7 + rng() * 0.9, rot: rng() * Math.PI });
-    counts.grass++;
+    if (biome === 'river') continue;
+    if (heightmap.pathDistance(x, z) < 1.2) continue;
+    rockPositions.push({ x, z, h: heightmap.heightAt(x, z), s: 0.5 + rng() * 1.7, rot: rng() * Math.PI * 2 });
   }
-  const grassColor = new THREE.Color();
+  counts.rocks = rockPositions.length;
+  feedRockUniforms(grassUniforms, rockPositions);
+
+  // Grass: area-weighted seeded placement over the terrain mesh triangles,
+  // bucketed per chunk so the chunk manager keeps working unchanged.
+  terrainMesh.updateMatrixWorld();
+  const sampler = buildSurfaceSampler(terrainMesh);
+  const placed = placeGrass(heightmap, sampler, seededLcg(heightmap.seed ^ 0x6a11), {
+    perChunk: GRASS_PER_CHUNK,
+    chunkCount: CHUNK_COUNT,
+    chunkSize: CHUNK_SIZE,
+  });
+  counts.grass = placed.total;
+  const grassGeo = makeBladeGeometry(3);
+  const grassMat = makeBladeMaterial(grassUniforms);
+  const grassChunks = [];
   for (let cz = 0; cz < CHUNK_COUNT; cz++) {
     for (let cx = 0; cx < CHUNK_COUNT; cx++) {
-      const list = perChunk[cz * CHUNK_COUNT + cx];
+      const list = placed.chunks[cz * CHUNK_COUNT + cx];
       if (list.length === 0) {
         grassChunks.push(null);
         continue;
@@ -77,18 +80,17 @@ export function buildVegetation(heightmap, rng) {
       const mesh = new THREE.InstancedMesh(grassGeo, grassMat, list.length);
       mesh.name = `grass-${cx}-${cz}`;
       mesh.castShadow = false;
-      mesh.receiveShadow = false;
+      mesh.receiveShadow = true;
+      // Instances sit in world space, so the mesh's own bounds are useless.
+      mesh.frustumCulled = false;
       list.forEach((b, i) => {
         dummy.position.set(b.x, b.h, b.z);
-        dummy.rotation.set(0, b.rot, 0);
-        dummy.scale.set(b.s, b.s, b.s);
+        dummy.rotation.set((rng() - 0.5) * 0.24, b.rot, (rng() - 0.5) * 0.12);
+        dummy.scale.set(BLADE_WIDTH, b.scale, 1);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        grassColor.setHSL(0.29 + rng() * 0.05, 0.6, 0.32 + rng() * 0.18);
-        mesh.setColorAt(i, grassColor);
       });
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.userData.chunkX = cx;
       mesh.userData.chunkZ = cz;
       mesh.userData.center = new THREE.Vector3(
@@ -102,7 +104,7 @@ export function buildVegetation(heightmap, rng) {
   }
 
   const treePositions = [];
-  let guard = 0;
+  guard = 0;
   while (treePositions.length < TREE_COUNT && guard < 20000) {
     guard++;
     let x;
@@ -153,27 +155,6 @@ export function buildVegetation(heightmap, rng) {
   tops.castShadow = true;
   group.add(trunks, crowns, tops);
 
-  const rockPositions = [];
-  guard = 0;
-  while (rockPositions.length < ROCK_COUNT && guard < 20000) {
-    guard++;
-    let x;
-    let z;
-    if (rockPositions.length < 120) {
-      const a = rng() * Math.PI * 2;
-      const r = Math.sqrt(rng()) * heightmap.locations.quarry.r;
-      x = heightmap.locations.quarry.x + Math.cos(a) * r;
-      z = heightmap.locations.quarry.z + Math.sin(a) * r;
-    } else {
-      x = (rng() * 2 - 1) * half;
-      z = (rng() * 2 - 1) * half;
-    }
-    const biome = heightmap.biomeAt(x, z);
-    if (biome === 'river') continue;
-    if (heightmap.pathDistance(x, z) < 1.2) continue;
-    rockPositions.push({ x, z, h: heightmap.heightAt(x, z), s: 0.5 + rng() * 1.7, rot: rng() * Math.PI * 2 });
-  }
-  counts.rocks = rockPositions.length;
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
   const rockMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 1 });
   const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockPositions.length);
@@ -191,41 +172,37 @@ export function buildVegetation(heightmap, rng) {
   rocks.receiveShadow = true;
   group.add(rocks);
 
-  const flowerColors = [0x9b59d0, 0xf2c230];
-  const flowerMeshes = [];
-  for (const hex of flowerColors) {
-    const stemGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.5, 4);
-    const stemMat = new THREE.MeshLambertMaterial({ color: 0x3f7a2e, flatShading: true });
-    const headGeo = new THREE.IcosahedronGeometry(0.17, 0);
-    const headMat = new THREE.MeshLambertMaterial({ color: hex, flatShading: true });
-    const stems = new THREE.InstancedMesh(stemGeo, stemMat, FLOWER_COUNT / 2);
-    const heads = new THREE.InstancedMesh(headGeo, headMat, FLOWER_COUNT / 2);
-    let placed = 0;
-    guard = 0;
-    while (placed < FLOWER_COUNT / 2 && guard < 8000) {
-      guard++;
-      const x = (rng() * 2 - 1) * half;
-      const z = (rng() * 2 - 1) * half;
-      const biome = heightmap.biomeAt(x, z);
-      if (biome !== 'meadow' && biome !== 'clearing') continue;
-      const h = heightmap.heightAt(x, z);
-      const s = 0.8 + rng() * 0.7;
-      dummy.position.set(x, h + 0.25 * s, z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.setScalar(s);
+  // Flowers: cross-billboard quads, two per flower at 90 degrees, with a
+  // procedural petal shape and the instance colour (purple/yellow). The depth
+  // material repeats the wind and the petal discard, so the shadow keeps the
+  // flower shape and sways with it.
+  const flowerList = placeFlowers(heightmap, sampler, seededLcg(heightmap.seed ^ 0xf10e), {
+    count: FLOWER_COUNT,
+  });
+  counts.flowers = flowerList.length;
+  const flowerGeo = makeFlowerGeometry();
+  const flowerMat = makeFlowerMaterial(grassUniforms);
+  const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerList.length * 2);
+  flowers.name = 'flowers';
+  flowers.customDepthMaterial = makeFlowerDepthMaterial(grassUniforms);
+  flowers.castShadow = true;
+  flowers.receiveShadow = true;
+  flowers.frustumCulled = false;
+  const flowerColor = new THREE.Color();
+  flowerList.forEach((f, i) => {
+    flowerColor.setHex(f.color);
+    for (let q = 0; q < 2; q++) {
+      dummy.position.set(f.x, f.h, f.z);
+      dummy.rotation.set(0, f.rot + q * Math.PI * 0.5, 0);
+      dummy.scale.setScalar(f.scale);
       dummy.updateMatrix();
-      stems.setMatrixAt(placed, dummy.matrix);
-      dummy.position.set(x, h + 0.55 * s, z);
-      dummy.updateMatrix();
-      heads.setMatrixAt(placed, dummy.matrix);
-      placed++;
+      flowers.setMatrixAt(i * 2 + q, dummy.matrix);
+      flowers.setColorAt(i * 2 + q, flowerColor);
     }
-    counts.flowers += placed;
-    stems.count = placed;
-    heads.count = placed;
-    flowerMeshes.push(stems, heads);
-  }
-  group.add(...flowerMeshes);
+  });
+  flowers.instanceMatrix.needsUpdate = true;
+  if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
+  group.add(flowers);
 
   return {
     group,
@@ -233,6 +210,10 @@ export function buildVegetation(heightmap, rng) {
     counts,
     treePositions,
     rockPositions,
+    uniforms: grassUniforms,
+    setSeason(name) {
+      return setGrassSeason(grassUniforms, name);
+    },
     // Fade every canopy when the camera sits inside one, or when the
     // camera-to-player line passes through one. Instanced crowns share
     // one material, so a per-tree fade is not possible; a whole-canopy
@@ -303,8 +284,12 @@ export function buildVegetation(heightmap, rng) {
       coneMat.opacity = trunkBlocked ? 0.02 : (inside ? 0.12 : 1);
       trunkMat.opacity = trunkBlocked ? 0.1 : (inside ? 0.25 : 1);
     },
-    update(dt, elapsed) {
-      timeUniform.value = elapsed;
+    update(dt, elapsed, sun) {
+      grassUniforms.uTime.value = elapsed;
+      if (sun) {
+        if (sun.sunDir) grassUniforms.uSunDir.value.copy(sun.sunDir);
+        if (sun.sunColor) grassUniforms.uSunColor.value.copy(sun.sunColor);
+      }
     },
   };
 }

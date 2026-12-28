@@ -1,0 +1,488 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "ready-after-clear",
+    true
+  ],
+  [
+    "enable-debug",
+    null
+  ],
+  [
+    "craft-rope",
+    "clicked-exact:Rope"
+  ],
+  [
+    "rope-landed",
+    {
+      "rope": 1
+    }
+  ],
+  [
+    "craft-spear",
+    "clicked-exact:Wooden Spear"
+  ],
+  [
+    "spear-landed",
+    {
+      "hasSpear": true
+    }
+  ],
+  [
+    "rubfire",
+    "clicked"
+  ],
+  [
+    "fire-landed",
+    {
+      "hasFire": true
+    }
+  ],
+  [
+    "kill-v2",
+    {
+      "strikes": 16,
+      "note": "no carcass seen in 16 strikes"
+    }
+  ],
+  [
+    "after-kill",
+    {
+      "day": 1,
+      "time": 12.34,
+      "inv": {
+        "wood": 12,
+        "fibre": 7,
+        "stone": 7,
+        "food": 5,
+        "water": 3,
+        "wooden-spear": 1
+      },
+      "flags": {
+        "hasFire": true,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": true,
+        "hasBow": false,
+        "hasFishingRod": false,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 2,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false,
+        "firePos": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      "pos": {
+        "x": -39.8,
+        "z": 7
+      },
+      "hp": 99,
+      "hunger": 83,
+      "thirst": 78,
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 190,
+          "level": 3
+        },
+        "survival": {
+          "xp": 3,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 10,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 55,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "tools": {
+        "wooden-spear": {
+          "durability": 11
+        }
+      }
+    }
+  ],
+  [
+    "shot-26-fc4-kill",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-4/26-fc4-kill.png"
+  ],
+  [
+    "butcher-btn-visible",
+    {
+      "visible": false
+    }
+  ],
+  [
+    "after-butcher-key",
+    {
+      "day": 1,
+      "time": 12.71,
+      "inv": {
+        "wood": 12,
+        "fibre": 7,
+        "stone": 7,
+        "food": 5,
+        "water": 3,
+        "wooden-spear": 1
+      },
+      "flags": {
+        "hasFire": true,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": true,
+        "hasBow": false,
+        "hasFishingRod": false,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 2,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false,
+        "firePos": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      "pos": {
+        "x": -39.8,
+        "z": 7
+      },
+      "hp": 100,
+      "hunger": 81,
+      "thirst": 76,
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 190,
+          "level": 3
+        },
+        "survival": {
+          "xp": 3,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 10,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 55,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "tools": {
+        "wooden-spear": {
+          "durability": 10
+        }
+      }
+    }
+  ],
+  [
+    "shot-27-fc4-butcher",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-4/27-fc4-butcher.png"
+  ],
+  [
+    "cook-exact",
+    "btn-not-found"
+  ],
+  [
+    "cook-landed",
+    null
+  ],
+  [
+    "after-cook",
+    {
+      "day": 1,
+      "time": 15.11,
+      "inv": {
+        "wood": 12,
+        "fibre": 7,
+        "stone": 7,
+        "food": 5,
+        "water": 3,
+        "wooden-spear": 1
+      },
+      "flags": {
+        "hasFire": true,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": true,
+        "hasBow": false,
+        "hasFishingRod": false,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 2,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false,
+        "firePos": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      "pos": {
+        "x": -39.8,
+        "z": 7
+      },
+      "hp": 100,
+      "hunger": 72,
+      "thirst": 64,
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 190,
+          "level": 3
+        },
+        "survival": {
+          "xp": 3,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 10,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 55,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "tools": {
+        "wooden-spear": {
+          "durability": 10
+        }
+      }
+    }
+  ],
+  [
+    "eat-exact",
+    "item-not-found"
+  ],
+  [
+    "after-eat",
+    {
+      "day": 1,
+      "time": 15.24,
+      "inv": {
+        "wood": 12,
+        "fibre": 7,
+        "stone": 7,
+        "food": 5,
+        "water": 3,
+        "wooden-spear": 1
+      },
+      "flags": {
+        "hasFire": true,
+        "hasAxe": false,
+        "hasBed": false,
+        "hasSpear": true,
+        "hasBow": false,
+        "hasFishingRod": false,
+        "hasLeatherClothing": false,
+        "hasBoneKnife": false,
+        "hasRoof": false,
+        "trackedAnimal": false,
+        "animalsHunted": 2,
+        "dangerousHunted": 0,
+        "meatCooked": 0,
+        "fishCaught": 0,
+        "cropsPlanted": 0,
+        "sleptInBed": false,
+        "trapsSet": 0,
+        "woodChopped": 0,
+        "treesPunched": 0,
+        "sick": false,
+        "firePos": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      "pos": {
+        "x": -39.8,
+        "z": 7
+      },
+      "hp": 100,
+      "hunger": 71,
+      "thirst": 64,
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 190,
+          "level": 3
+        },
+        "survival": {
+          "xp": 3,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 10,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 40,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 55,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 20,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "tools": {
+        "wooden-spear": {
+          "durability": 10
+        }
+      }
+    }
+  ],
+  [
+    "eat-hunger-delta",
+    {
+      "before": 71.4,
+      "after": 71
+    }
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

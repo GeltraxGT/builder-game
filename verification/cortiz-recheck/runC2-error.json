@@ -1,0 +1,76 @@
+{
+  "error": "Error: eval failed: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":19,\"columnNumber\":24,\"scriptId\":\"12\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"12\",\"url\":\"\",\"lineNumber\":19,\"columnNumber\":24},{\"functionName\":\"\",\"scriptId\":\"12\",\"url\":\"\",\"lineNumber\":23,\"columnNumber\":4}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read properties of undefined (reading 'toFixed')\\n    at <anonymous>:20:25\\n    at <anonymous>:24:5\",\"objectId\":\"-686270554521475451.2.2\"}} :: (() => {\n    const g = window.__builderGame;\n    let mat = null;\n    g.scene.traverse((o) => { if (/^grass-/.test(o.name || '') && o.material && !mat) mat = o.material; });\n    const props = g.rendere",
+  "results": {
+    "uniformsBoot": {
+      "found": true,
+      "uTime": 0.4000000059604645,
+      "uWindStrength": 0.6000000238418579,
+      "uDirtCoverage": 0.30000001192092896,
+      "uRockCount": 24,
+      "uRockRadiusMul": 1.600000023841858,
+      "uRockFalloff": 0.5,
+      "uRockFlatten": 0.8500000238418579,
+      "uRockBend": 0.25,
+      "uRocks": [
+        78.11502838134766,
+        0,
+        46.322967529296875,
+        2.1868715286254883
+      ]
+    },
+    "swayA": {
+      "found": true,
+      "uTime": 0.6205999851226807,
+      "uWindStrength": 0.6000000238418579,
+      "uDirtCoverage": 0.30000001192092896,
+      "uRockCount": 24,
+      "uRockRadiusMul": 1.600000023841858,
+      "uRockFalloff": 0.5,
+      "uRockFlatten": 0.8500000238418579,
+      "uRockBend": 0.25,
+      "uRocks": [
+        78.11502838134766,
+        0,
+        46.322967529296875,
+        2.1868715286254883
+      ]
+    },
+    "swayB": {
+      "found": true,
+      "uTime": 4.519000053405762,
+      "uWindStrength": 0.6000000238418579,
+      "uDirtCoverage": 0.30000001192092896,
+      "uRockCount": 24,
+      "uRockRadiusMul": 1.600000023841858,
+      "uRockFalloff": 0.5,
+      "uRockFlatten": 0.8500000238418579,
+      "uRockBend": 0.25,
+      "uRocks": [
+        78.11502838134766,
+        0,
+        46.322967529296875,
+        2.1868715286254883
+      ]
+    },
+    "nightClouds": {
+      "skyFound": true,
+      "opacityHistogram": [
+        [
+          0.18400000000000002,
+          57
+        ],
+        [
+          0.95,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "timeOfDay": 0.0802359999999986
+    }
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

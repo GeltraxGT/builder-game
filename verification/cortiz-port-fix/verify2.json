@@ -1,0 +1,15 @@
+{
+  "boot": {
+    "day": 21,
+    "season": "autumn",
+    "grassSeason": "autumn"
+  },
+  "bobber": {
+    "found": true,
+    "y": 2.58,
+    "x": -8,
+    "z": 0.07
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

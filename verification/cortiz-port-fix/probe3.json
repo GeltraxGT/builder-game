@@ -1,0 +1,16 @@
+{
+  "uA": {
+    "found": true,
+    "uTime": 5.212,
+    "uWindStrength": 0.6,
+    "uRockRadiusMul": 1.6
+  },
+  "uB": {
+    "found": true,
+    "uTime": 8.912,
+    "uWindStrength": 0.6,
+    "uRockRadiusMul": 1.6
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

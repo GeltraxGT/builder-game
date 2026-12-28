@@ -174,8 +174,13 @@ export function buildSky(scene, rng) {
     return { daylight, sunset, sunDir };
   }
 
-  function updateClouds(dt, weather) {
-    cloudMat.opacity = weather === 'rain' ? 0.98 : weather === 'cloudy' ? 0.95 : 0.92;
+  function updateClouds(dt, weather, daylight) {
+    // Clouds are unlit white, so at full opacity they blaze against a
+    // black night sky. Their opacity follows daylight: full by day, a
+    // faint moonlit trace at night.
+    const day = daylight === undefined ? 1 : daylight;
+    const base = weather === 'rain' ? 0.98 : weather === 'cloudy' ? 0.95 : 0.92;
+    cloudMat.opacity = base * (0.2 + 0.8 * day);
     for (const cloud of clouds) {
       cloud.position.x += cloud.userData.speed * dt;
       if (cloud.position.x > 110) cloud.position.x = -110;

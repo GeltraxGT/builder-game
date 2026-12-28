@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.js'
 import { createGameState, loadGame } from './core/state.js'
 import { emit, on } from './core/events.js'
 import { hideLoading, setProgress, setStatus, showError } from './loading.js'
-import { createWorld } from './world/index.js'
+import { createWorld, WATER_LEVEL } from './world/index.js'
 import { createPlayer } from './player/index.js'
 import { createAnimals } from './animals/index.js'
 import { createSystems, enableDebug, debugGrant, GAME_HOURS_PER_SEC } from './systems/index.js'
@@ -191,6 +191,7 @@ function loop() {
       state.timeOfDay -= 24
       state.day += 1
       state.season = seasonForDay(state.day)
+      if (world) world.setSeason(state.season)
     }
   }
   maybeAutosave()
@@ -286,6 +287,11 @@ export async function boot() {
     camera.position.set(8, 6, 12)
     camera.lookAt(0, 1, 0)
     world = createWorld(scene, state.seed)
+    // The grass preset follows the game season from the first frame. The
+    // world alone never learns the season otherwise: state.season was set
+    // above but nothing propagated it, so the field stayed Spring while
+    // the HUD advanced through the year.
+    world.setSeason(state.season)
 
     setProgress(65, 'Waking animals...')
     animals = createAnimals(scene, state, world, { THREE, bus })
@@ -361,7 +367,11 @@ export async function boot() {
       const pos = player.position
       const bx = pos.x + Math.sin(player.yaw) * 2.5
       const bz = pos.z + Math.cos(player.yaw) * 2.5
-      const by = (world ? world.heightAt(bx, bz) : 0) + 0.25
+      // The float rides the water surface, not the riverbed. heightAt at a
+      // river point is the bed, about a metre under WATER_LEVEL, so the old
+      // bed + 0.25 put the whole bobber underwater and the near bank lip
+      // hid even the pole.
+      const by = Math.max((world ? world.heightAt(bx, bz) : 0) + 0.25, WATER_LEVEL + 0.35)
       bobber = new THREE.Group()
       // The float is big and carries a tall bright pole, so it reads
       // from the default fishing camera angle. The old 0.18 m float sat

@@ -1,0 +1,57 @@
+{
+  "boot": {
+    "counts": {
+      "grass": 21639,
+      "trees": 140,
+      "rocks": 200,
+      "flowers": 900
+    },
+    "day": 1,
+    "season": "spring",
+    "worldSeason": "spring",
+    "grassSeason": "spring",
+    "hudSeason": "🌱 Spring"
+  },
+  "fps": {
+    "frames": 4,
+    "seconds": 12,
+    "fps": 0.33
+  },
+  "render": "{\"frame\":7,\"calls\":185,\"triangles\":175389,\"points\":320,\"lines\":0}",
+  "flower": {
+    "x": 4.265875339508057,
+    "z": -2.527348518371582,
+    "d": 4.95834477880855,
+    "color": [
+      0.3277781009674072,
+      0.09989872574806213,
+      0.6307571530342102
+    ],
+    "yawAfter": 0,
+    "pitchAfter": 0.6630000000000004
+  },
+  "seasonRollover": {
+    "rolled": true,
+    "day": 21,
+    "season": "autumn",
+    "worldSeason": "autumn",
+    "grassSeason": "autumn",
+    "hudSeason": "🍂 Autumn"
+  },
+  "rod": "{\"hasRod\":true,\"inv\":{\"stone\":5,\"wood\":3,\"fibre\":3,\"fishing-rod\":1}}",
+  "bobber": {
+    "found": true,
+    "y": 2.58,
+    "x": -8,
+    "z": 0.07,
+    "waterLevel": 1.1,
+    "hud": "🎣 Bobber in the water — waiting for a bite…",
+    "visible": true
+  },
+  "nightClouds": {
+    "cloudOpacity": 0.18400000000000002,
+    "timeOfDay": 0.16
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

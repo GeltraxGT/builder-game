@@ -1,0 +1,69 @@
+{
+  "rockCensus": {
+    "rockCount": 24,
+    "bladeTotal": 21639,
+    "radiusMul": 1.600000023841858,
+    "falloff": 0.5,
+    "rocksRead": 24,
+    "top": [
+      {
+        "x": -119.5,
+        "z": -97.5,
+        "scale": 2.01,
+        "radius": 3.21,
+        "bladesInRadius": 16,
+        "bladesInRock": 4
+      },
+      {
+        "x": 124.7,
+        "z": -103.3,
+        "scale": 2.08,
+        "radius": 3.34,
+        "bladesInRadius": 14,
+        "bladesInRock": 7
+      },
+      {
+        "x": -125.5,
+        "z": -95.3,
+        "scale": 2.05,
+        "radius": 3.27,
+        "bladesInRadius": 11,
+        "bladesInRock": 5
+      },
+      {
+        "x": -62.9,
+        "z": -45,
+        "scale": 1.99,
+        "radius": 3.18,
+        "bladesInRadius": 11,
+        "bladesInRock": 4
+      },
+      {
+        "x": -10.2,
+        "z": -69.2,
+        "scale": 1.98,
+        "radius": 3.17,
+        "bladesInRadius": 10,
+        "bladesInRock": 6
+      },
+      {
+        "x": -110.1,
+        "z": -40.8,
+        "scale": 2.03,
+        "radius": 3.24,
+        "bladesInRadius": 5,
+        "bladesInRock": 3
+      }
+    ]
+  },
+  "rockShot": {
+    "x": -119.5,
+    "z": -97.5,
+    "scale": 2.01,
+    "radius": 3.21,
+    "bladesInRadius": 16,
+    "bladesInRock": 4
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}

@@ -1,0 +1,33 @@
+{
+  "flowerInfo": {
+    "found": true,
+    "instanceCount": 1800,
+    "hasInstanceColor": true,
+    "color0": [
+      0.3277781009674072,
+      0.09989872574806213,
+      0.6307571530342102
+    ],
+    "color1": [
+      0.3277781009674072,
+      0.09989872574806213,
+      0.6307571530342102
+    ],
+    "fragHasDefine": false,
+    "fragDeclaresVColor": true,
+    "fragHasUseColor": true,
+    "fragHasVColorBranch": true,
+    "fragHasWhiteFallback": true,
+    "vertHasDefine": true,
+    "vertDeclaresVColor": true,
+    "firstInstance": [
+      69.32008361816406,
+      9.319518089294434,
+      124.14127349853516
+    ],
+    "defines": null,
+    "fragSnippet": "_fc = mix( uColorStem, vec3( 1.0 ), _head );\n      #ifdef USE_INSTANCING_COLOR\n        _fc = mix( uColorStem, vColor, _head );\n      #endif\n      vec2 _cc = vFlUv - vec2( 0.5, 0.74 );\n      if ( length( _cc ) < 0.07 ) _fc *= 0.55;\n      float _fade = smoothstep( 0.0, 0.18, vFlUv.y );\n      _fc = mix( uGrassBottom, _fc, _fade ) * uBrightness;\n\n      vec4 diffuseColor = vec4( _fc, opacity );\n#if 0 >"
+  },
+  "consoleMsgs": [],
+  "exceptions": []
+}
