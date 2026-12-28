@@ -30,5 +30,6 @@ export function hideLoading() {
   if (hidden || !overlay) return
   hidden = true
   overlay.classList.add('loading-done')
-  window.setTimeout(() => overlay.remove(), 700)
+  // The element stays in the DOM, hidden, so a later showLoading call
+  // still finds it. Removing it left no overlay to show again.
 }

@@ -31,18 +31,42 @@ function buildCottage(THREE, heightmap) {
   };
   box(4, 2.6, 3.2, timber, 0, 1.3, 0);
   box(4.1, 0.18, 3.3, dark, 0, 2.6, 0);
+  // Gable triangles close the triangular gap between the wall top and
+  // the pitched roof at the front and back, so the roof no longer
+  // reads as an open shell.
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(-2, 0);
+  gableShape.lineTo(2, 0);
+  gableShape.lineTo(0, 1.25);
+  gableShape.closePath();
+  const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 0.12, bevelEnabled: false });
+  for (const gz of [1.58, -1.7]) {
+    const gable = new THREE.Mesh(gableGeo, timber);
+    gable.position.set(0, 2.6, gz);
+    gable.castShadow = true;
+    group.add(gable);
+  }
   const left = box(2.6, 0.16, 3.8, terracotta, -1.05, 3.35, 0);
   left.rotation.z = 0.55;
   const right = box(2.6, 0.16, 3.8, terracotta, 1.05, 3.35, 0);
   right.rotation.z = -0.55;
   box(0.16, 0.14, 3.9, dark, 0, 3.85, 0);
-  box(0.9, 1.8, 0.12, dark, 0, 0.9, 1.62);
-  box(0.7, 0.7, 0.1, glow, -1.2, 1.6, 1.62);
-  box(1.4, 0.3, 0.3, dark, -1.2, 1.1, 1.7);
+  // The door faces -z: the default chase camera looks +z from spawn, so
+  // the door must be on the cottage face that looks back at the player.
+  // The +z face points away from spawn and the door read as missing.
+  const doorMat = new THREE.MeshLambertMaterial({ color: 0x5a3a22, flatShading: true });
+  const doorFrameMat = new THREE.MeshLambertMaterial({ color: 0x3a2a1a, flatShading: true });
+  box(1.1, 2.0, 0.1, doorFrameMat, 0, 1.0, -1.6);
+  box(0.9, 1.8, 0.12, doorMat, 0, 0.9, -1.62);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshLambertMaterial({ color: 0xc9a227, flatShading: true }));
+  knob.position.set(0.32, 0.95, -1.7);
+  group.add(knob);
+  box(0.7, 0.7, 0.1, glow, -1.2, 1.6, -1.62);
+  box(1.4, 0.3, 0.3, dark, -1.2, 1.1, -1.7);
   const flowerMat = new THREE.MeshLambertMaterial({ color: 0x9b59d0, flatShading: true });
   for (let i = 0; i < 4; i++) {
     const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), i % 2 ? new THREE.MeshLambertMaterial({ color: 0xf2c230, flatShading: true }) : flowerMat);
-    f.position.set(-1.7 + i * 0.35, 1.35, 1.72);
+    f.position.set(-1.7 + i * 0.35, 1.35, -1.72);
     group.add(f);
   }
   const logMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b, flatShading: true });
@@ -54,7 +78,7 @@ function buildCottage(THREE, heightmap) {
     group.add(log);
   }
   const lantern = new THREE.PointLight(0xff9a2a, 12, 14, 1.8);
-  lantern.position.set(1.2, 1.8, 1.9);
+  lantern.position.set(1.2, 1.8, -1.9);
   group.add(lantern);
   const cx = 6;
   // +z, not -z: the default chase camera faces +z from spawn, so the
@@ -83,7 +107,7 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
   // deterministically in meadow and clearing biomes. Fishing spots sit
   // on the river line. Tillable soil is meadow or clearing near the river.
   const gatherables = [
-    ...(vegetation.treePositions || []).map((t, i) => ({ kind: 'tree', id: `tree-${i}`, pos: { x: t.x, z: t.z } })),
+    ...(vegetation.treePositions || []).map((t, i) => ({ kind: 'tree', id: `tree-${i}`, pos: { x: t.x, z: t.z }, s: t.s || 1 })),
     ...(vegetation.rockPositions || []).slice(0, 120).map((r, i) => ({ kind: 'stone', id: `stone-${i}`, pos: { x: r.x, z: r.z } })),
   ];
   {

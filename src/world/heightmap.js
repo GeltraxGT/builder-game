@@ -125,7 +125,7 @@ export function createHeightmap(seed = DEFAULT_SEED) {
     const clearD = dist2d(x, z, locations.clearing);
     if (clearD < 18) h += (3.2 - h) * (1 - clearD / 18) * 0.6;
     const pd = pathDistance(x, z);
-    if (pd < 3) h += (3.0 - h) * (1 - pd / 3) * 0.35;
+    if (pd < 1.5) h += (3.0 - h) * (1 - pd / 1.5) * 0.35;
     const edge = Math.max(Math.abs(x), Math.abs(z));
     if (edge > WORLD_SIZE / 2 - 12) {
       h += (edge - (WORLD_SIZE / 2 - 12)) * 0.55;
@@ -148,7 +148,7 @@ export function createHeightmap(seed = DEFAULT_SEED) {
     if (dist2d(x, z, locations.forest) < locations.forest.r && moistureAt(x, z) > 0.35) return 'forest';
     if (dist2d(x, z, locations.clearing) < locations.clearing.r) return 'clearing';
     if (dist2d(x, z, locations.spawn) < 8) return 'meadow';
-    if (rd < 5.5 || pathDistance(x, z) < 2.4) return 'sand';
+    if (rd < 5.5 || pathDistance(x, z) < 1.2) return 'sand';
     return 'meadow';
   }
 

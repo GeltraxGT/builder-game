@@ -134,7 +134,7 @@ export function createBook(root, state, systems, callbacks) {
     return card;
   }
 
-  function renderTreePage(treeId) {
+  function renderTreePage(treeId, animate = true) {
     const tree = SKILL_TREES[treeId];
     const catalog = TREE_CATALOG.find((t) => t.id === treeId);
     const t = (state && state.skills && state.skills[treeId]) || { xp: 0, level: 1 };
@@ -184,7 +184,7 @@ export function createBook(root, state, systems, callbacks) {
       const card = nodeCard(node, treeId);
       card.dataset.stagger = '';
       rightPage.append(card);
-      animateIn(card, i);
+      if (animate) animateIn(card, i);
     });
   }
 
@@ -212,7 +212,7 @@ export function createBook(root, state, systems, callbacks) {
     return 'needs ' + gates.map((g) => (g.node ? `${g.tree}:${g.node}` : `${g.tree} level ${g.level}`)).join(' and ');
   }
 
-  function renderRecipesPage() {
+  function renderRecipesPage(animate = true) {
     leftPage.replaceChildren();
     leftPage.append(el('h3', 'bg-tree-title', '📜 Recipes'));
     leftPage.append(el('p', 'bg-card-sub', 'Every recipe you have discovered. A recipe is discovered when its skill is learned, or when it needs no skill. Undiscovered recipes name the skill that unlocks them.'));
@@ -235,17 +235,18 @@ export function createBook(root, state, systems, callbacks) {
         card.append(el('div', 'bg-locked', `Undiscovered: ${recipeLockText(recipe)}`));
       }
       rightPage.append(card);
-      animateIn(card, i);
+      if (animate) animateIn(card, i);
     });
   }
 
-  function renderBestiaryPage() {
+  function renderBestiaryPage(animate = true) {
     leftPage.replaceChildren();
     leftPage.append(el('h3', 'bg-tree-title', '🐾 Bestiary'));
     leftPage.append(el('p', 'bg-card-sub', 'Animals you have hunted. Drops stay hidden until your first hunt of that species.'));
     const hunted = (state && state.hunted) || {};
-    const huntedCount = BESTIARY.filter((a) => Number(hunted[a.id] || 0) > 0).length;
-    leftPage.append(el('p', 'bg-card-sub', `${huntedCount} of ${BESTIARY.length} species hunted.`));
+    const huntable = BESTIARY.filter((a) => a.huntable !== false);
+    const huntedCount = huntable.filter((a) => Number(hunted[a.id] || 0) > 0).length;
+    leftPage.append(el('p', 'bg-card-sub', `${huntedCount} of ${huntable.length} huntable species hunted. Farm animals are not hunted.`));
     leftPage.append(el('p', 'bg-card-sub', 'Raw meat harms when eaten. Cook meat at the fire. Hide becomes leather. Bones become better tools.'));
     rightPage.replaceChildren();
     BESTIARY.forEach((animal, i) => {
@@ -254,7 +255,8 @@ export function createBook(root, state, systems, callbacks) {
       card.dataset.stagger = '';
       card.append(el('div', 'bg-card-name', `${animal.icon} ${animal.name}  ·  ${animal.temperament}`));
       card.append(el('div', 'bg-card-sub', animal.behaviour));
-      if (!animal.inValley) card.append(el('div', 'bg-locked', 'Not in the valley yet.'));
+      if (animal.huntable === false) card.append(el('div', 'bg-locked', 'Farm animal. Not hunted.'));
+      else if (!animal.inValley) card.append(el('div', 'bg-locked', 'Not in the valley yet.'));
       else if (count > 0) {
         card.append(el('div', 'bg-card-sub', `Hunted: ${count}`));
         card.append(el('div', 'bg-card-sub', `Drops: meat ${animal.drops.meat}, hide ${animal.drops.hide}, bone ${animal.drops.bone}`));
@@ -262,7 +264,7 @@ export function createBook(root, state, systems, callbacks) {
         card.append(el('div', 'bg-card-sub', 'Not yet hunted. Drops hidden until your first hunt.'));
       }
       rightPage.append(card);
-      animateIn(card, i);
+      if (animate) animateIn(card, i);
     });
   }
 
@@ -283,12 +285,12 @@ export function createBook(root, state, systems, callbacks) {
     });
   }
 
-  function render() {
+  function render(animate = true) {
     markTabs();
     if (current === 'cover') renderCover();
-    else if (current === 'recipes') renderRecipesPage();
-    else if (current === 'bestiary') renderBestiaryPage();
-    else renderTreePage(current);
+    else if (current === 'recipes') renderRecipesPage(animate);
+    else if (current === 'bestiary') renderBestiaryPage(animate);
+    else renderTreePage(current, animate);
   }
 
   function open(chapter = 'cover', direction = 1) {
@@ -296,7 +298,7 @@ export function createBook(root, state, systems, callbacks) {
     openState = true;
     overlay.classList.add('is-open');
     document.body.classList.add('bg-book-open');
-    render();
+    render(true);
     flipPage(spread, direction);
   }
 
@@ -306,8 +308,12 @@ export function createBook(root, state, systems, callbacks) {
     document.body.classList.remove('bg-book-open');
   }
 
+  // Refresh runs every frame while the book is open, so it must not
+  // restart the card fade-in. Rebuilding the cards each frame reset the
+  // opacity animation, which left learned cards stuck near-transparent
+  // and unreadable. Refresh re-renders without animating.
   function refresh() {
-    if (openState) render();
+    if (openState) render(false);
   }
 
   function onKeyDown(event) {

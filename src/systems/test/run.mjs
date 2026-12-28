@@ -414,6 +414,26 @@ function freshSystems() {
 
 // Hunting level 5 halves the stamina cost of a hunt, and a set trap
 // holds passive prey at no stamina cost but never dangerous prey.
+// Farm animals are not huntable, and a wolf is huntable only when one
+// is present in the live herd.
+{
+  const s = freshSystems();
+  s.inventory.add('wood', 2);
+  s.inventory.add('stone', 1);
+  s.inventory.add('rope', 1);
+  s.crafting.craft('wooden-spear');
+  const cow = s.hunting.huntAnimal('cow', 'spear');
+  assertEqual(cow.ok, false, 'hunting a cow fails, cows are farm animals');
+  const sheep = s.hunting.huntAnimal('sheep', 'spear');
+  assertEqual(sheep.ok, false, 'hunting a sheep fails, sheep are farm animals');
+  s.hunting.setHerdChecker(() => 0);
+  const wolf = s.hunting.huntAnimal('wolf', 'spear');
+  assertEqual(wolf.ok, false, 'hunting a wolf fails while no wolf is in the valley');
+  s.hunting.setHerdChecker((species) => (species === 'wolf' ? 1 : 0));
+  const wolfHere = s.hunting.huntAnimal('wolf', 'spear');
+  assertEqual(wolfHere.ok, true, 'hunting a wolf succeeds once a wolf is in the valley');
+}
+
 {
   const s = freshSystems();
   s.inventory.add('wood', 2);
@@ -629,6 +649,10 @@ function freshSystems() {
   s.inventory.add('fibre', 1);
   s.crafting.craft('bait');
   assertEqual(s.inventory.qty('bait'), 2, 'bait crafts 2 per craft');
+  const early = s.fishing.catchFish();
+  assertEqual(early.ok, false, 'catching fails before the bite, 5 to 15 seconds after the cast');
+  assertEqual(early.reason, 'no bite yet', 'early catch names the missing bite');
+  s.state.flags.fishingCastAt = Date.now() - 20000;
   const caught = s.fishing.catchFish();
   assertEqual(caught.ok, true, 'catching succeeds with bait');
   assertEqual(caught.qty, 1, 'one catch adds 1 raw fish');

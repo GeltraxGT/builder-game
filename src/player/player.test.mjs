@@ -6,12 +6,16 @@ import { createPlayer } from './index.js';
 import { applyGatherHit, freshProgress } from './gather.js';
 
 let passed = 0;
+let failed = 0;
+let total = 0;
 function check(name, fn) {
+  total += 1;
   try {
     fn();
     passed += 1;
     console.log(`PASS ${name}`);
   } catch (err) {
+    failed += 1;
     console.log(`FAIL ${name}: ${err.message}`);
     process.exitCode = 1;
   }
@@ -158,6 +162,28 @@ check('WASD moves the player forward', () => {
   const before = { ...state.player.pos };
   player.update(1, { keys: new Set(['KeyW']) });
   assert.ok(Math.hypot(state.player.pos.x - before.x, state.player.pos.z - before.z) > 3);
+});
+
+check('walking into a tree trunk stops at the trunk', () => {
+  const state = freshState();
+  const world = { heightAt: () => 0, gatherables: [{ kind: 'tree', id: 'tree-0', pos: { x: 0, z: -3 }, s: 1 }] };
+  const player = createPlayer(stubScene(), state, world, {});
+  player.update(1, { keys: new Set(['KeyW']) });
+  const d = Math.hypot(state.player.pos.x - 0, state.player.pos.z - (-3));
+  assert.ok(state.player.pos.z < -1, 'player moved toward the tree');
+  assert.ok(d >= 0.9, `player stopped at trunk radius, distance ${d}`);
+});
+
+check('a stone node reports depleted after its stock is picked', () => {
+  const state = freshState();
+  const player = createPlayer(stubScene(), state, flatWorld, {});
+  const stone = { kind: 'stone', id: 'stone-0', pos: { x: 0, z: -1 } };
+  // Stock is 2. Cooldown is 0.5s, so advance the clock between hits.
+  player.update(1, {});
+  assert.deepEqual(player.gather(stone).yielded, { stone: 1 });
+  player.update(1, {});
+  assert.deepEqual(player.gather(stone).yielded, { stone: 1 });
+  assert.equal(player.isNodeDepleted('stone-0'), true);
 });
 
 check('core array pos [x,y,z] stays in sync after movement', () => {
@@ -358,4 +384,5 @@ check('bed sleep without a bed fails', () => {
   assert.equal(player.sleep('bed').reason, 'no-bed');
 });
 
-console.log(`${passed} player checks passed`);
+console.log(`${passed} of ${total} player checks passed`);
+if (failed > 0) console.log(`${failed} player checks failed`);

@@ -85,10 +85,10 @@ export function buildSky(scene, rng) {
     for (let j = 0; j < puffs; j++) {
       const puff = new THREE.Mesh(puffGeo, cloudMat);
       puff.position.set((j - puffs / 2) * 4 + rng() * 2, rng() * 1.5, rng() * 3 - 1.5);
-      puff.scale.set(4 + rng() * 4, 1.6 + rng() * 1.2, 2.5 + rng() * 2);
+      puff.scale.set(6 + rng() * 5, 2.2 + rng() * 1.5, 3.5 + rng() * 2.5);
       cloud.add(puff);
     }
-    cloud.position.set(rng() * 360 - 180, 55 + rng() * 30, rng() * 360 - 180);
+    cloud.position.set(rng() * 120 - 60, 13 + rng() * 6, rng() * 120 - 60);
     cloud.userData.speed = 0.6 + rng() * 1.2;
     clouds.push(cloud);
     group.add(cloud);
@@ -97,12 +97,19 @@ export function buildSky(scene, rng) {
   const tmpTop = new THREE.Color();
   const tmpHorizon = new THREE.Color();
 
-  // Moon and stars. The moon is a pale disc opposite the sun, the
-  // stars are points on the dome. Both fade in as daylight fades out.
+  // Moon and stars. The moon sits low in the forward sky at night,
+  // about 25 degrees up, so it appears in the frame from the default
+  // chase camera instead of nearly overhead. The sun gets a visible
+  // disc too, biased toward the forward sky and kept at least 20
+  // degrees up, so the boot frame shows a sun.
   const moonMat = new THREE.MeshBasicMaterial({ color: 0xf2ead0, fog: false, transparent: true, opacity: 0 });
   const moon = new THREE.Mesh(new THREE.CircleGeometry(14, 24), moonMat);
   moon.name = 'moon';
   group.add(moon);
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xfff2c0, fog: false, transparent: true, opacity: 1 });
+  const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(11, 24), sunMat);
+  sunDisc.name = 'sunDisc';
+  group.add(sunDisc);
   const starGeo = new THREE.BufferGeometry();
   const starPos = new Float32Array(320 * 3);
   for (let i = 0; i < 320; i++) {
@@ -139,9 +146,15 @@ export function buildSky(scene, rng) {
     hemi.intensity = 0.25 + daylight * 0.65 * dim;
     uniforms.sunColor.value.setHSL(0.11, sunset > 0.4 ? 0.85 : 0.4, 0.6 + daylight * 0.2);
     const night = 1 - daylight;
-    moon.position.copy(sunDir).multiplyScalar(-380);
+    const moonDir = new THREE.Vector3(0.2, 0.25, 0.95).normalize();
+    moon.position.copy(moonDir).multiplyScalar(380);
     moon.lookAt(0, 0, 0);
     moonMat.opacity = night * 0.95;
+    const sunDiscDir = new THREE.Vector3(sunDir.x * 0.4, Math.max(sunDir.y * 0.45, 0.2), sunDir.z + 0.9).normalize();
+    sunDisc.position.copy(sunDiscDir).multiplyScalar(380);
+    sunDisc.lookAt(0, 0, 0);
+    sunMat.opacity = daylight * 0.95;
+    sunDisc.visible = sunDir.y > -0.05;
     starMat.opacity = night * 0.9;
     nightAmbient.intensity = night * 0.35;
     if (scene.fog) {
@@ -156,10 +169,10 @@ export function buildSky(scene, rng) {
     cloudMat.opacity = cover;
     for (const cloud of clouds) {
       cloud.position.x += cloud.userData.speed * dt;
-      if (cloud.position.x > 200) cloud.position.x = -200;
+      if (cloud.position.x > 90) cloud.position.x = -90;
       cloud.visible = true;
     }
   }
 
-  return { group, sunLight, hemi, clouds, moon, stars, update, updateClouds };
+  return { group, sunLight, hemi, clouds, moon, stars, sunDisc, update, updateClouds };
 }

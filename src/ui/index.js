@@ -26,6 +26,7 @@ const SCREENS = {
   quests: 'quests',
   pause: 'pause',
   settings: 'settings',
+  farm: 'farm',
 };
 
 const KEYMAP = {
@@ -36,9 +37,15 @@ const KEYMAP = {
   KeyB: 'build',
   KeyM: 'map',
   KeyQ: 'quests',
+  KeyG: 'farm',
 };
 
-export function createUI(state, systems, building) {
+// Foods and drinks the inventory and hotbar can consume, with the
+// systems call each one uses.
+export const EATABLE = ['meat_raw', 'meat_cooked', 'fish_raw', 'fish_cooked', 'meat_smoked', 'crop_berry', 'food', 'stew', 'bread'];
+export const DRINKABLE = ['water', 'water_boiled'];
+
+export function createUI(state, systems, building, player) {
   const safeState = state || {};
   safeState.player = safeState.player || {};
   safeState.inv = safeState.inv || {};
@@ -67,10 +74,90 @@ export function createUI(state, systems, building) {
 
   let openMap = () => {};
   let openBook = () => {};
+  let selectedSlot = 0;
+
+  // The hotbar lists tools first, then resources, in the same order
+  // the HUD renders them, so a slot index resolves to one item here
+  // and in the HUD. Using a slot consumes food and drink, attacks
+  // with a spear or bow, casts a fishing rod, and plants a seed in
+  // the first tilled plot. It never only toasts.
+  function hotbarItem(slot) {
+    const tools = (safeState && safeState.tools) || {};
+    const toolItems = Object.entries(tools).map(([id, tool]) => ({ id, kind: 'tool' }));
+    const inv = (safeState && safeState.inv) || {};
+    const resourceItems = Object.entries(inv).filter(([, qty]) => Number(qty) > 0).map(([id]) => ({ id, kind: 'resource' }));
+    return [...toolItems, ...resourceItems].slice(0, 9)[slot] || null;
+  }
+
+  function useItem(id) {
+    if (!id) return 'Empty slot.';
+    if (EATABLE.includes(id)) {
+      const res = systems && systems.survival ? systems.survival.eatFood(id) : { ok: false, reason: 'game not ready' };
+      return res.ok ? `Ate ${id}. Hunger ${Math.round(safeState.player.hunger || 0)}.` : `Cannot eat: ${res.reason || 'unknown reason'}.`;
+    }
+    if (DRINKABLE.includes(id)) {
+      const res = systems && systems.survival ? systems.survival.drink(id) : { ok: false, reason: 'game not ready' };
+      return res.ok ? (res.sick ? 'Drank water. You feel sick.' : `Drank water. Thirst ${Math.round(safeState.player.thirst || 0)}.` ) : `Cannot drink: ${res.reason || 'unknown reason'}.`;
+    }
+    if (id === 'wooden-spear' || id === 'bow') {
+      if (!player || typeof player.attack !== 'function') return 'No player to attack with.';
+      const res = player.attack(id === 'wooden-spear' ? 'spear' : 'bow');
+      return res.ok ? (res.hit ? `Hit for ${res.damage} damage.` : 'Attack missed. Nothing in range.') : `Cannot attack: ${res.reason || 'unknown reason'}.`;
+    }
+    if (id === 'fishing-rod') return useFishing();
+    if (id === 'seed_berry' || id === 'seed_wheat') {
+      const plot = (safeState.farm || []).find((p) => p.tilled && !p.crop);
+      if (!plot) return 'No tilled plot. Till soil from the Farm panel first.';
+      if (!player || typeof player.plant !== 'function') return 'No player to plant with.';
+      const res = player.plant(plot.id, id);
+      return res.ok ? `Planted ${id} in ${plot.id}.` : `Cannot plant: ${res.reason || 'unknown reason'}.`;
+    }
+    if (id === 'bandage') {
+      const res = systems && systems.survival ? systems.survival.useBandage() : { ok: false, reason: 'game not ready' };
+      return res.ok ? 'Used a bandage.' : `Cannot use: ${res.reason || 'unknown reason'}.`;
+    }
+    return `${id} selected. Nothing to use it on yet.`;
+  }
+
+  function useHotbarSlot(slot) {
+    selectedSlot = slot;
+    const item = hotbarItem(slot);
+    const message = item ? useItem(item.id) : 'Empty slot.';
+    hud.showToast(`Slot ${slot + 1}: ${message}`);
+    hud.update();
+    return message;
+  }
+
+  function useFishing() {
+    if (!player || typeof player.castFishing !== 'function') return 'No player to fish with.';
+    const fishing = player.fishing;
+    if (fishing && (fishing.state === 'waiting' || fishing.state === 'bite')) {
+      const res = player.reelInFishing();
+      return res.ok ? 'Caught a raw fish.' : `Reeled in: ${res.reason || 'nothing'}.`;
+    }
+    const res = player.castFishing();
+    return res.ok ? 'Cast the line. Wait for a bite, then reel in.' : `Cannot cast: ${res.reason || 'unknown reason'}.`;
+  }
+
+  function useAttack() {
+    if (!player || typeof player.attack !== 'function') { hud.showToast('No player to attack with.'); return; }
+    const weapon = safeState.flags.hasSpear ? 'spear' : (safeState.flags.hasBow ? 'bow' : null);
+    if (!weapon) { hud.showToast('No spear or bow. Craft a wooden spear first.'); return; }
+    const res = player.attack(weapon);
+    hud.showToast(res.ok ? (res.hit ? `Hit for ${res.damage} damage.` : 'Attack missed. Nothing in range.') : `Cannot attack: ${res.reason || 'unknown reason'}.`);
+    hud.update();
+  }
+
+  function handleAction(action) {
+    if (action === 'attack') useAttack();
+    else if (action === 'fish') { hud.showToast(useFishing()); hud.update(); }
+    else if (action === 'farm') show('farm');
+  }
+
   const hud = createHud(root, safeState, (slot) => {
     if (slot === -1) { openMap(); return; }
-    hud.showToast(`Hotbar slot ${slot + 1} selected.`);
-  }, () => openBook('cover'));
+    useHotbarSlot(slot);
+  }, () => openBook('cover'), handleAction);
 
   let book;
   let panels;
@@ -82,6 +169,8 @@ export function createUI(state, systems, building) {
     hideLoading,
     toast: (message) => hud.showToast(message),
     get currentScreen() { return book && book.isOpen ? 'book' : (panels ? panels.current : null); },
+    useHotbarSlot,
+    useItem,
   };
   book = createBook(root, safeState, systems || {}, {
     toast: (message) => hud.showToast(message),
@@ -94,6 +183,8 @@ export function createUI(state, systems, building) {
     refreshHud: () => hud.update(),
     showLoading,
     openBook: (chapter) => openBook(chapter),
+    player,
+    useItem: (id) => useItem(id),
   });
   openMap = () => show('map');
 
@@ -184,7 +275,7 @@ export function createUI(state, systems, building) {
       show(screen);
     }
     if (/^Digit[1-9]$/.test(event.code)) {
-      hud.showToast(`Hotbar slot ${event.code.slice(5)} selected.`);
+      useHotbarSlot(Number(event.code.slice(5)) - 1);
     }
   }
   document.addEventListener('keydown', onKeyDown);

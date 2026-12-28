@@ -129,6 +129,14 @@ export function createPanels(root, state, systems, building, callbacks) {
         card.append(el('div', 'bg-card-sub', max ? `Durability: ${cur} of ${max}` : `Durability: ${cur}`));
         if (cur === 0) card.append(el('div', 'bg-locked', 'Broken. Repair for half the craft cost or remake it.'));
         else if (max && cur / max < 0.25) card.append(el('div', 'bg-warning', 'Worn. Repair it soon.'));
+        if (['wooden-spear', 'bow', 'fishing-rod'].includes(id) && cur > 0) {
+          card.append(button('Use', () => {
+            const message = callbacks.useItem ? callbacks.useItem(id) : 'Nothing to use it with.';
+            callbacks.toast(message);
+            renderInventory();
+            callbacks.refreshHud();
+          }, 'bg-btn'));
+        }
         toolList.append(card);
       });
       body.append(toolList);
@@ -141,6 +149,9 @@ export function createPanels(root, state, systems, building, callbacks) {
       return;
     }
     const grid = el('div', 'bg-grid');
+    const eatable = ['meat_raw', 'meat_cooked', 'fish_raw', 'fish_cooked', 'meat_smoked', 'crop_berry', 'food', 'stew', 'bread'];
+    const drinkable = ['water', 'water_boiled'];
+    const usable = ['wooden-spear', 'bow', 'fishing-rod', 'seed_berry', 'seed_wheat', 'bandage'];
     entries.forEach(([id, qty], i) => {
       const res = RESOURCES[id] || { name: id, icon: '📦' };
       const card = el('div', 'bg-card');
@@ -148,6 +159,18 @@ export function createPanels(root, state, systems, building, callbacks) {
       card.append(el('div', 'bg-card-icon', res.icon));
       card.append(el('div', 'bg-card-name', res.name));
       card.append(el('div', 'bg-card-sub', `x${qty}`));
+      let actionLabel = null;
+      if (eatable.includes(id)) actionLabel = 'Eat';
+      else if (drinkable.includes(id)) actionLabel = 'Drink';
+      else if (usable.includes(id)) actionLabel = 'Use';
+      if (actionLabel) {
+        card.append(button(actionLabel, () => {
+          const message = callbacks.useItem ? callbacks.useItem(id) : 'Nothing to use it with.';
+          callbacks.toast(message);
+          renderInventory();
+          callbacks.refreshHud();
+        }, 'bg-btn'));
+      }
       grid.append(card);
       animateIn(card, i);
     });
@@ -260,7 +283,10 @@ export function createPanels(root, state, systems, building, callbacks) {
       const detail = el('div', 'bg-piece-detail');
       detail.append(el('h3', 'bg-tree-title', `${selected.name}  ·  ${selected.kind}`));
       detail.append(el('div', 'bg-card-sub', `Cost: ${formatCost(selected.cost)}`));
-      detail.append(el('div', 'bg-card-sub', `Build time: ${selected.timeSec}s  ·  Stamina: ${selected.staminaCost ?? 10}  ·  Durability: ${selected.durability}  ·  Insulation: ${selected.insulation}`));
+      // Placement is instant in this build, so no build time is listed.
+      // The registry timeSec stays as data, but the menu never shows a
+      // time the game does not take.
+      detail.append(el('div', 'bg-card-sub', `Stamina: ${selected.staminaCost ?? 10}  ·  Durability: ${selected.durability}  ·  Insulation: ${selected.insulation}`));
       detail.append(el('div', 'bg-card-sub', `Fire risk: ${selected.fireRisk}  ·  Upkeep: ${selected.upkeepPerDay}/day`));
       const merits = el('ul', 'bg-merits');
       (selected.merits || []).forEach((m) => merits.append(el('li', '', m)));
@@ -306,6 +332,64 @@ export function createPanels(root, state, systems, building, callbacks) {
     }
   }
 
+  function renderFarm() {
+    setTitle('Farm  [G]');
+    body.replaceChildren();
+    body.append(el('p', 'bg-note', 'Till soil near the river, plant a seed, water it daily, and harvest after it grows. Berries take 2 days, wheat 4 days.'));
+    const playerApi = callbacks.player || null;
+    body.append(button('Till soil here', () => {
+      if (!playerApi || typeof playerApi.till !== 'function') { callbacks.toast('No player to till with.'); return; }
+      const res = playerApi.till(playerApi.position.x, playerApi.position.z);
+      callbacks.toast(res.ok ? `Tilled ${res.plot.id}.` : `Cannot till: ${res.reason || 'unknown reason'}.`);
+      renderFarm();
+      callbacks.refreshHud();
+    }, 'bg-btn bg-wide'));
+    const plots = (state && state.farm) || [];
+    if (!plots.length) {
+      body.append(el('p', 'bg-empty', 'No plots yet. Till soil to start one.'));
+      return;
+    }
+    const list = el('div', 'bg-list');
+    plots.forEach((plot) => {
+      const card = el('div', 'bg-card');
+      const crop = plot.crop || 'empty';
+      const growth = plot.crop ? `growth ${plot.growth || 0} days, watered: ${plot.watered ? 'yes' : 'no'}` : 'tilled, nothing planted';
+      card.append(el('div', 'bg-card-name', `${plot.id} · ${crop}`));
+      card.append(el('div', 'bg-card-sub', growth));
+      if (!plot.crop) {
+        for (const seed of ['seed_berry', 'seed_wheat']) {
+          const has = Number((state.inv && state.inv[seed]) || 0);
+          if (has > 0) {
+            card.append(button(`Plant ${seed}`, () => {
+              const res = playerApi.plant(plot.id, seed);
+              callbacks.toast(res.ok ? `Planted ${seed}.` : `Cannot plant: ${res.reason || 'unknown reason'}.`);
+              renderFarm();
+              callbacks.refreshHud();
+            }, 'bg-btn'));
+          }
+        }
+        if (!Number((state.inv && state.inv.seed_berry) || 0) && !Number((state.inv && state.inv.seed_wheat) || 0)) {
+          card.append(el('div', 'bg-card-sub', 'No seeds in the pack.'));
+        }
+      } else {
+        card.append(button('Water', () => {
+          const res = playerApi.water(plot.id);
+          callbacks.toast(res.ok ? 'Watered the plot.' : `Cannot water: ${res.reason || 'unknown reason'}.`);
+          renderFarm();
+          callbacks.refreshHud();
+        }, 'bg-btn'));
+        card.append(button('Harvest', () => {
+          const res = playerApi.harvest(plot.id);
+          callbacks.toast(res.ok ? `Harvested ${JSON.stringify(res.yielded || {})}.` : `Cannot harvest: ${res.reason || 'unknown reason'}.`);
+          renderFarm();
+          callbacks.refreshHud();
+        }, 'bg-btn'));
+      }
+      list.append(card);
+    });
+    body.append(list);
+  }
+
   function renderMap() {
     setTitle('Map  [M]');
     body.replaceChildren();
@@ -313,11 +397,19 @@ export function createPanels(root, state, systems, building, callbacks) {
     const map = el('div', 'bg-map');
     map.setAttribute('role', 'img');
     map.setAttribute('aria-label', 'World map with named locations');
+    // Simple terrain shading: a river line and a hill patch, so the
+    // map is not only a flat gradient.
+    const riverLine = el('div', 'bg-map-river');
+    map.append(riverLine);
+    const hillPatch = el('div', 'bg-map-hill');
+    map.append(hillPatch);
     locations.forEach((loc) => {
       const pin = el('button', 'bg-pin', `📍 ${loc.name}`);
       pin.type = 'button';
       // Clamp inside the box so edge pins such as the Quarry never clip.
-      pin.style.left = `${Math.max(9, Math.min(91, clamp01(loc.x)))}%`;
+      // The pin is centred on its point, so the band leaves room for
+      // half the pin width on each side.
+      pin.style.left = `${Math.max(14, Math.min(84, clamp01(loc.x)))}%`;
       pin.style.top = `${Math.max(9, Math.min(91, clamp01(loc.y)))}%`;
       pin.title = loc.note || loc.name;
       pin.addEventListener('click', () => callbacks.toast(`${loc.name}: ${loc.note || ''}`));
@@ -331,6 +423,9 @@ export function createPanels(root, state, systems, building, callbacks) {
       const you = el('div', 'bg-pin bg-pin-you', '● You');
       you.style.left = `${Math.max(6, Math.min(94, ((px + 128) / 256) * 100))}%`;
       you.style.top = `${Math.max(6, Math.min(94, ((pz + 128) / 256) * 100))}%`;
+      // Offset the marker below the pin point so it never sits on top
+      // of the Spawn Meadow label at the same coordinates.
+      you.style.marginTop = '16px';
       you.title = 'You are here';
       map.append(you);
     }
@@ -432,6 +527,7 @@ export function createPanels(root, state, systems, building, callbacks) {
     crafting: renderCrafting,
     skills: renderSkills,
     build: renderBuild,
+    farm: renderFarm,
     map: renderMap,
     quests: renderQuests,
     pause: renderPause,

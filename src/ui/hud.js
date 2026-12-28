@@ -38,7 +38,31 @@ function timeLabel(timeOfDay) {
   return 'Night';
 }
 
-export function createHud(root, state, onHotbarSelect, onBookOpen) {
+function questProgress(questId, state) {
+  const inv = (state && state.inv) || {};
+  const flags = (state && state.flags) || {};
+  const buildings = (state && state.buildings) || [];
+  const kindCount = (kind) => buildings.filter((b) => b && b.pieceId && b.pieceId.indexOf(kind) === 0).length;
+  const counts = {
+    'first-wood': [inv.wood || 0, 1, 'wood'],
+    'gather-fibre': [inv.fibre || 0, 3, 'fibre'],
+    'pick-stone': [inv.stone || 0, 1, 'stone'],
+    'chop-wood': [flags.woodChopped || 0, 10, 'wood chopped'],
+    'hunt-first': [flags.animalsHunted || 0, 1, 'hunted'],
+    'hunt-dangerous': [flags.dangerousHunted || 0, 1, 'hunted'],
+    'catch-fish': [flags.fishCaught || 0, 1, 'fish caught'],
+    'plant-crop': [flags.cropsPlanted || 0, 1, 'planted'],
+    'build-lean-to': [kindCount('wall') + kindCount('roof'), 5, 'pieces'],
+    'build-hut': [kindCount('wall') + kindCount('roof') + kindCount('door'), 6, 'pieces'],
+    'build-timber-house': [buildings.length, 15, 'pieces'],
+    'build-mansion': [buildings.length, 80, 'pieces'],
+  };
+  const c = counts[questId];
+  if (!c) return null;
+  return `${Math.min(c[0], c[1])} of ${c[1]} ${c[2]}`;
+}
+
+export function createHud(root, state, onHotbarSelect, onBookOpen, onAction) {
   const hud = el('div', 'bg-hud');
   hud.setAttribute('aria-label', 'Heads up display');
 
@@ -91,7 +115,7 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
   minimap.append(playerDot);
   minimap.addEventListener('click', () => onHotbarSelect(-1));
   hud.append(minimap);
-  const minimapLegend = el('div', 'bg-minimap-legend', '● You  ● Place  N up');
+  const minimapLegend = el('div', 'bg-minimap-legend', '● You  •  N up');
   hud.append(minimapLegend);
 
   const journalBtn = el('button', 'bg-journal-btn', '📖 Journal [J]');
@@ -99,6 +123,24 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
   journalBtn.setAttribute('aria-label', 'Open the codex journal');
   journalBtn.addEventListener('click', () => { if (typeof onBookOpen === 'function') onBookOpen(); });
   hud.append(journalBtn);
+
+  // Action buttons. These are the only way to attack, fish, and farm
+  // without a keyboard, so they call the same player actions as the
+  // hotbar and the keys. Attack uses the equipped spear or bow.
+  const actionRow = el('div', 'bg-action-row');
+  const actionDefs = [
+    { id: 'attack', label: '⚔️ Attack [F]' },
+    { id: 'fish', label: '🎣 Fish' },
+    { id: 'farm', label: '🌾 Farm [G]' },
+  ];
+  for (const def of actionDefs) {
+    const btn = el('button', 'bg-action-btn', def.label);
+    btn.type = 'button';
+    btn.setAttribute('aria-label', def.label);
+    btn.addEventListener('click', () => { if (typeof onAction === 'function') onAction(def.id); });
+    actionRow.append(btn);
+  }
+  hud.append(actionRow);
 
   const hotbar = el('div', 'bg-hotbar');
   hotbar.setAttribute('role', 'toolbar');
@@ -178,8 +220,12 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
     const active = Object.entries(quests).find(([, q]) => q && !q.done);
     const activeQuest = active ? QUESTS.find((q) => q.id === active[0]) : null;
     if (activeQuest) {
-      const done = active[1].stage || 0;
-      questText.textContent = `${activeQuest.title} (${done} of ${activeQuest.steps.length})`;
+      // Real progress counts, not the stage number. Chop 10 Wood reads
+      // as wood chopped so far, and a build quest reads as pieces so far.
+      const progress = questProgress(activeQuest.id, state);
+      questText.textContent = progress
+        ? `${activeQuest.title} (${progress})`
+        : `${activeQuest.title} (${active[1].stage || 0} of ${activeQuest.steps.length})`;
     } else {
       questText.textContent = active ? active[0] : 'No active quest yet.';
     }

@@ -6,12 +6,16 @@ import { stepAnimal, freshAnimal } from './states.js';
 import { SPECIES } from './species.js';
 
 let passed = 0;
+let failed = 0;
+let total = 0;
 function check(name, fn) {
+  total += 1;
   try {
     fn();
     passed += 1;
     console.log(`PASS ${name}`);
   } catch (err) {
+    failed += 1;
     console.log(`FAIL ${name}: ${err.message}`);
     process.exitCode = 1;
   }
@@ -38,7 +42,7 @@ const rng = () => 0.5;
 check('at least 5 animals spawn', () => {
   const herd = createAnimals(stubScene(), freshState(), flatWorld, {});
   assert.ok(herd.animals.length >= 5);
-  assert.equal(herd.animals.length, 9);
+  assert.equal(herd.animals.length, 22);
 });
 
 check('all five species spawn', () => {
@@ -317,4 +321,5 @@ check('missed hit nearby makes a passive animal flee', () => {
   assert.equal(a.state, 'flee');
 });
 
-console.log(`${passed} animal checks passed`);
+console.log(`${passed} of ${total} animal checks passed`);
+if (failed > 0) console.log(`${failed} animal checks failed`);

@@ -130,6 +130,16 @@ function buildAnimalMesh(THREE, def) {
   }
   parts.head = box(THREE, 0.42 * s, 0.4 * s, 0.5 * s, def.bodyColor, 0, headY, headZ);
   group.add(parts.head);
+  const eyeMat = new THREE.MeshLambertMaterial({ color: 0x1d1d1d, flatShading: true });
+  for (const ex of [-0.13 * s, 0.13 * s]) {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.06 * s, 0.08 * s, 0.03 * s), eyeMat);
+    eye.position.set(ex, headY + 0.05 * s, headZ + 0.26 * s);
+    group.add(eye);
+  }
+  if (def.species === 'boar') {
+    const snout = box(THREE, 0.24 * s, 0.18 * s, 0.14 * s, def.bellyColor, 0, headY - 0.06 * s, headZ + 0.3 * s);
+    group.add(snout);
+  }
   if (def.horns) {
     const hornL = box(THREE, 0.08 * s, 0.3 * s, 0.08 * s, 0xd9d2c2, -0.25 * s, headY + 0.3 * s, headZ);
     hornL.rotation.z = 0.5;

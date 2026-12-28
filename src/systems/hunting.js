@@ -23,6 +23,10 @@ export const ANIMALS = {
 };
 
 export const HUNT_STAMINA_COST = { spear: 10, bow: 5 };
+// Only rabbit, deer, chicken, boar, and wolf are huntable per PLAN.md.
+// Cow, sheep, pig, horse, and llama are farm animals, not prey.
+export const HUNTABLE = ['rabbit', 'deer', 'chicken', 'boar', 'wolf'];
+export const FARM_ANIMALS = ['cow', 'sheep', 'pig', 'horse', 'llama'];
 export const TRACK_XP = 5;
 export const KILL_XP = 25;
 export const TRAP_XP = 5;
@@ -34,7 +38,12 @@ export function butcheringYield(level) {
   return BUTCHERING_YIELD[level] || 0.5;
 }
 
-export function createHunting(state, emit, inventory, skills, tools) {
+export function createHunting(state, emit, inventory, skills, tools, opts = {}) {
+  let herdChecker = opts.herdChecker || null;
+  function setHerdChecker(fn) {
+    herdChecker = typeof fn === 'function' ? fn : null;
+  }
+
   function getAnimal(id) {
     return ANIMALS[id] || null;
   }
@@ -95,6 +104,12 @@ export function createHunting(state, emit, inventory, skills, tools) {
   function huntAnimal(animalId, weapon) {
     const animal = getAnimal(animalId);
     if (!animal) return { ok: false, reason: 'unknown animal: ' + animalId, drops: null };
+    if (!HUNTABLE.includes(animalId)) {
+      return { ok: false, reason: animalId + ' is a farm animal, not huntable', drops: null };
+    }
+    if (herdChecker && herdChecker(animalId) <= 0) {
+      return { ok: false, reason: 'no ' + animalId + ' in the valley right now', drops: null };
+    }
     if (weapon !== 'spear' && weapon !== 'bow') {
       return { ok: false, reason: 'unknown weapon: ' + weapon, drops: null };
     }
@@ -161,6 +176,7 @@ export function createHunting(state, emit, inventory, skills, tools) {
   function recordWorldKill(animalId) {
     const animal = getAnimal(animalId);
     if (!animal) return { ok: false, reason: 'unknown animal: ' + animalId };
+    if (!HUNTABLE.includes(animalId)) return { ok: false, reason: animalId + ' is a farm animal, not huntable' };
     recordKill(animalId, animal, null);
     emit('hunt:kill', { animal: animalId, weapon: 'world', drops: null });
     return { ok: true, reason: null };
@@ -170,5 +186,5 @@ export function createHunting(state, emit, inventory, skills, tools) {
     return Object.values(ANIMALS);
   }
 
-  return { getAnimal, trackAnimal, setTrap, huntAnimal, huntCost, butcherDrops, listAnimals, recordWorldHit, recordWorldKill };
+  return { getAnimal, trackAnimal, setTrap, huntAnimal, huntCost, butcherDrops, listAnimals, recordWorldHit, recordWorldKill, setHerdChecker };
 }

@@ -299,16 +299,16 @@ export const BUILD_KINDS = KIND_ORDER.filter((k) => PIECES.some((p) => p.kind ==
 // chicken, and boar spawn in the valley. The wolf arrives by respawn
 // after 2 to 4 days, never in the initial herd.
 export const BESTIARY = [
-  { id: 'cow', name: 'Cow', icon: '🐄', temperament: 'Passive', behaviour: 'Wanders and grazes. Flees when you get close.', drops: { meat: 2, hide: 1, bone: 1 }, inValley: true },
-  { id: 'sheep', name: 'Sheep', icon: '🐑', temperament: 'Passive', behaviour: 'Wanders and grazes. Flees when you get close.', drops: { meat: 1, hide: 1, bone: 1 }, inValley: true },
-  { id: 'pig', name: 'Pig', icon: '🐖', temperament: 'Passive', behaviour: 'Wanders and grazes. Flees when you get close.', drops: { meat: 2, hide: 0, bone: 1 }, inValley: true },
-  { id: 'horse', name: 'Horse', icon: '🐎', temperament: 'Wary', behaviour: 'Fast. Flees early, and turns on you briefly when attacked.', drops: { meat: 2, hide: 1, bone: 1 }, inValley: true },
-  { id: 'llama', name: 'Llama', icon: '🦙', temperament: 'Passive', behaviour: 'The approachable one. A slow player may come close before it flees.', drops: { meat: 1, hide: 1, bone: 1 }, inValley: true },
-  { id: 'rabbit', name: 'Rabbit', icon: '🐇', temperament: 'Passive', behaviour: 'Small, quick, flees at the first sign of you.', drops: { meat: 1, hide: 1, bone: 1 }, inValley: true },
-  { id: 'deer', name: 'Deer', icon: '🦌', temperament: 'Passive', behaviour: 'Wary grazer. Flees fast and far.', drops: { meat: 3, hide: 2, bone: 2 }, inValley: true },
-  { id: 'chicken', name: 'Chicken', icon: '🐔', temperament: 'Passive', behaviour: 'Pecks and wanders. Flees when chased.', drops: { meat: 1, hide: 0, bone: 1 }, inValley: true },
-  { id: 'boar', name: 'Boar', icon: '🐗', temperament: 'Dangerous', behaviour: 'Fights back when cornered or attacked. Risk versus reward.', drops: { meat: 3, hide: 2, bone: 2 }, inValley: true },
-  { id: 'wolf', name: 'Wolf', icon: '🐺', temperament: 'Dangerous', behaviour: 'Hunts in the dark. Fights back. Do not chase one alone. Arrives by respawn after 2 to 4 days.', drops: { meat: 2, hide: 2, bone: 2 }, inValley: true },
+  { id: 'cow', name: 'Cow', icon: '🐄', temperament: 'Passive', behaviour: 'Wanders and grazes. Flees when you get close.', drops: { meat: 2, hide: 1, bone: 1 }, inValley: true, huntable: false },
+  { id: 'sheep', name: 'Sheep', icon: '🐑', temperament: 'Passive', behaviour: 'Wanders and grazes. Flees when you get close.', drops: { meat: 1, hide: 1, bone: 1 }, inValley: true, huntable: false },
+  { id: 'pig', name: 'Pig', icon: '🐖', temperament: 'Passive', behaviour: 'Wanders and grazes. Flees when you get close.', drops: { meat: 2, hide: 0, bone: 1 }, inValley: true, huntable: false },
+  { id: 'horse', name: 'Horse', icon: '🐎', temperament: 'Wary', behaviour: 'Fast. Flees early, and turns on you briefly when attacked.', drops: { meat: 2, hide: 1, bone: 1 }, inValley: true, huntable: false },
+  { id: 'llama', name: 'Llama', icon: '🦙', temperament: 'Passive', behaviour: 'The approachable one. A slow player may come close before it flees.', drops: { meat: 1, hide: 1, bone: 1 }, inValley: true, huntable: false },
+  { id: 'rabbit', name: 'Rabbit', icon: '🐇', temperament: 'Passive', behaviour: 'Small, quick, flees at the first sign of you.', drops: { meat: 1, hide: 1, bone: 1 }, inValley: true, huntable: true },
+  { id: 'deer', name: 'Deer', icon: '🦌', temperament: 'Passive', behaviour: 'Wary grazer. Flees fast and far.', drops: { meat: 3, hide: 2, bone: 2 }, inValley: true, huntable: true },
+  { id: 'chicken', name: 'Chicken', icon: '🐔', temperament: 'Passive', behaviour: 'Pecks and wanders. Flees when chased.', drops: { meat: 1, hide: 0, bone: 1 }, inValley: true, huntable: true },
+  { id: 'boar', name: 'Boar', icon: '🐗', temperament: 'Dangerous', behaviour: 'Fights back when cornered or attacked. Risk versus reward.', drops: { meat: 3, hide: 2, bone: 2 }, inValley: true, huntable: true },
+  { id: 'wolf', name: 'Wolf', icon: '🐺', temperament: 'Dangerous', behaviour: 'Hunts in the dark. Fights back. Do not chase one alone. Arrives by respawn after 2 to 4 days.', drops: { meat: 2, hide: 2, bone: 2 }, inValley: true, huntable: true },
 ];
 
 export const LOCATIONS = [

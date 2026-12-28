@@ -1,0 +1,125 @@
+[
+  {
+    "step": "boot-ready",
+    "ready": true
+  },
+  {
+    "step": "bow-setup",
+    "rabbitHp": 10,
+    "rabbitPos": {
+      "x": -32.17179889946005,
+      "y": 5.2729670079490285,
+      "z": 19.90236842517534
+    }
+  },
+  {
+    "step": "after-bow",
+    "huntingXp": 0,
+    "arrows": 4,
+    "rabbit": {
+      "hp": 10,
+      "state": "flee"
+    }
+  },
+  {
+    "step": "fishing-setup",
+    "spot": {
+      "id": "fish--30",
+      "x": -13.838949024090978,
+      "z": -30
+    }
+  },
+  {
+    "step": "fishing-cast",
+    "fishing": {
+      "state": "waiting",
+      "waitLeft": 8.9154812308154,
+      "biteLeft": 0,
+      "stock": 8,
+      "lastCatch": null
+    },
+    "fishingXp": 3
+  },
+  {
+    "step": "fishing-bite",
+    "state": "bite"
+  },
+  {
+    "step": "fishing-after-reel",
+    "fish_raw": 1,
+    "fishingXp": 13
+  },
+  {
+    "step": "mining-start",
+    "miningXp": 0,
+    "level": 1
+  },
+  {
+    "step": "mining-end",
+    "mined": 2,
+    "done": false,
+    "yielded": {},
+    "reason": "depleted",
+    "xp": 2,
+    "level": 1,
+    "stone": 2
+  },
+  {
+    "step": "stone-pick-craft",
+    "r": {
+      "ok": false,
+      "reason": "needs mining level 2, has level 1",
+      "result": null
+    },
+    "pick": 0
+  },
+  {
+    "step": "camera-between-setup",
+    "tree": {
+      "x": -78.3,
+      "z": -42,
+      "s": 1.485491854720749
+    }
+  },
+  {
+    "step": "camera-between-state",
+    "player": {
+      "x": -78.3,
+      "z": -40
+    },
+    "camera": {
+      "x": -74.3,
+      "y": 8.2,
+      "z": -42.9
+    }
+  },
+  {
+    "step": "walk-tree-setup",
+    "tree": {
+      "x": -23.1,
+      "z": -25.8,
+      "s": 1.0021478140959517
+    },
+    "start": {
+      "x": -23.1,
+      "z": -33.8
+    }
+  },
+  {
+    "step": "walk-tree-end",
+    "player": {
+      "x": -23.1,
+      "z": -31.4
+    },
+    "nearestTree": {
+      "d": 5.45,
+      "s": 1.5707689262460918
+    }
+  },
+  {
+    "step": "console-events",
+    "pageErrors": 0,
+    "failedRequests": 0,
+    "consoleErrors": 0
+  }
+]

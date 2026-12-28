@@ -1,0 +1,239 @@
+[
+  {
+    "step": "boot-ready",
+    "ready": true
+  },
+  {
+    "step": "console",
+    "loadingInDom": true,
+    "errors": 0
+  },
+  {
+    "step": "sky-in-frame",
+    "moon": {
+      "x": -0.23,
+      "y": 0.98,
+      "in": true
+    },
+    "sun": {
+      "x": -0.27,
+      "y": 0.82,
+      "in": true
+    },
+    "clouds": 14,
+    "cloudIn": 3
+  },
+  {
+    "0": "P",
+    "1": "u",
+    "2": "n",
+    "3": "c",
+    "4": "h",
+    "5": " ",
+    "6": "Y",
+    "7": "o",
+    "8": "u",
+    "9": "r",
+    "10": " ",
+    "11": "F",
+    "12": "i",
+    "13": "r",
+    "14": "s",
+    "15": "t",
+    "16": " ",
+    "17": "W",
+    "18": "o",
+    "19": "o",
+    "20": "d",
+    "21": " ",
+    "22": "(",
+    "23": "0",
+    "24": " ",
+    "25": "o",
+    "26": "f",
+    "27": " ",
+    "28": "1",
+    "29": " ",
+    "30": "w",
+    "31": "o",
+    "32": "o",
+    "33": "d",
+    "34": ")",
+    "step": "hud-quest"
+  },
+  {
+    "0": "●",
+    "1": " ",
+    "2": "Y",
+    "3": "o",
+    "4": "u",
+    "5": " ",
+    "6": " ",
+    "7": "•",
+    "8": " ",
+    "9": " ",
+    "10": "N",
+    "11": " ",
+    "12": "u",
+    "13": "p",
+    "step": "hud-legend"
+  },
+  {
+    "0": "✕ Close",
+    "1": "Eat",
+    "2": "Drink",
+    "3": "Eat",
+    "step": "inventory-buttons"
+  },
+  {
+    "step": "after-eat-click",
+    "hunger": 83.89214399999976,
+    "meat_cooked": 1
+  },
+  {
+    "step": "after-drink-click",
+    "thirst": 73.30041999999993,
+    "water": 1
+  },
+  {
+    "step": "hotbar-use"
+  },
+  {
+    "0": "Cooked Meat x1",
+    "1": "Water x1",
+    "2": "Raw Fish x1",
+    "3": "Empty slot",
+    "4": "Empty slot",
+    "5": "Empty slot",
+    "6": "Empty slot",
+    "7": "Empty slot",
+    "8": "Empty slot",
+    "step": "hotbar-before"
+  },
+  {
+    "step": "hotbar-after-digit1",
+    "hunger": 74.49224000000001,
+    "inv": {
+      "water": 1,
+      "fish_raw": 1
+    }
+  },
+  {
+    "step": "attack-setup",
+    "deerHp": 10,
+    "deerState": "idle"
+  },
+  {
+    "step": "after-attack-click",
+    "huntingXp": 30,
+    "deer": {
+      "hp": 10,
+      "state": "flee"
+    },
+    "animalsHunted": 0
+  },
+  {
+    "step": "camera-tree",
+    "tree": {
+      "kind": "tree",
+      "id": "tree-0",
+      "pos": {
+        "x": -78.29831199037186,
+        "z": -41.972126774295965
+      },
+      "s": 1.485491854720749
+    }
+  },
+  {
+    "step": "camera-tree-state",
+    "player": {
+      "x": -78.3,
+      "z": -42
+    },
+    "camera": {
+      "x": -78.3,
+      "y": 18.1,
+      "z": -45
+    }
+  },
+  {
+    "step": "moon-in-frame",
+    "x": -0.23,
+    "y": 0.98,
+    "in": true,
+    "opacity": 0.95
+  },
+  {
+    "step": "book-learned-style",
+    "bg": "rgb(217, 236, 217)",
+    "color": "rgb(18, 38, 26)",
+    "subColor": "rgb(18, 38, 26)",
+    "subOpacity": "1"
+  },
+  {
+    "step": "map-pins",
+    "mapW": 373,
+    "pins": [
+      {
+        "t": "📍 Spawn Meadow",
+        "left": 106,
+        "right": -106,
+        "top": 134,
+        "inside": true
+      },
+      {
+        "t": "📍 Forest",
+        "left": 39,
+        "right": -245,
+        "top": 75,
+        "inside": true
+      },
+      {
+        "t": "📍 River",
+        "left": 213,
+        "right": -80,
+        "top": 199,
+        "inside": true
+      },
+      {
+        "t": "📍 Stone Field",
+        "left": 235,
+        "right": -13,
+        "top": 69,
+        "inside": true
+      },
+      {
+        "t": "📍 Quarry",
+        "left": 265,
+        "right": -14,
+        "top": 149,
+        "inside": true
+      },
+      {
+        "t": "📍 Hill",
+        "left": 135,
+        "right": -172,
+        "top": 30,
+        "inside": true
+      },
+      {
+        "t": "📍 Clearing",
+        "left": 60,
+        "right": -208,
+        "top": 187,
+        "inside": true
+      },
+      {
+        "t": "● You",
+        "left": 161,
+        "right": -161,
+        "top": 153,
+        "inside": true
+      }
+    ]
+  },
+  {
+    "step": "console-events",
+    "error": "ReferenceError: events is not defined\n    at <anonymous>:1:23\n    at <anonymous>:1:159"
+  }
+]

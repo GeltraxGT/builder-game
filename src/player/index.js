@@ -127,6 +127,12 @@ function buildPlayerMesh(THREE) {
   parts.legR = box(THREE, 0.22, 0.8, 0.24, pants, 0.14, 0.4, 0);
   parts.body = box(THREE, 0.62, 0.7, 0.36, shirt, 0, 1.15, 0);
   parts.head = box(THREE, 0.4, 0.38, 0.38, skin, 0, 1.72, 0);
+  const eyeMat = new THREE.MeshLambertMaterial({ color: 0x1d1d1d, flatShading: true });
+  for (const ex of [-0.09, 0.09]) {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.02), eyeMat);
+    eye.position.set(ex, 1.76, 0.2);
+    group.add(eye);
+  }
   parts.armL = box(THREE, 0.18, 0.68, 0.2, skin, -0.42, 1.2, 0);
   parts.armR = box(THREE, 0.18, 0.68, 0.2, skin, 0.42, 1.2, 0);
   for (const part of Object.values(parts)) group.add(part);
@@ -169,6 +175,7 @@ export function createPlayer(scene, state, world, opts = {}) {
   ensureTools(state);
   const THREE = opts.THREE || null;
   const bus = resolveBus(state, world, opts);
+  const skillsApi = opts.systems && opts.systems.skills;
   const camera = opts.camera || null;
   const spawn = opts.spawn || { x: 0, z: 0 };
   // Core state stores pos as an array [x, y, z]. Tests and other callers
@@ -311,7 +318,13 @@ export function createPlayer(scene, state, world, opts = {}) {
       const skillsApi = opts.systems && opts.systems.skills;
       if (skillsApi && typeof skillsApi.award === 'function') {
         if (kind === 'tree') skillsApi.award('woodcutting', axe ? 'chop' : 'punch');
-        else if (kind === 'stone') skillsApi.award(hasPick() ? 'mining' : 'gathering', 'stone');
+        else if (kind === 'stone') {
+          skillsApi.award(hasPick() ? 'mining' : 'gathering', 'stone');
+          // Loose stones are the Mining entry point. A pick needs Mining
+          // level 2, so a stone picked by hand also grants 1 Mining XP.
+          // Without this no fresh player can ever reach Mining level 2.
+          if (!hasPick() && typeof skillsApi.addXp === 'function') skillsApi.addXp('mining', 1);
+        }
         else if (kind === 'bush' || kind === 'leaf') skillsApi.award('gathering', 'fibre');
       }
       if (kind === 'tree') {
@@ -398,6 +411,28 @@ export function createPlayer(scene, state, world, opts = {}) {
         nxPos = Math.max(b.minX ?? -Infinity, Math.min(b.maxX ?? Infinity, nxPos));
         nzPos = Math.max(b.minZ ?? -Infinity, Math.min(b.maxZ ?? Infinity, nzPos));
       }
+      // A tree trunk is solid. Block walking into it, axis by axis so the
+      // player slides along the trunk instead of stopping dead. This keeps
+      // the player out of the trunk volume, where no camera angle can show
+      // them at all.
+      const blockedByTree = (x, z) => {
+        if (!world || !Array.isArray(world.gatherables)) return false;
+        for (const g of world.gatherables) {
+          if (g.kind !== 'tree') continue;
+          const gx = g.pos ? g.pos.x : g.x;
+          const gz = g.pos ? g.pos.z : g.z;
+          const r = 0.55 * (g.s || 1) + 0.35;
+          const dxT = x - gx;
+          const dzT = z - gz;
+          if (dxT * dxT + dzT * dzT < r * r) return true;
+        }
+        return false;
+      };
+      if (blockedByTree(nxPos, nzPos)) {
+        if (!blockedByTree(nxPos, pos.z)) nzPos = pos.z;
+        else if (!blockedByTree(pos.x, nzPos)) nxPos = pos.x;
+        else { nxPos = pos.x; nzPos = pos.z; }
+      }
       pos.x = nxPos;
       pos.z = nzPos;
       if (sprinting) {
@@ -420,26 +455,75 @@ export function createPlayer(scene, state, world, opts = {}) {
     applyPose(parts, pose, moving);
 
     if (camera) {
-      const dist = 6;
-      let cx = pos.x - Math.sin(yaw) * Math.cos(pitch) * dist;
-      let cz = pos.z - Math.cos(yaw) * Math.cos(pitch) * dist;
-      let cy = pos.y + 2.2 + Math.sin(pitch) * dist;
-      // Simple camera collision. A camera inside a tree trunk hides the
-      // player behind a flat slab, so push it up and out when a tree
-      // trunk stands within 1.5 metres of the camera position.
+      const baseDist = 6;
+      let camDist = baseDist;
+      let cx = pos.x - Math.sin(yaw) * Math.cos(pitch) * camDist;
+      let cz = pos.z - Math.cos(yaw) * Math.cos(pitch) * camDist;
+      let cy = pos.y + 2.2 + Math.sin(pitch) * camDist;
+      // Camera collision. The old check only pushed the camera when a
+      // trunk stood within 1.5 metres of it, so a trunk or a canopy
+      // between the camera and the player still hid the player. Now
+      // the whole line from camera to player is tested against every
+      // nearby tree, trunk radius near the ground and canopy radius
+      // up high. A blocked line pulls the camera toward the player
+      // until the line clears, then lifts it above the canopy.
       if (world && Array.isArray(world.gatherables)) {
-        for (const node of world.gatherables) {
-          if (node.kind !== 'tree' || !node.pos) continue;
-          const dx = cx - node.pos.x;
-          const dz = cz - node.pos.z;
-          if (Math.hypot(dx, dz) < 1.5) {
-            const push = 1.5 - Math.hypot(dx, dz) + 0.5;
-            const len = Math.hypot(dx, dz) || 1;
-            cx += (dx / len) * push;
-            cz += (dz / len) * push;
-            cy += 1.5;
+        const eyeY = pos.y + 1.4;
+        const segBlocked = (ax, az, ay) => {
+          for (const node of world.gatherables) {
+            if (node.kind !== 'tree' || !node.pos) continue;
+            const s = node.s || 1;
+            const dx = node.pos.x - pos.x;
+            const dz = node.pos.z - pos.z;
+            if (Math.hypot(dx, dz) > 14) continue;
+            const segX = pos.x - ax;
+            const segZ = pos.z - az;
+            const len2 = segX * segX + segZ * segZ;
+            if (len2 === 0) continue;
+            let t = ((node.pos.x - ax) * segX + (node.pos.z - az) * segZ) / len2;
+            t = Math.max(0, Math.min(1, t));
+            const nearX = ax + segX * t;
+            const nearZ = az + segZ * t;
+            const d = Math.hypot(node.pos.x - nearX, node.pos.z - nearZ);
+            const lineY = ay + (eyeY - ay) * t;
+            const treeY = heightAt(world, node.pos.x, node.pos.z);
+            const canopyR = 2.4 * s;
+            const trunkR = 0.6 * s;
+            if (lineY < treeY + 3.5 * s && d < trunkR + 0.4) return true;
+            if (lineY >= treeY + 3 * s && lineY < treeY + 9 * s && d < canopyR) return true;
+          }
+          return false;
+        };
+        // Try candidate camera spots in order and keep the first
+        // whose line to the player clears every tree. A straight
+        // pull-in, a step sideways either way, and a high look-down
+        // are all tried, because in a dense forest one sideways step
+        // can land behind another tree.
+        const candidates = [];
+        for (let d = baseDist; d >= 2; d -= 0.5) candidates.push({ dist: d, side: 0, lift: 0 });
+        for (const side of [4, -4]) {
+          candidates.push({ dist: 3, side, lift: 1.3 });
+          candidates.push({ dist: 2, side, lift: 2 });
+        }
+        candidates.push({ dist: 2, side: 0, lift: 10 });
+        let placed = false;
+        for (const c of candidates) {
+          const px = Math.cos(yaw);
+          const pz = -Math.sin(yaw);
+          const nx = pos.x - Math.sin(yaw) * Math.cos(pitch) * c.dist + px * c.side;
+          const nz = pos.z - Math.cos(yaw) * Math.cos(pitch) * c.dist + pz * c.side;
+          const ny = pos.y + 2.2 + Math.sin(pitch) * c.dist + c.lift;
+          if (!segBlocked(nx, nz, ny)) {
+            cx = nx; cz = nz; cy = ny; camDist = c.dist; placed = true;
             break;
           }
+        }
+        if (!placed) {
+          // Above the canopy tops, looking down at the player. A
+          // camera below the canopy tops still looks through leaves.
+          cx = pos.x - Math.sin(yaw) * 3;
+          cz = pos.z - Math.cos(yaw) * 3;
+          cy = pos.y + 14;
         }
       }
       if (camera.position && typeof camera.position.set === 'function') camera.position.set(cx, cy, cz);
@@ -455,6 +539,8 @@ export function createPlayer(scene, state, world, opts = {}) {
     } else if (input.attack) {
       const target = nearestGatherable(GATHER_RANGE);
       if (target) gather(target);
+      else if (ownsWeapon(state, 'spear')) attack('spear');
+      else if (ownsWeapon(state, 'bow')) attack('bow');
       else emit(bus, 'player-attack', { pos: { ...pos }, range: GATHER_RANGE });
     }
     return { pos: { ...pos }, stamina: state.player.stamina, yaw, sprinting, moving, crouched, noise };
@@ -560,6 +646,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     const plot = freshPlot(`plot-${nextPlotId}`, x, z);
     nextPlotId += 1;
     state.farm.push(plot);
+    if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('farming', 'till');
     emit(bus, 'farm-till', { plotId: plot.id, pos: { ...plot.pos } });
     return { ok: true, plot, reason: 'tilled' };
   }
@@ -573,6 +660,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (!res.ok) return res;
     state.player.stamina = Math.max(0, state.player.stamina - PLANT_STAMINA);
     state.farm[state.farm.indexOf(plot)] = res.plot;
+    if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('farming', 'plant');
     emit(bus, 'farm-plant', { plotId, seed: seedId });
     return res;
   }
@@ -586,6 +674,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (!res.ok) return res;
     state.player.stamina = Math.max(0, state.player.stamina - WATER_STAMINA);
     state.farm[state.farm.indexOf(plot)] = res.plot;
+    if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('farming', 'water');
     emit(bus, 'farm-water', { plotId });
     return res;
   }
@@ -599,6 +688,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (!res.ok) return res;
     state.player.stamina = Math.max(0, state.player.stamina - HARVEST_STAMINA);
     state.farm[state.farm.indexOf(plot)] = res.plot;
+    if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('farming', 'harvest');
     emit(bus, 'farm-harvest', { plotId, yielded: res.yielded, inv: { ...state.inv } });
     emit(bus, 'inventory-changed', { yielded: res.yielded, inv: { ...state.inv } });
     return res;
@@ -638,6 +728,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     fishing = res.fishing;
     state.player.stamina = Math.max(0, state.player.stamina - CAST_STAMINA);
     spendTool('fishing-rod', 'hasFishingRod');
+    if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('fishing', 'cast');
     emit(bus, 'fish-cast', { pos: { ...pos } });
     return { ok: true, reason: 'cast' };
   }
@@ -647,6 +738,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     fishing = res.fishing;
     if (res.ok && res.caught) {
       state.inv[res.caught] = (state.inv[res.caught] || 0) + 1;
+      if (skillsApi && typeof skillsApi.award === 'function') skillsApi.award('fishing', 'catch');
       emit(bus, 'fish-caught', { caught: res.caught, inv: { ...state.inv } });
       emit(bus, 'inventory-changed', { yielded: { [res.caught]: 1 }, inv: { ...state.inv } });
     } else {
@@ -676,6 +768,13 @@ export function createPlayer(scene, state, world, opts = {}) {
     get pitch() { return pitch; },
     get crouched() { return crouched; },
     get noise() { return noise; },
+    // A node is depleted once its remaining yield stock is gone. The
+    // nearest-node helper skips depleted nodes so a gather loop moves on
+    // instead of punching the same empty rock forever.
+    isNodeDepleted: (id) => {
+      const p = progressByNode.get(id);
+      return !!p && p.stockLeft <= 0;
+    },
     update,
     gather,
     attack,

@@ -45,6 +45,7 @@ const keys = new Set()
 let lookDX = 0
 let lookDY = 0
 let attackQueued = false
+let weaponAttackQueued = null
 let dragging = false
 
 function seasonForDay(day) {
@@ -175,11 +176,13 @@ function loop() {
     lookDX,
     lookDY,
     attack: attackQueued,
+    weaponAttack: weaponAttackQueued,
     uiOpen: ui ? ui.currentScreen !== null : false,
   }
   lookDX = 0
   lookDY = 0
   attackQueued = false
+  weaponAttackQueued = null
 
   player.update(dt, input)
   animals.update(dt)
@@ -226,6 +229,9 @@ function createRenderer() {
   window.addEventListener('keydown', (event) => {
     keys.add(event.code)
     if (event.code === 'KeyE') attackQueued = true
+    // F is the weapon key. It attacks with the equipped spear or bow
+    // directly, never gathers, so a nearby tree cannot swallow a shot.
+    if (event.code === 'KeyF') weaponAttackQueued = state && state.flags && state.flags.hasBow ? 'bow' : 'spear'
   })
   window.addEventListener('keyup', (event) => keys.delete(event.code))
 }
@@ -255,6 +261,9 @@ export async function boot() {
 
     setProgress(65, 'Waking animals...')
     animals = createAnimals(scene, state, world, { THREE, bus })
+    if (systems && systems.hunting && typeof systems.hunting.setHerdChecker === 'function') {
+      systems.hunting.setHerdChecker((species) => animals.animals.filter((a) => a.species === species).length)
+    }
 
     setProgress(70, 'Creating player...')
     player = createPlayer(scene, state, world, { THREE, camera, bus, animals, systems })
@@ -287,7 +296,7 @@ export async function boot() {
     }
 
     setProgress(85, 'Building interface...')
-    ui = createUI(state, systems, building)
+    ui = createUI(state, systems, building, player)
 
     setProgress(92, 'Starting loop...')
     updateForecast()
@@ -363,6 +372,15 @@ window.__builderGame = {
   },
   save: () => (systems ? systems.save() : false),
   load: () => (systems ? systems.load() : { ok: false, reason: 'game not ready' }),
+  eat: (id) => (systems ? systems.survival.eatFood(id) : { ok: false, reason: 'game not ready' }),
+  drink: (id) => (systems ? systems.survival.drink(id || 'water') : { ok: false, reason: 'game not ready' }),
+  attack: (weapon) => (player ? player.attack(weapon || (state.flags.hasSpear ? 'spear' : 'bow')) : { ok: false, reason: 'game not ready' }),
+  castFishing: () => (player ? player.castFishing() : { ok: false, reason: 'game not ready' }),
+  reelFishing: () => (player ? player.reelInFishing() : { ok: false, reason: 'game not ready' }),
+  till: () => (player ? player.till(player.position.x, player.position.z) : { ok: false, reason: 'game not ready' }),
+  plant: (plotId, seedId) => (player ? player.plant(plotId, seedId) : { ok: false, reason: 'game not ready' }),
+  waterPlot: (plotId) => (player ? player.water(plotId) : { ok: false, reason: 'game not ready' }),
+  harvest: (plotId) => (player ? player.harvest(plotId) : { ok: false, reason: 'game not ready' }),
   rubFire,
   craft: (id) => (systems ? systems.crafting.craft(id) : { ok: false, reason: 'game not ready' }),
   place: (pieceId, x, z) => (building ? building.place(pieceId, { x: x || 0, y: 0, z: z || 0 }) : { ok: false, reason: 'game not ready' }),
@@ -385,6 +403,7 @@ window.__builderGame = {
     let best = null
     let bestD = Infinity
     for (const n of nodes) {
+      if (player.isNodeDepleted && player.isNodeDepleted(n.id)) continue
       const d = Math.hypot(n.pos.x - player.position.x, n.pos.z - player.position.z)
       if (d < bestD) {
         best = n

@@ -247,7 +247,7 @@ body.bg-panel-open .bg-hotbar {
 .bg-slot.is-selected { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.5); }
 .bg-slot-key { position: absolute; top: 2px; left: 4px; font-size: 0.6rem; opacity: 0.8; }
 .bg-slot-icon { font-size: 1.3rem; }
-.bg-slot-count { position: absolute; right: 4px; bottom: 2px; font-size: 0.7rem; font-weight: 700; }
+.bg-slot-count { position: absolute; right: 4px; top: 2px; font-size: 0.6rem; font-weight: 700; background: rgba(0, 0, 0, 0.45); border-radius: 4px; padding: 0 3px; }
 
 /* Toast. */
 .bg-toast {
@@ -352,7 +352,10 @@ body.bg-panel-open .bg-hotbar {
 }
 
 .bg-card.is-locked { opacity: 0.75; background: #f3ead6; }
-.bg-card.is-unlocked { border-color: #2f6b2f; background: #eef7ee; }
+.bg-card.is-unlocked { border-color: #2f6b2f; background: #d9ecd9; color: #12261a; }
+.bg-card.is-unlocked .bg-card-sub { opacity: 1; color: #12261a; }
+.bg-card.is-unlocked .bg-merits li { color: #14532d; font-weight: 600; }
+.bg-card.is-unlocked .bg-demerits li { color: #7f1d1d; font-weight: 600; }
 .bg-card-icon { font-size: 1.6rem; }
 .bg-card-name { font-weight: 800; }
 .bg-card-sub { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
@@ -435,6 +438,50 @@ body.bg-panel-open .bg-hotbar {
   cursor: default;
   z-index: 2;
 }
+
+.bg-map-river {
+  position: absolute;
+  left: 18%;
+  top: -10%;
+  width: 14px;
+  height: 120%;
+  background: rgba(63, 143, 210, 0.75);
+  border-radius: 7px;
+  transform: rotate(8deg);
+}
+
+.bg-map-hill {
+  position: absolute;
+  left: 68%;
+  top: 8%;
+  width: 90px;
+  height: 60px;
+  background: rgba(122, 127, 114, 0.55);
+  border-radius: 50%;
+}
+
+/* HUD action buttons: attack, fish, farm. */
+.bg-action-row {
+  position: absolute;
+  top: 368px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bg-action-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(20, 30, 20, 0.65);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bg-action-btn:hover { background: rgba(47, 107, 47, 0.85); }
 
 /* Settings. */
 .bg-setting {
