@@ -139,7 +139,7 @@ function tintMesh(mesh, color) {
   paint(group);
 }
 
-export function createBuilding(scene, state, world, three) {
+export function createBuilding(scene, state, world, three, systems) {
   const THREE = three || (world && world.three) || null;
   if (!state.buildings) state.buildings = [];
   if (!state.inv) state.inv = {};
@@ -203,6 +203,13 @@ export function createBuilding(scene, state, world, three) {
   }
 
   function grantBuildingXp(amount) {
+    // Route through the systems skill API when it is supplied, so XP
+    // turns into levels and level-up events. Without systems, fall back
+    // to the raw XP add the lane used before integration.
+    if (systems && systems.skills && typeof systems.skills.addXp === 'function') {
+      systems.skills.addXp('building', amount);
+      return;
+    }
     const building = state.skills && state.skills.building;
     if (building && typeof building.xp === 'number') building.xp += amount;
   }

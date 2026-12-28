@@ -218,11 +218,11 @@ export function createPlayer(scene, state, world, opts = {}) {
   let noise = 0;
 
   function hasAxe() {
-    return state.flags.hasAxe === true && toolUsable(state, 'stone_axe');
+    return state.flags.hasAxe === true && toolUsable(state, 'stone-axe');
   }
 
   function hasPick() {
-    return (state.flags.hasPick === true || (state.inv && state.inv.stone_pick > 0)) && toolUsable(state, 'stone_pick');
+    return (state.flags.hasPick === true || (state.inv && state.inv['stone-pick'] > 0)) && toolUsable(state, 'stone-pick');
   }
 
   // Stamina lock. At 0 stamina the player cannot sprint, chop, or attack
@@ -292,8 +292,8 @@ export function createPlayer(scene, state, world, opts = {}) {
     lastHitAt = time;
     // Tool durability. An axe chop costs 1 stone axe durability. A pick
     // swing costs 1 stone pick durability. Bare hands cost nothing.
-    if (kind === 'tree' && axe) spendTool('stone_axe', 'hasAxe');
-    if (kind === 'stone' && hasPick()) spendTool('stone_pick', 'hasPick');
+    if (kind === 'tree' && axe) spendTool('stone-axe', 'hasAxe');
+    if (kind === 'stone' && hasPick()) spendTool('stone-pick', 'hasPick');
     startPunch(pose);
     emit(bus, 'player-punch', { kind, targetId: id, stamina: state.player.stamina });
     if (!result.ok) {
@@ -451,7 +451,7 @@ export function createPlayer(scene, state, world, opts = {}) {
     const def = weaponDef(weapon);
     if (!def) return { ok: false, hit: false, damage: 0, reason: 'unknown-weapon' };
     if (!ownsWeapon(state, weapon)) return { ok: false, hit: false, damage: 0, reason: `no-${weapon}` };
-    const toolId = weapon === 'spear' ? 'spear' : 'bow';
+    const toolId = weapon === 'spear' ? 'wooden-spear' : 'bow';
     if (!toolUsable(state, toolId)) return { ok: false, hit: false, damage: 0, reason: 'tool-broken' };
     if (staminaLocked()) return { ok: false, hit: false, damage: 0, reason: 'exhausted' };
     if (state.player.stamina < def.stamina) return { ok: false, hit: false, damage: 0, reason: 'exhausted' };
@@ -592,12 +592,12 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (near === false) return { ok: false, reason: 'not-at-river' };
     if (staminaLocked()) return { ok: false, reason: 'exhausted' };
     if (state.player.stamina < CAST_STAMINA) return { ok: false, reason: 'exhausted' };
-    if (!toolUsable(state, 'fishing_rod')) return { ok: false, reason: 'no-rod' };
+    if (!toolUsable(state, 'fishing-rod')) return { ok: false, reason: 'no-rod' };
     const res = castLine(fishing, BITE_MIN_SEC + rng() * (BITE_MAX_SEC - BITE_MIN_SEC));
     if (!res.ok) return res;
     fishing = res.fishing;
     state.player.stamina = Math.max(0, state.player.stamina - CAST_STAMINA);
-    spendTool('fishing_rod', 'hasFishingRod');
+    spendTool('fishing-rod', 'hasFishingRod');
     emit(bus, 'fish-cast', { pos: { ...pos } });
     return { ok: true, reason: 'cast' };
   }

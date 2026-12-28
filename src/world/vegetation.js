@@ -232,6 +232,8 @@ export function buildVegetation(heightmap, rng) {
     group,
     grassChunks,
     counts,
+    treePositions,
+    rockPositions,
     update(dt, elapsed) {
       timeUniform.value = elapsed;
     },

@@ -27,18 +27,17 @@ export const RATES = {
   sleepPenaltyYieldMult: 0.5,
 };
 
-// What one portion of food does when eaten. Raw meat harms: it costs
-// 10 hunger and 5 health. Cooked meat restores 30 hunger and costs
-// no health. These meat numbers are the prior verified behaviour,
-// kept under the new model.
+// What one portion of food does when eaten. Raw meat restores 5 hunger
+// and costs 10 health per PLAN.md. Cooked meat restores 35 hunger and
+// costs no health.
 export const MEAT_EFFECTS = {
-  meat_raw: { hunger: -10, health: -5 },
-  meat_cooked: { hunger: 30, health: 0 },
+  meat_raw: { hunger: 5, health: -10 },
+  meat_cooked: { hunger: 35, health: 0 },
 };
 
 export const FOOD_EFFECTS = {
-  meat_raw: { hunger: -10, health: -5 },
-  meat_cooked: { hunger: 30, health: 0 },
+  meat_raw: { hunger: 5, health: -10 },
+  meat_cooked: { hunger: 35, health: 0 },
   fish_raw: { hunger: -10, health: -5 },
   fish_cooked: { hunger: 30, health: 0 },
   meat_smoked: { hunger: 30, health: 0 },

@@ -23,6 +23,45 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
   const vegetation = buildVegetation(heightmap, rng);
   const chunks = createChunkManager(vegetation.grassChunks);
 
+  // Gatherables the player lane reads. Trees and stones are the real
+  // rendered positions, so a punch lands on a visible tree or rock.
+  // Bushes and leaf spines have no dedicated mesh yet and are placed
+  // deterministically in meadow and clearing biomes. Fishing spots sit
+  // on the river line. Tillable soil is meadow or clearing near the river.
+  const gatherables = [
+    ...(vegetation.treePositions || []).map((t, i) => ({ kind: 'tree', id: `tree-${i}`, pos: { x: t.x, z: t.z } })),
+    ...(vegetation.rockPositions || []).slice(0, 120).map((r, i) => ({ kind: 'stone', id: `stone-${i}`, pos: { x: r.x, z: r.z } })),
+  ];
+  {
+    const bushRng = mulberry32(seed ^ 0x51ab);
+    let bushes = 0;
+    let leaves = 0;
+    let guard = 0;
+    while ((bushes < 40 || leaves < 20) && guard < 4000) {
+      guard += 1;
+      const x = (bushRng() * 2 - 1) * 128;
+      const z = (bushRng() * 2 - 1) * 128;
+      const biome = heightmap.biomeAt(x, z);
+      if (biome !== 'meadow' && biome !== 'clearing') continue;
+      if (bushes < 40) {
+        gatherables.push({ kind: 'bush', id: `bush-${bushes}`, pos: { x, z } });
+        bushes += 1;
+      } else if (leaves < 20) {
+        gatherables.push({ kind: 'leaf', id: `leaf-${leaves}`, pos: { x, z } });
+        leaves += 1;
+      }
+    }
+  }
+  const fishingSpots = [];
+  for (let z = -60; z <= 60; z += 15) {
+    fishingSpots.push({ id: `fish-${z}`, x: heightmap.riverX(z), z });
+  }
+  function isTillable(x, z) {
+    const biome = heightmap.biomeAt(x, z);
+    if (biome !== 'meadow' && biome !== 'clearing') return false;
+    return heightmap.riverDistance(x, z) < 25;
+  }
+
   group.add(terrain.group, sky.group, weather.group, vegetation.group);
   scene.add(group);
 
@@ -43,6 +82,12 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
     locations: heightmap.locations,
     state,
     counts: vegetation.counts,
+    gatherables,
+    fishingSpots,
+    isTillable,
+    riverDistance(x, z) {
+      return heightmap.riverDistance(x, z);
+    },
     get weather() {
       return state.weather;
     },

@@ -176,23 +176,23 @@ check('axe chop costs 1 stone axe durability per hit', () => {
   const world = { heightAt: () => 0, gatherables: [{ kind: 'tree', id: 't1', pos: { x: 1, y: 0, z: 0 } }] };
   const player = createPlayer(stubScene(), state, world, {});
   player.gather(world.gatherables[0]);
-  assert.equal(state.tools.stone_axe.durability, 39);
+  assert.equal(state.tools['stone-axe'].durability, 39);
   player.update(1, {});
   player.gather(world.gatherables[0]);
-  assert.equal(state.tools.stone_axe.durability, 38);
+  assert.equal(state.tools['stone-axe'].durability, 38);
 });
 
 check('spear throw costs 1 durability and breaks at 0', () => {
   const state = freshState();
   state.flags.hasSpear = true;
-  state.tools.spear = { durability: 1 };
+  state.tools['wooden-spear'] = { durability: 1 };
   const herd = { animals: [{ id: 'a1', pos: { x: 1, y: 0, z: 0 }, hp: 10 }], damage(a, d) { a.hp -= d; return { ok: true, hp: a.hp, down: a.hp <= 0 }; } };
   const events = [];
   const bus = { emit: (n, p) => events.push([n, p]) };
   const player = createPlayer(stubScene(), state, flatWorld, { bus, animals: herd });
   const res = player.spearAttack();
   assert.equal(res.hit, true);
-  assert.equal(state.tools.spear.durability, 0);
+  assert.equal(state.tools['wooden-spear'].durability, 0);
   assert.equal(state.flags.hasSpear, false);
   assert.ok(events.some(([n]) => n === 'tool-broke'));
   const again = player.spearAttack();

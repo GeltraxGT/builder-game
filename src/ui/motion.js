@@ -1,5 +1,15 @@
 // Motion helper. animejs is preferred, the Web Animations API is the fallback.
 // If animejs is absent the UI still animates. Nothing here throws on import.
+// animejs v4 has no callable default export: the entry point exposes named
+// exports such as animate and stagger, and v3 ease names changed. loadAnime
+// therefore returns a small v3-shaped shim built on the v4 animate call,
+// so the call sites below keep working unchanged.
+const EASE_MAP = {
+  'easeOutBack(1.4)': 'outBack',
+  easeOutCubic: 'outCubic',
+  easeOutQuad: 'outQuad',
+};
+
 let animePromise = null;
 
 export function loadAnime() {
@@ -8,7 +18,23 @@ export function loadAnime() {
     animePromise = Promise.resolve(window.anime);
     return animePromise;
   }
-  animePromise = import('animejs').then((mod) => mod.default || mod).catch(() => null);
+  animePromise = import('animejs')
+    .then((mod) => {
+      if (typeof mod.default === 'function') return mod.default;
+      if (typeof mod.animate !== 'function') return null;
+      const shim = (params) => {
+        if (!params || !params.targets) return null;
+        const { targets, easing, ...rest } = params;
+        try {
+          return mod.animate(targets, { ...rest, ease: easing ? EASE_MAP[easing] || easing : undefined });
+        } catch (_err) {
+          return null;
+        }
+      };
+      shim.stagger = mod.stagger;
+      return shim;
+    })
+    .catch(() => null);
   return animePromise;
 }
 
@@ -65,6 +91,7 @@ export async function pulse(el, kind = 'good') {
 export async function staggerChildren(container) {
   if (!container) return;
   const items = Array.from(container.querySelectorAll('[data-stagger]'));
+  if (!items.length) return;
   const anime = await loadAnime();
   if (anime) {
     anime({ targets: items, opacity: [0, 1], translateY: [10, 0], duration: 260, delay: anime.stagger(40), easing: 'easeOutQuad' });

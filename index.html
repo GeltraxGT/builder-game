@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Builder Game</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/styles/ui.css" />
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { width: 100%; height: 100%; overflow: hidden; background: #87ceeb; font-family: system-ui, sans-serif; }
@@ -31,13 +33,14 @@
   </head>
   <body>
     <div id="app"></div>
+    <div id="bg-root"></div>
     <div id="loading">
       <div id="loading-title">Builder Game</div>
       <div id="loading-subtitle">Bare hands to mansion</div>
       <div id="loading-track"><div id="loading-bar"></div></div>
       <div id="loading-status">Starting...</div>
     </div>
-    <div id="hud-hint">Scaffold build. World, player, and systems land in later lanes.</div>
+    <div id="hud-hint">WASD move. Drag to look. Click or E to gather. J opens the codex. B builds.</div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

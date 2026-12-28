@@ -1,9 +1,11 @@
+import { LEVEL_THRESHOLDS, SKILL_NODES as SYSTEM_SKILL_NODES } from '../systems/skills.js';
 // Domain registries for the Builder-game UI, survival-first rewrite.
 // The UI never invents a second state store. It reads GameState and, when a
 // systems lane or the building lane supplies a registry, prefers that data.
-// These tables are fallbacks that mirror the rewritten PLAN.md. The systems
-// skill and crafting lanes still use the older points and node model, so
-// the book prefers these level-based tables and the UI tolerates both.
+// Skill levels, XP, and thresholds come from src/systems/skills.js, the
+// canonical skill tables. The node entries below keep the book presentation
+// (display names, merits, demerits) and are reconciled against the systems
+// nodes at the bottom of this file, so a gate never drifts from systems.
 export const RESOURCES = {
   wood: { id: 'wood', name: 'Wood', icon: '🪵', weight: 1, stackMax: 999 },
   stone: { id: 'stone', name: 'Stone', icon: '🪨', weight: 2, stackMax: 999 },
@@ -44,7 +46,9 @@ export const TOOLS = {
 };
 
 // XP thresholds are cumulative XP per PLAN.md. Level 1 at 0 XP.
-export const XP_THRESHOLDS = [0, 50, 150, 300, 500, 750, 1050, 1400, 1800, 2250];
+// Canonical table lives in src/systems/skills.js. Re-exported here so the
+// book and HUD read the same numbers as the systems lane.
+export const XP_THRESHOLDS = LEVEL_THRESHOLDS;
 
 export function levelFromXp(xp) {
   const total = Number(xp) || 0;
@@ -221,6 +225,46 @@ export const SKILL_TREES = {
     ],
   },
 };
+
+// Reconcile the book node tables against the canonical systems nodes.
+// Systems and UI name the same unlocks with different node ids, so an
+// alias map pairs each systems node with the UI card that presents it.
+// The paired card takes its levelRequired and effect from systems, so a
+// gate never drifts. No node is appended, so the book shows each unlock
+// once and the presentation is unchanged.
+const SYSTEM_NODE_ALIASES = {
+  'building:slate-roof': 'slate-workbench',
+  'hunting:spear': 'spear-tracking',
+  'hunting:bow': 'bow-arrows',
+  'hunting:traps': 'traps-aim',
+  'hunting:bestiary': 'animal-knowledge',
+  'hunting:blind': 'hunting-blind',
+  'survival:campfire': 'campfire-torch',
+  'survival:bed-boil': 'bed-purify',
+  'survival:fire-upgrade': 'fire-upgrade-forecast',
+  'butchering:less-waste': 'better-yield',
+  'farming:wheat': 'wheat-watering',
+  'farming:irrigation': 'irrigation-scarecrow',
+  'farming:greenhouse': 'greenhouse-crops',
+  'gathering:herbs': 'herbs-mushrooms',
+  'crafting:basics': 'rope-plank-axe',
+  'crafting:workbench': 'workbench-hammer',
+  'crafting:leather-gear': 'leather-bone-gear',
+  'cooking:preserved': 'preserved-food',
+  'fishing:net': 'net-fishing',
+  'woodcutting:punch': 'punch-wood',
+  'woodcutting:stone-axe': 'stone-axe-chop',
+  'woodcutting:iron-axe': 'iron-axe-chop',
+  'mining:stone-pick': 'stone-pick-quarry',
+};
+for (const [key, sys] of Object.entries(SYSTEM_SKILL_NODES)) {
+  const uiId = SYSTEM_NODE_ALIASES[key] || sys.id;
+  const node = (SKILL_TREES[sys.tree] ? SKILL_TREES[sys.tree].nodes : []).find((n) => n.id === uiId);
+  if (node) {
+    node.levelRequired = sys.levelRequired;
+    node.effect = sys.effect;
+  }
+}
 
 // Recipes. needsSkill is { tree, level } per the rewrite. needsSkills
 // lists extra gates, such as the stone axe needing Woodcutting 1 too.

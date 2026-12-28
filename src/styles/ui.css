@@ -118,7 +118,7 @@
 /* Minimap, below the clock. */
 .bg-minimap {
   position: absolute;
-  top: 118px;
+  top: 168px;
   right: 12px;
   width: 120px;
   height: 120px;
@@ -144,7 +144,7 @@
 /* Journal button, below the minimap. */
 .bg-journal-btn {
   position: absolute;
-  top: 248px;
+  top: 298px;
   right: 12px;
   padding: 8px 12px;
   border: none;

@@ -1,64 +1,39 @@
 // GameState. The one shared mutable state object. Lanes read and write
 // state only through this module, the event bus, and the resource registry.
-// GameState: { seed, timeOfDay, day, weather, player, inv, skills, quests,
-//   buildings, flags }.
-import { createInventory } from './resources.js'
+// The canonical shape and save format live in src/systems: defaultState
+// and ensureState define the shape, save version 2 is the format. This
+// module delegates to them so core and systems never hold two states.
+import { defaultState, ensureState } from '../systems/state.js'
+import { SAVE_KEY as SYSTEMS_SAVE_KEY, SAVE_VERSION as SYSTEMS_SAVE_VERSION } from '../systems/save.js'
 
-export const SAVE_KEY = 'builder-game-save-v1'
-export const SAVE_VERSION = 1
+export const SAVE_KEY = SYSTEMS_SAVE_KEY
+export const SAVE_VERSION = SYSTEMS_SAVE_VERSION
 export const DEFAULT_SEED = 1337
 
 export function createGameState(seed = DEFAULT_SEED) {
-  return {
-    version: SAVE_VERSION,
-    seed,
-    timeOfDay: 8,
-    day: 1,
-    weather: 'clear',
-    player: {
-      pos: [0, 0, 0],
-      stamina: 100,
-      hunger: 100,
-      thirst: 100,
-      warmth: 100,
-      health: 100,
-    },
-    inv: createInventory(),
-    skills: {
-      gathering: { xp: 0, level: 0, unlocked: [] },
-      crafting: { xp: 0, level: 0, unlocked: [] },
-      building: { xp: 0, level: 0, unlocked: [] },
-    },
-    quests: {},
-    buildings: [],
-    flags: {
-      hasFire: false,
-      hasAxe: false,
-    },
+  return defaultState(seed)
+}
+
+function readPayload() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    if (!data || typeof data !== 'object') return null
+    if (data.version !== SAVE_VERSION && data.version !== 1) return null
+    const saved = data.state || data
+    if (!saved || typeof saved !== 'object' || typeof saved.seed !== 'number') return null
+    return saved
+  } catch {
+    return null
   }
 }
 
-function isValidSave(data) {
-  return (
-    data &&
-    typeof data === 'object' &&
-    data.version === SAVE_VERSION &&
-    typeof data.seed === 'number' &&
-    data.player &&
-    typeof data.player === 'object' &&
-    data.inv &&
-    typeof data.inv === 'object' &&
-    data.skills &&
-    typeof data.skills === 'object' &&
-    Array.isArray(data.buildings)
-  )
-}
-
-// Saves to localStorage. Returns true on success, false when storage is
-// unavailable or the write throws.
+// Saves to localStorage in the systems save version 2 payload shape.
+// Returns true on success, false when storage is unavailable or throws.
 export function saveGame(state) {
   try {
-    const payload = JSON.stringify({ ...state, savedAt: Date.now() })
+    const payload = JSON.stringify({ version: SAVE_VERSION, savedAt: Date.now(), seed: state.seed, state })
     localStorage.setItem(SAVE_KEY, payload)
     return true
   } catch {
@@ -66,19 +41,12 @@ export function saveGame(state) {
   }
 }
 
-// Loads from localStorage. Returns the saved state, or null when there is
-// no save, the save is corrupt, or storage is unavailable.
+// Loads from localStorage. Returns the normalized state, or null when
+// there is no save, the save is corrupt, or storage is unavailable.
 export function loadGame() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY)
-    if (!raw) return null
-    const data = JSON.parse(raw)
-    if (!isValidSave(data)) return null
-    const state = createGameState(data.seed)
-    return { ...state, ...data, inv: { ...state.inv, ...data.inv } }
-  } catch {
-    return null
-  }
+  const saved = readPayload()
+  if (!saved) return null
+  return ensureState(saved)
 }
 
 export function clearSave() {

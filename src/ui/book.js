@@ -36,7 +36,11 @@ function treeState(state, tree) {
 function nextXpThreshold(state, tree, skillsApi) {
   const level = treeState(state, tree).level || 0;
   if (skillsApi && typeof skillsApi.xpForLevel === 'function') return skillsApi.xpForLevel(level + 1);
-  return 100 * (level + 1);
+  // PLAN thresholds are cumulative XP. Level 1 needs 0, level 2 needs 50.
+  // XP_THRESHOLDS is indexed by level minus 1, so the next level is at
+  // index level.
+  const next = XP_THRESHOLDS[level];
+  return next === undefined ? null : next;
 }
 
 export function createBook(root, state, systems, callbacks) {

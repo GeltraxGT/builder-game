@@ -76,7 +76,7 @@ export const RECIPES = {
     id: 'cooked-meat', name: 'Cooked Meat',
     needs: { meat_raw: 1 },
     needsSkill: { tree: 'cooking', level: 1 }, needsFlag: 'hasFire',
-    unlocks: 'cooked meat restores 30 hunger, raw meat harms',
+    unlocks: 'cooked meat restores 35 hunger, raw meat harms',
     result: { resource: 'meat_cooked', qty: 1, countFlag: 'meatCooked' }, timeSec: 3,
     xp: { tree: 'cooking', amount: 3 },
   },

@@ -1,20 +1,10 @@
-// Resource registry. The one place resource ids, names, and limits live.
-// Resource: { id, name, icon, weight, stackMax }.
-// Icons are plain text symbols for now. The UI lane replaces them with art.
-export const RESOURCES = [
-  { id: 'wood', name: 'Wood', icon: '≡', weight: 1.0, stackMax: 999 },
-  { id: 'stone', name: 'Stone', icon: '◆', weight: 2.0, stackMax: 999 },
-  { id: 'fibre', name: 'Fibre', icon: '≋', weight: 0.1, stackMax: 999 },
-  { id: 'leaf', name: 'Leaf', icon: '❧', weight: 0.1, stackMax: 999 },
-  { id: 'food', name: 'Food', icon: '●', weight: 0.5, stackMax: 999 },
-  { id: 'water', name: 'Water', icon: '≈', weight: 1.0, stackMax: 999 },
-  { id: 'clay', name: 'Clay', icon: '▣', weight: 1.5, stackMax: 999 },
-  { id: 'iron', name: 'Iron', icon: '⬢', weight: 3.0, stackMax: 999 },
-  { id: 'rope', name: 'Rope', icon: '∿', weight: 0.3, stackMax: 999 },
-  { id: 'plank', name: 'Plank', icon: '▬', weight: 1.2, stackMax: 999 },
-  { id: 'thatch', name: 'Thatch', icon: '≣', weight: 0.4, stackMax: 999 },
-  { id: 'glass', name: 'Glass', icon: '◇', weight: 0.8, stackMax: 999 },
-]
+// Resource registry. Canonical home is src/systems/resources.js, which
+// holds the full resource list with stack limits and spoilage. This module
+// re-exports that table as the array shape the scaffold lane defined, so
+// core and systems never drift into two registries again.
+import { RESOURCES as SYSTEM_RESOURCES } from '../systems/resources.js'
+
+export const RESOURCES = Object.values(SYSTEM_RESOURCES)
 
 export const RESOURCE_IDS = RESOURCES.map((r) => r.id)
 

@@ -1,26 +1,27 @@
-// Tool durability. Pure data and pure functions. No THREE, no DOM.
-// Every tool has durability. Each use costs 1. At 0 the tool breaks and
-// must be repaired or remade. The systems lane owns crafting and repair.
-// This module only spends durability and reports breakage.
-//
-// Tool ids and max uses come from PLAN.md. Stone axe 40. Wooden spear 20.
-// Bow 60. Stone pick 50. Fishing rod 30. Hammer 80.
-//
-// Durability lives on state.tools as { toolId: { durability } }. A tool
-// owned through a flag or inventory without a tools entry gets an entry
-// at full durability on first use. That fallback covers saves made before
-// the tools store existed.
-export const TOOL_DEFS = {
-  stone_axe: { id: 'stone_axe', name: 'Stone Axe', durabilityMax: 40 },
-  spear: { id: 'spear', name: 'Wooden Spear', durabilityMax: 20 },
-  bow: { id: 'bow', name: 'Bow', durabilityMax: 60 },
-  stone_pick: { id: 'stone_pick', name: 'Stone Pick', durabilityMax: 50 },
-  fishing_rod: { id: 'fishing_rod', name: 'Fishing Rod', durabilityMax: 30 },
-  hammer: { id: 'hammer', name: 'Hammer', durabilityMax: 80 },
+// Tool durability. This module is a thin adapter over the systems lane
+// tool table, src/systems/tools.js, which is the one canonical durability
+// model. DurabilityMax values and tool ids come from there, so a chop
+// decrements exactly one entry, the same entry crafting grants and the
+// HUD reads. Tool ids are the systems kebab ids: stone-axe, wooden-spear,
+// bow, stone-pick, fishing-rod, hammer. Legacy snake ids are accepted as
+// input and normalized, so old callers still resolve.
+import { TOOLS as SYSTEM_TOOLS, getTool as getSystemTool } from '../systems/tools.js';
+
+const ID_MAP = {
+  stone_axe: 'stone-axe',
+  spear: 'wooden-spear',
+  stone_pick: 'stone-pick',
+  fishing_rod: 'fishing-rod',
 };
 
+export const TOOL_DEFS = SYSTEM_TOOLS;
+
+export function normalizeToolId(toolId) {
+  return ID_MAP[toolId] || toolId;
+}
+
 export function toolDef(toolId) {
-  return TOOL_DEFS[toolId] || null;
+  return getSystemTool(normalizeToolId(toolId));
 }
 
 export function ensureTools(state) {
@@ -31,9 +32,10 @@ export function ensureTools(state) {
 
 // Current durability, or null when the tool is not held at all.
 export function durabilityOf(state, toolId) {
+  const id = normalizeToolId(toolId);
   const tools = state?.tools;
-  if (tools && tools[toolId] && typeof tools[toolId].durability === 'number') {
-    return tools[toolId].durability;
+  if (tools && tools[id] && typeof tools[id].durability === 'number') {
+    return tools[id].durability;
   }
   return null;
 }
@@ -41,30 +43,34 @@ export function durabilityOf(state, toolId) {
 // True when the tool can be used. A tools entry at 0 means broken, even
 // when a flag or inventory item still claims ownership.
 export function toolUsable(state, toolId) {
-  const d = durabilityOf(state, toolId);
+  const id = normalizeToolId(toolId);
+  const d = durabilityOf(state, id);
   if (d !== null) return d > 0;
   if (!state) return false;
-  if (toolId === 'stone_axe') return state.flags?.hasAxe === true || (state.inv?.stone_axe || 0) > 0;
-  if (toolId === 'spear') return state.flags?.hasSpear === true || (state.inv?.spear || 0) > 0;
-  if (toolId === 'bow') return state.flags?.hasBow === true || (state.inv?.bow || 0) > 0;
-  if (toolId === 'stone_pick') return state.flags?.hasPick === true || (state.inv?.stone_pick || 0) > 0;
-  if (toolId === 'fishing_rod') return state.flags?.hasFishingRod === true || (state.inv?.fishing_rod || 0) > 0;
-  if (toolId === 'hammer') return state.flags?.hasHammer === true || (state.inv?.hammer || 0) > 0;
+  if (id === 'stone-axe') return state.flags?.hasAxe === true || (state.inv?.['stone-axe'] || 0) > 0;
+  if (id === 'wooden-spear') return state.flags?.hasSpear === true || (state.inv?.spear || 0) > 0;
+  if (id === 'bow') return state.flags?.hasBow === true || (state.inv?.bow || 0) > 0;
+  if (id === 'stone-pick') return state.flags?.hasPick === true || (state.inv?.['stone-pick'] || 0) > 0;
+  if (id === 'fishing-rod') return state.flags?.hasFishingRod === true || (state.inv?.['fishing-rod'] || 0) > 0;
+  if (id === 'hammer') return state.flags?.hasHammer === true || (state.inv?.hammer || 0) > 0;
   return false;
 }
 
 // Spend 1 durability. Returns { ok, durability, broke, reason }.
 // broke is true on the use that reaches 0. A broken tool is unusable
 // until repaired or remade. The caller clears its ownership flag.
+// When a flag claims ownership but no tools entry exists yet, the entry
+// is created at full durability first, the same grant crafting makes.
 export function useTool(state, toolId) {
-  const def = toolDef(toolId);
+  const id = normalizeToolId(toolId);
+  const def = toolDef(id);
   if (!def) return { ok: false, durability: 0, broke: false, reason: 'unknown-tool' };
-  if (!toolUsable(state, toolId)) return { ok: false, durability: 0, broke: false, reason: 'no-tool' };
+  if (!toolUsable(state, id)) return { ok: false, durability: 0, broke: false, reason: 'no-tool' };
   const tools = ensureTools(state);
-  if (!tools[toolId] || typeof tools[toolId].durability !== 'number') {
-    tools[toolId] = { durability: def.durabilityMax };
+  if (!tools[id] || typeof tools[id].durability !== 'number') {
+    tools[id] = { durability: def.durabilityMax };
   }
-  tools[toolId].durability -= 1;
-  const left = tools[toolId].durability;
+  tools[id].durability -= 1;
+  const left = tools[id].durability;
   return { ok: true, durability: left, broke: left <= 0, reason: left <= 0 ? 'broke' : 'used' };
 }

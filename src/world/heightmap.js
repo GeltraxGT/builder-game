@@ -1,22 +1,11 @@
 // Pure deterministic heightfield. No THREE import here so node can test it
 // directly. The seed alone decides every height, biome and location.
+import { mulberry32 } from '../core/rng.js';
+
+export { mulberry32 };
 export const WORLD_SIZE = 256;
 export const WATER_LEVEL = 1.1;
 export const DEFAULT_SEED = 1337;
-
-// mulberry32 matches the interface PLAN.md names for src/core/rng.js.
-// This local copy keeps the world module loadable before the scaffold lane
-// lands src/core. When core lands, callers can pass its rng in instead.
-export function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function next() {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function hash2(ix, iz, seed) {
   let h = (ix * 374761393 + iz * 668265263 + seed * 974634211) | 0;
