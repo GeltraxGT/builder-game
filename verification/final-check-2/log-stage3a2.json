@@ -1,0 +1,1334 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "state-start",
+    {
+      "day": 2,
+      "time": 0.5,
+      "inv": {
+        "stone": 8,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "water": 2,
+        "stone-axe": 1,
+        "wooden-spear": 1
+      },
+      "hp": 100,
+      "hunger": 37,
+      "thirst": 46,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "hunting": {
+          "xp": 50,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "drink-click",
+    "clicked"
+  ],
+  [
+    "after-drink",
+    {
+      "day": 2,
+      "time": 0.64,
+      "inv": {
+        "stone": 8,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "water": 1,
+        "stone-axe": 1,
+        "wooden-spear": 1
+      },
+      "hp": 100,
+      "hunger": 36,
+      "thirst": 70,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "hunting": {
+          "xp": 50,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "rabbits",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "idle",
+        "dist": 37.8,
+        "pos": {
+          "x": -32.2,
+          "z": 19.9
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "idle",
+        "dist": 37.9,
+        "pos": {
+          "x": 15.6,
+          "z": 34.6
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "idle",
+        "dist": 34.3,
+        "pos": {
+          "x": -31.6,
+          "z": 13.4
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "idle",
+        "dist": 36.3,
+        "pos": {
+          "x": -16.6,
+          "z": 32.3
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "idle",
+        "dist": 39.7,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 30.4,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "approach-start-10m",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "alert",
+        "dist": 10,
+        "pos": {
+          "x": -32.2,
+          "z": 19.9
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "idle",
+        "dist": 44.1,
+        "pos": {
+          "x": 15.6,
+          "z": 34.6
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "alert",
+        "dist": 8,
+        "pos": {
+          "x": -31.6,
+          "z": 13.4
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "idle",
+        "dist": 19.1,
+        "pos": {
+          "x": -16.6,
+          "z": 32.3
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "idle",
+        "dist": 66.6,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 45.5,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "stalk-0-0",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 10.7,
+      "pos": {
+        "x": -32.2,
+        "z": 19.9
+      }
+    }
+  ],
+  [
+    "stalk-0-1",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 11.6,
+      "pos": {
+        "x": -32.2,
+        "z": 19.9
+      }
+    }
+  ],
+  [
+    "stalk-0-2",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 12.7,
+      "pos": {
+        "x": -32.2,
+        "z": 19.9
+      }
+    }
+  ],
+  [
+    "stalk-0-3",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 13.6,
+      "pos": {
+        "x": -32.2,
+        "z": 19.9
+      }
+    }
+  ],
+  [
+    "stalk-0-4",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 14.5,
+      "pos": {
+        "x": -32.2,
+        "z": 19.9
+      }
+    }
+  ],
+  [
+    "stalk-0-5",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 15.5,
+      "pos": {
+        "x": -32.2,
+        "z": 19.9
+      }
+    }
+  ],
+  [
+    "stalk-0-6",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "wander",
+      "dist": 16,
+      "pos": {
+        "x": -31.3,
+        "z": 19.7
+      }
+    }
+  ],
+  [
+    "strike-0",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "wander",
+          "dist": 15.5,
+          "pos": {
+            "x": -30.6,
+            "z": 19.5
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 42.7,
+          "pos": {
+            "x": 12.3,
+            "z": 28.6
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "graze",
+          "dist": 12.6,
+          "pos": {
+            "x": -32.7,
+            "z": 14.5
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "graze",
+          "dist": 27.6,
+          "pos": {
+            "x": -16.6,
+            "z": 32.3
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "graze",
+          "dist": 60.9,
+          "pos": {
+            "x": 25.2,
+            "z": -30.7
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "idle",
+          "dist": 47.8,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": [],
+      "state": {
+        "day": 2,
+        "time": 2.18,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 1,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "hp": 100,
+        "hunger": 30,
+        "thirst": 62,
+        "pos": {
+          "x": -23.7,
+          "z": 5.6
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          }
+        },
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "reposition-0",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "alert",
+        "dist": 10,
+        "pos": {
+          "x": -30.6,
+          "z": 19.5
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 42.3,
+        "pos": {
+          "x": 12.2,
+          "z": 28.4
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "alert",
+        "dist": 7.6,
+        "pos": {
+          "x": -32.7,
+          "z": 14.5
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "graze",
+        "dist": 23.8,
+        "pos": {
+          "x": -16.6,
+          "z": 32.3
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "graze",
+        "dist": 65.8,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 48.7,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "stalk-1-0",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 11.1,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-1-1",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 12.3,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-1-2",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 13.5,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-1-3",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 14.7,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-1-4",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 15.7,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-1-5",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 17.1,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-1-6",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "graze",
+      "dist": 18.3,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "strike-1",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "graze",
+          "dist": 18.3,
+          "pos": {
+            "x": -30.6,
+            "z": 19.5
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 38.4,
+          "pos": {
+            "x": 7.6,
+            "z": 20.1
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "wander",
+          "dist": 14,
+          "pos": {
+            "x": -28.3,
+            "z": 15.6
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "idle",
+          "dist": 32,
+          "pos": {
+            "x": -16.6,
+            "z": 32.3
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "idle",
+          "dist": 60.7,
+          "pos": {
+            "x": 25.2,
+            "z": -30.7
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "graze",
+          "dist": 51.5,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": [],
+      "state": {
+        "day": 2,
+        "time": 3.72,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 1,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "hp": 100,
+        "hunger": 24,
+        "thirst": 55,
+        "pos": {
+          "x": -26.1,
+          "z": 1.8
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          }
+        },
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "reposition-1",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "alert",
+        "dist": 10,
+        "pos": {
+          "x": -30.6,
+          "z": 19.5
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 37.1,
+        "pos": {
+          "x": 7.6,
+          "z": 19.9
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "flee",
+        "dist": 6.2,
+        "pos": {
+          "x": -28.3,
+          "z": 16.1
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "idle",
+        "dist": 25.3,
+        "pos": {
+          "x": -16.6,
+          "z": 32.3
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "idle",
+        "dist": 67,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 50.9,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "stalk-2-0",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 11.4,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-2-1",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 12.6,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-2-2",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 13.7,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-2-3",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 14.9,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-2-4",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 16.2,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-2-5",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 17.4,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "stalk-2-6",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 18.5,
+      "pos": {
+        "x": -30.6,
+        "z": 19.5
+      }
+    }
+  ],
+  [
+    "strike-2",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "wander",
+          "dist": 18.3,
+          "pos": {
+            "x": -30.5,
+            "z": 19.4
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 32.9,
+          "pos": {
+            "x": 3,
+            "z": 11.7
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "idle",
+          "dist": 19.9,
+          "pos": {
+            "x": -28.4,
+            "z": 21.1
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 32.3,
+          "pos": {
+            "x": -10.6,
+            "z": 28.3
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "graze",
+          "dist": 62.1,
+          "pos": {
+            "x": 25.2,
+            "z": -30.7
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "graze",
+          "dist": 53.6,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": [],
+      "state": {
+        "day": 2,
+        "time": 5.22,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 1,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "hp": 100,
+        "hunger": 18,
+        "thirst": 47,
+        "pos": {
+          "x": -28.2,
+          "z": 1.2
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          }
+        },
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "reposition-2",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "alert",
+        "dist": 10,
+        "pos": {
+          "x": -30.5,
+          "z": 19.4
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 32.1,
+        "pos": {
+          "x": 2.9,
+          "z": 11.4
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "alert",
+        "dist": 11.6,
+        "pos": {
+          "x": -28.4,
+          "z": 21.1
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 26.5,
+        "pos": {
+          "x": -10.3,
+          "z": 28.1
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "graze",
+        "dist": 67.6,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 52,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "stalk-3-0",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 11.1,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "stalk-3-1",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 11.6,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "stalk-3-2",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 12.7,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "stalk-3-3",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 13.6,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "stalk-3-4",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 14.5,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "stalk-3-5",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 15.6,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "stalk-3-6",
+    {
+      "id": "animal-5",
+      "hp": 10,
+      "state": "idle",
+      "dist": 16.4,
+      "pos": {
+        "x": -30.5,
+        "z": 19.4
+      }
+    }
+  ],
+  [
+    "strike-3",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "graze",
+          "dist": 16.4,
+          "pos": {
+            "x": -30.5,
+            "z": 19.4
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 28.7,
+          "pos": {
+            "x": -0.6,
+            "z": 5.1
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "idle",
+          "dist": 18.1,
+          "pos": {
+            "x": -28.4,
+            "z": 21.1
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 32.6,
+          "pos": {
+            "x": -4.4,
+            "z": 24
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "idle",
+          "dist": 64,
+          "pos": {
+            "x": 25.2,
+            "z": -30.7
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "idle",
+          "dist": 53.9,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": [],
+      "state": {
+        "day": 2,
+        "time": 6.54,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 1,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "hp": 100,
+        "hunger": 12,
+        "thirst": 41,
+        "pos": {
+          "x": -29.2,
+          "z": 3
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          }
+        },
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "reposition-3",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "alert",
+        "dist": 10,
+        "pos": {
+          "x": -30.5,
+          "z": 19.4
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 29.3,
+        "pos": {
+          "x": -0.7,
+          "z": 4.9
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "alert",
+        "dist": 11.7,
+        "pos": {
+          "x": -28.4,
+          "z": 21.1
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 29.3,
+        "pos": {
+          "x": -4.2,
+          "z": 23.9
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "idle",
+        "dist": 68,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 52.5,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "killed",
+    false
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/17-fc2-hunt2.png"
+  ],
+  [
+    "cook-skipped",
+    "no meat_raw won"
+  ],
+  [
+    "save",
+    "saved"
+  ]
+]

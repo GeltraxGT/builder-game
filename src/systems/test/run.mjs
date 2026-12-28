@@ -763,6 +763,15 @@ function freshSystems() {
   assertEqual(back.ok, true, 'respawn works after death');
   assertEqual(s3.state.flags.dead, false, 'respawn clears the dead flag');
   assertEqual(s3.state.player.health, 50, 'respawn restores 50 health');
+  // A fifth of every stack, at least 1 from a small stack. The old
+  // floor(qty * 0.2) took 0 from every stack of 4 or less.
+  const s4 = freshSystems();
+  s4.state.inv = { wood: 3, stone: 1, fibre: 10 };
+  s4.state.flags.dead = true;
+  s4.survival.respawn();
+  assertEqual(s4.state.inv.wood, 2, 'respawn takes 1 from a stack of 3');
+  assertEqual(s4.state.inv.stone, undefined, 'respawn takes the only stone');
+  assertEqual(s4.state.inv.fibre, 8, 'respawn takes a fifth of a stack of 10');
 }
 
 console.log('---');

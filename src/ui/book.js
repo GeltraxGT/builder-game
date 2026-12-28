@@ -280,7 +280,7 @@ export function createBook(root, state, systems, callbacks) {
     leftPage.append(el('p', 'bg-card-sub', 'Keys: I inventory, C crafting, B build, M map, Q quests, J codex, Esc pause.'));
     rightPage.replaceChildren();
     rightPage.append(el('h3', 'bg-tree-title', 'Contents'));
-    // Two columns, so all 13 chapter buttons fit without scrolling
+    // Three columns, so all 13 chapter buttons fit without scrolling
     // the contents list off the bottom of the page.
     const contents = el('div', 'bg-book-contents');
     CHAPTERS.slice(1).forEach((chapter) => {

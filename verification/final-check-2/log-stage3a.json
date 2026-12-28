@@ -1,0 +1,2220 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "state-start",
+    {
+      "day": 1,
+      "time": 21.34,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false,
+        "hasBow": false,
+        "hasFishingRod": false
+      },
+      "hp": 100,
+      "hunger": 49,
+      "thirst": 62,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        },
+        "craftSpear": {
+          "stage": 0,
+          "done": false
+        },
+        "discoverFire": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": 1,
+      "buildings": 0,
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "wood-topup",
+    true
+  ],
+  [
+    "after-topup",
+    {
+      "day": 1,
+      "time": 21.57,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 3,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false,
+        "hasBow": false,
+        "hasFishingRod": false
+      },
+      "hp": 100,
+      "hunger": 48,
+      "thirst": 60,
+      "pos": {
+        "x": -22.6,
+        "z": -23.9
+      },
+      "skills": {
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        },
+        "craftSpear": {
+          "stage": 0,
+          "done": false
+        },
+        "discoverFire": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": 1,
+      "buildings": 0,
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "rub-click",
+    "clicked"
+  ],
+  [
+    "rub-btn-during",
+    "🔥 Rub Fire"
+  ],
+  [
+    "after-rub",
+    {
+      "day": 1,
+      "time": 21.75,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": true,
+        "hasBow": false,
+        "hasFishingRod": false
+      },
+      "hp": 100,
+      "hunger": 48,
+      "thirst": 59,
+      "pos": {
+        "x": -22.6,
+        "z": -23.9
+      },
+      "skills": {
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 85,
+          "level": 2
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        },
+        "craftSpear": {
+          "stage": 0,
+          "done": false
+        },
+        "discoverFire": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": 1,
+      "buildings": 0,
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "campfire-mesh",
+    "campfire"
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/12-fc2-after-rub.png"
+  ],
+  [
+    "spear-click",
+    "clicked:Crafting... 4s"
+  ],
+  [
+    "after-spear-craft",
+    {
+      "day": 1,
+      "time": 22.22,
+      "inv": {
+        "stone": 8,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "water": 2,
+        "stone-axe": 1,
+        "wooden-spear": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": true,
+        "hasFire": true,
+        "hasBow": false,
+        "hasFishingRod": false
+      },
+      "hp": 100,
+      "hunger": 46,
+      "thirst": 57,
+      "pos": {
+        "x": -22.6,
+        "z": -23.9
+      },
+      "skills": {
+        "hunting": {
+          "xp": 30,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 95,
+          "level": 2
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        },
+        "craftSpear": {
+          "stage": 1,
+          "done": true
+        },
+        "discoverFire": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": 1,
+      "buildings": 0,
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "rabbits",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "idle",
+        "dist": 44.9,
+        "pos": {
+          "x": -32.2,
+          "z": 19.9
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 67.9,
+        "pos": {
+          "x": 14.3,
+          "z": 33.1
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "wander",
+        "dist": 36.8,
+        "pos": {
+          "x": -31,
+          "z": 11.9
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 56.3,
+        "pos": {
+          "x": -15.2,
+          "z": 31.9
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "idle",
+        "dist": 48.2,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 63.3,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-approach-0",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "flee",
+        "dist": 4,
+        "pos": {
+          "x": -32.4,
+          "z": 20.9
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 48.3,
+        "pos": {
+          "x": 14.1,
+          "z": 32.8
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "flee",
+        "dist": 6.1,
+        "pos": {
+          "x": -30.8,
+          "z": 11
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 22.3,
+        "pos": {
+          "x": -14.9,
+          "z": 31.8
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "idle",
+        "dist": 74.1,
+        "pos": {
+          "x": 25.2,
+          "z": -30.7
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 53.1,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-0",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "flee",
+          "dist": 8,
+          "pos": {
+            "x": -33.1,
+            "z": 24.3
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 47.3,
+          "pos": {
+            "x": 13.2,
+            "z": 31.9
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "flee",
+          "dist": 9,
+          "pos": {
+            "x": -30.4,
+            "z": 7.5
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 23.3,
+          "pos": {
+            "x": -13.7,
+            "z": 31.4
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 72.9,
+          "pos": {
+            "x": 24.8,
+            "z": -29.9
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "graze",
+          "dist": 53.1,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 1,
+        "time": 22.5,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 45,
+        "thirst": 56,
+        "pos": {
+          "x": -31.5,
+          "z": 16.4
+        },
+        "skills": {
+          "hunting": {
+            "xp": 30,
+            "level": 1
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-1",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "flee",
+        "dist": 4,
+        "pos": {
+          "x": -33.3,
+          "z": 25.3
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 46.6,
+        "pos": {
+          "x": 13,
+          "z": 31.6
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "graze",
+        "dist": 14.5,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 21.6,
+        "pos": {
+          "x": -13.3,
+          "z": 31.2
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 76.5,
+        "pos": {
+          "x": 24.6,
+          "z": -29.5
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 53.8,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-1",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "flee",
+          "dist": 8.7,
+          "pos": {
+            "x": -33.9,
+            "z": 29.2
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 45.6,
+          "pos": {
+            "x": 12,
+            "z": 30.6
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "graze",
+          "dist": 13.8,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 22.9,
+          "pos": {
+            "x": -12,
+            "z": 30.8
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 74.7,
+          "pos": {
+            "x": 24,
+            "z": -28.2
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "graze",
+          "dist": 53.8,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 1,
+        "time": 22.77,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 44,
+        "thirst": 54,
+        "pos": {
+          "x": -32.5,
+          "z": 20.6
+        },
+        "skills": {
+          "hunting": {
+            "xp": 30,
+            "level": 1
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-2",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "flee",
+        "dist": 4,
+        "pos": {
+          "x": -34.1,
+          "z": 30.2
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 45.4,
+        "pos": {
+          "x": 11.8,
+          "z": 30.3
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "graze",
+        "dist": 19.5,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 22.3,
+        "pos": {
+          "x": -11.6,
+          "z": 30.7
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 78.9,
+        "pos": {
+          "x": 23.8,
+          "z": -27.9
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 54.9,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-2",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 10,
+          "state": "flee",
+          "dist": 8.5,
+          "pos": {
+            "x": -34.7,
+            "z": 34.2
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 44.4,
+          "pos": {
+            "x": 10.8,
+            "z": 29.2
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "graze",
+          "dist": 19,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 23.6,
+          "pos": {
+            "x": -10.2,
+            "z": 30.2
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 77.1,
+          "pos": {
+            "x": 23.2,
+            "z": -26.6
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "graze",
+          "dist": 54.9,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 1,
+        "time": 23.02,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 43,
+        "thirst": 53,
+        "pos": {
+          "x": -33.4,
+          "z": 25.7
+        },
+        "skills": {
+          "hunting": {
+            "xp": 40,
+            "level": 1
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-3",
+    [
+      {
+        "id": "animal-5",
+        "hp": 10,
+        "state": "graze",
+        "dist": 4,
+        "pos": {
+          "x": -34.8,
+          "z": 35.2
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 44.9,
+        "pos": {
+          "x": 10.5,
+          "z": 29
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "graze",
+        "dist": 24.5,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 24.4,
+        "pos": {
+          "x": -9.9,
+          "z": 30.1
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 81.2,
+        "pos": {
+          "x": 23.1,
+          "z": -26.3
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "graze",
+        "dist": 56.4,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-3",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 6,
+          "state": "flee",
+          "dist": 5.7,
+          "pos": {
+            "x": -35,
+            "z": 36.2
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 44,
+          "pos": {
+            "x": 9.7,
+            "z": 28.1
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "graze",
+          "dist": 23.8,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 25.6,
+          "pos": {
+            "x": -8.7,
+            "z": 29.7
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 79.5,
+          "pos": {
+            "x": 22.5,
+            "z": -25.2
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "graze",
+          "dist": 56.3,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 1,
+        "time": 23.27,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 42,
+        "thirst": 52,
+        "pos": {
+          "x": -34.3,
+          "z": 30.5
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-4",
+    [
+      {
+        "id": "animal-5",
+        "hp": 6,
+        "state": "flee",
+        "dist": 4,
+        "pos": {
+          "x": -35.1,
+          "z": 37.2
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 44.4,
+        "pos": {
+          "x": 9.5,
+          "z": 27.8
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "graze",
+        "dist": 26.5,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 26.5,
+        "pos": {
+          "x": -8.4,
+          "z": 29.6
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 81.3,
+        "pos": {
+          "x": 22.4,
+          "z": -24.8
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 57.1,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-4",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 6,
+          "state": "flee",
+          "dist": 8.7,
+          "pos": {
+            "x": -35.5,
+            "z": 41.1
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 43.5,
+          "pos": {
+            "x": 8.5,
+            "z": 26.7
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "idle",
+          "dist": 25.8,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 27.8,
+          "pos": {
+            "x": -7,
+            "z": 29.1
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 79.4,
+          "pos": {
+            "x": 21.7,
+            "z": -23.5
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "idle",
+          "dist": 56.9,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 1,
+        "time": 23.54,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 40,
+        "thirst": 51,
+        "pos": {
+          "x": -34.6,
+          "z": 32.5
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-5",
+    [
+      {
+        "id": "animal-5",
+        "hp": 6,
+        "state": "flee",
+        "dist": 4,
+        "pos": {
+          "x": -35.7,
+          "z": 42.1
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 45,
+        "pos": {
+          "x": 8.2,
+          "z": 26.5
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "idle",
+        "dist": 31.5,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 30,
+        "pos": {
+          "x": -6.7,
+          "z": 29
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 83.6,
+        "pos": {
+          "x": 21.6,
+          "z": -23.2
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 58.9,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-5",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 6,
+          "state": "flee",
+          "dist": 8,
+          "pos": {
+            "x": -36,
+            "z": 45.6
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 44.3,
+          "pos": {
+            "x": 7.4,
+            "z": 25.5
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "idle",
+          "dist": 31,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 31.1,
+          "pos": {
+            "x": -5.5,
+            "z": 28.6
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 82,
+          "pos": {
+            "x": 21,
+            "z": -22.1
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "idle",
+          "dist": 58.7,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 1,
+        "time": 23.76,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 40,
+        "thirst": 49,
+        "pos": {
+          "x": -35.2,
+          "z": 37.6
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-6",
+    [
+      {
+        "id": "animal-5",
+        "hp": 6,
+        "state": "flee",
+        "dist": 4,
+        "pos": {
+          "x": -36.1,
+          "z": 46.6
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 46.2,
+        "pos": {
+          "x": 7.2,
+          "z": 25.3
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "idle",
+        "dist": 36,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 33.7,
+        "pos": {
+          "x": -5.1,
+          "z": 28.5
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 85.7,
+        "pos": {
+          "x": 20.9,
+          "z": -21.8
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 60.7,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-6",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 6,
+          "state": "alert",
+          "dist": 8.2,
+          "pos": {
+            "x": -36.4,
+            "z": 50.1
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 45.5,
+          "pos": {
+            "x": 6.2,
+            "z": 24.2
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "idle",
+          "dist": 35.3,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 34.8,
+          "pos": {
+            "x": -3.8,
+            "z": 28.1
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 83.8,
+          "pos": {
+            "x": 20.2,
+            "z": -20.5
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "idle",
+          "dist": 60.5,
+          "pos": {
+            "x": 21.3,
+            "z": 21.7
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 2,
+        "time": 0.02,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 39,
+        "thirst": 48,
+        "pos": {
+          "x": -35.7,
+          "z": 41.9
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "hunt-approach-7",
+    [
+      {
+        "id": "animal-5",
+        "hp": 6,
+        "state": "flee",
+        "dist": 3.5,
+        "pos": {
+          "x": -36.4,
+          "z": 50.6
+        }
+      },
+      {
+        "id": "animal-6",
+        "hp": 10,
+        "state": "wander",
+        "dist": 48,
+        "pos": {
+          "x": 5.9,
+          "z": 23.9
+        }
+      },
+      {
+        "id": "animal-7",
+        "hp": 10,
+        "state": "idle",
+        "dist": 40.5,
+        "pos": {
+          "x": -30.3,
+          "z": 7
+        }
+      },
+      {
+        "id": "animal-8",
+        "hp": 10,
+        "state": "wander",
+        "dist": 37.9,
+        "pos": {
+          "x": -3.4,
+          "z": 27.9
+        }
+      },
+      {
+        "id": "animal-9",
+        "hp": 10,
+        "state": "wander",
+        "dist": 87.6,
+        "pos": {
+          "x": 20.1,
+          "z": -20.1
+        }
+      },
+      {
+        "id": "animal-10",
+        "hp": 10,
+        "state": "idle",
+        "dist": 62.8,
+        "pos": {
+          "x": 21.3,
+          "z": 21.7
+        }
+      }
+    ]
+  ],
+  [
+    "hunt-after-F-7",
+    {
+      "rabbits": [
+        {
+          "id": "animal-5",
+          "hp": 6,
+          "state": "flee",
+          "dist": 8.9,
+          "pos": {
+            "x": -36.8,
+            "z": 55.1
+          }
+        },
+        {
+          "id": "animal-6",
+          "hp": 10,
+          "state": "wander",
+          "dist": 47.2,
+          "pos": {
+            "x": 4.8,
+            "z": 22.7
+          }
+        },
+        {
+          "id": "animal-7",
+          "hp": 10,
+          "state": "idle",
+          "dist": 39.6,
+          "pos": {
+            "x": -30.3,
+            "z": 7
+          }
+        },
+        {
+          "id": "animal-8",
+          "hp": 10,
+          "state": "wander",
+          "dist": 39.1,
+          "pos": {
+            "x": -1.9,
+            "z": 27.4
+          }
+        },
+        {
+          "id": "animal-9",
+          "hp": 10,
+          "state": "wander",
+          "dist": 85.4,
+          "pos": {
+            "x": 19.4,
+            "z": -18.7
+          }
+        },
+        {
+          "id": "animal-10",
+          "hp": 10,
+          "state": "wander",
+          "dist": 63,
+          "pos": {
+            "x": 21.2,
+            "z": 20.3
+          }
+        }
+      ],
+      "carcasses": {
+        "keys": [
+          "animals",
+          "carcasses",
+          "respawnQueue",
+          "signs",
+          "update",
+          "addAnimal",
+          "removeAnimal",
+          "provoke",
+          "damage",
+          "butcher",
+          "getSigns",
+          "dispose"
+        ],
+        "carcasses": []
+      },
+      "state": {
+        "day": 2,
+        "time": 0.28,
+        "inv": {
+          "stone": 8,
+          "fibre": 3,
+          "seed_berry": 3,
+          "leaf": 4,
+          "seed_wheat": 4,
+          "water": 2,
+          "stone-axe": 1,
+          "wooden-spear": 1
+        },
+        "flags": {
+          "hasAxe": true,
+          "hasSpear": true,
+          "hasFire": true,
+          "hasBow": false,
+          "hasFishingRod": false
+        },
+        "hp": 100,
+        "hunger": 37,
+        "thirst": 47,
+        "pos": {
+          "x": -36.1,
+          "z": 46.2
+        },
+        "skills": {
+          "hunting": {
+            "xp": 50,
+            "level": 2
+          },
+          "cooking": {
+            "xp": 0,
+            "level": 1
+          },
+          "crafting": {
+            "xp": 95,
+            "level": 2
+          },
+          "butchering": {
+            "xp": 0,
+            "level": 1
+          }
+        },
+        "quests": {
+          "cookMeat": {
+            "stage": 0,
+            "done": false
+          },
+          "huntFirst": {
+            "stage": 0,
+            "done": false
+          },
+          "craftSpear": {
+            "stage": 1,
+            "done": true
+          },
+          "discoverFire": {
+            "stage": 1,
+            "done": true
+          }
+        },
+        "farm": 1,
+        "buildings": 0,
+        "cropsPlanted": 1
+      }
+    }
+  ],
+  [
+    "carcasses-final",
+    {
+      "keys": [
+        "animals",
+        "carcasses",
+        "respawnQueue",
+        "signs",
+        "update",
+        "addAnimal",
+        "removeAnimal",
+        "provoke",
+        "damage",
+        "butcher",
+        "getSigns",
+        "dispose"
+      ],
+      "carcasses": []
+    }
+  ],
+  [
+    "state-after-hunt",
+    {
+      "day": 2,
+      "time": 0.28,
+      "inv": {
+        "stone": 8,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "water": 2,
+        "stone-axe": 1,
+        "wooden-spear": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": true,
+        "hasFire": true,
+        "hasBow": false,
+        "hasFishingRod": false
+      },
+      "hp": 100,
+      "hunger": 37,
+      "thirst": 47,
+      "pos": {
+        "x": -36.1,
+        "z": 46.2
+      },
+      "skills": {
+        "hunting": {
+          "xp": 50,
+          "level": 2
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 95,
+          "level": 2
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "cookMeat": {
+          "stage": 0,
+          "done": false
+        },
+        "huntFirst": {
+          "stage": 0,
+          "done": false
+        },
+        "craftSpear": {
+          "stage": 1,
+          "done": true
+        },
+        "discoverFire": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": 1,
+      "buildings": 0,
+      "cropsPlanted": 1
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/13-fc2-after-hunt.png"
+  ],
+  [
+    "butcher-skipped",
+    "no carcass after hunt"
+  ],
+  [
+    "cook-skipped",
+    "no meat_raw won in hunt"
+  ],
+  [
+    "save",
+    "saved"
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

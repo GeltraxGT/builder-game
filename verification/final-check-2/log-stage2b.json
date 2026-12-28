@@ -1,0 +1,675 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "state-start",
+    {
+      "day": 1,
+      "time": 19.85,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 55,
+      "thirst": 69,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": null
+    }
+  ],
+  [
+    "screen-after-esc",
+    {
+      "day": 1,
+      "time": 19.85,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 55,
+      "thirst": 69,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "pause"
+    }
+  ],
+  [
+    "screen-after-C",
+    {
+      "day": 1,
+      "time": 19.94,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 55,
+      "thirst": 69,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "crafting"
+    }
+  ],
+  [
+    "rope-btn",
+    "Craft"
+  ],
+  [
+    "rope-click",
+    "clicked:Crafting... 2s"
+  ],
+  [
+    "rope-btn-during",
+    "Crafting... 1s"
+  ],
+  [
+    "rope-mid-timer",
+    {
+      "day": 1,
+      "time": 19.97,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 55,
+      "thirst": 68,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "crafting"
+    }
+  ],
+  [
+    "rope-after",
+    {
+      "day": 1,
+      "time": 20.04,
+      "inv": {
+        "stone": 10,
+        "fibre": 5,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2,
+        "rope": 1
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 54,
+      "thirst": 68,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 5,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "crafting"
+    }
+  ],
+  [
+    "toast-after-rope",
+    "Crafted Rope."
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/14-fc2-rope-done.png"
+  ],
+  [
+    "axe-btn",
+    "Craft"
+  ],
+  [
+    "axe-click",
+    "clicked:Crafting... 5s"
+  ],
+  [
+    "axe-btn-during",
+    "Crafting... 3s"
+  ],
+  [
+    "axe-mid-timer",
+    {
+      "day": 1,
+      "time": 20.33,
+      "inv": {
+        "stone": 10,
+        "fibre": 5,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2,
+        "rope": 1
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 53,
+      "thirst": 67,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 5,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "crafting"
+    }
+  ],
+  [
+    "axe-after",
+    {
+      "day": 1,
+      "time": 20.51,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 53,
+      "thirst": 66,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 2,
+          "done": true
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "crafting"
+    }
+  ],
+  [
+    "toast-after-axe",
+    "Crafted Stone Axe."
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/15-fc2-axe-done.png"
+  ],
+  [
+    "screen-after-G",
+    {
+      "day": 1,
+      "time": 20.82,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 51,
+      "thirst": 64,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 2,
+          "done": true
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0,
+      "screen": "farm"
+    }
+  ],
+  [
+    "till-click",
+    "clicked"
+  ],
+  [
+    "after-till",
+    {
+      "day": 1,
+      "time": 20.91,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 51,
+      "thirst": 64,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "farming": {
+          "xp": 3,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 2,
+          "done": true
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "tilled": true,
+          "crop": null,
+          "growth": 0,
+          "watered": false
+        }
+      ],
+      "cropsPlanted": 0,
+      "screen": "farm"
+    }
+  ],
+  [
+    "plant-click",
+    "clicked"
+  ],
+  [
+    "after-plant",
+    {
+      "day": 1,
+      "time": 20.98,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 51,
+      "thirst": 63,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "farming": {
+          "xp": 35,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 2,
+          "done": true
+        },
+        "plantCrop": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "tilled": true,
+          "crop": "berry",
+          "growth": 0,
+          "watered": false
+        }
+      ],
+      "cropsPlanted": 1,
+      "screen": "farm"
+    }
+  ],
+  [
+    "toast-after-plant",
+    "Planted seed_berry."
+  ],
+  [
+    "water-plot-click",
+    "clicked"
+  ],
+  [
+    "after-water-plot",
+    {
+      "day": 1,
+      "time": 21.07,
+      "inv": {
+        "stone": 9,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 2,
+        "water": 2,
+        "rope": 1,
+        "stone-axe": 1
+      },
+      "flags": {
+        "hasAxe": true,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 50,
+      "thirst": 63,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "crafting": {
+          "xp": 45,
+          "level": 1
+        },
+        "farming": {
+          "xp": 35,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 2,
+          "done": true
+        },
+        "plantCrop": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "tilled": true,
+          "crop": "berry",
+          "growth": 0,
+          "watered": false
+        }
+      ],
+      "cropsPlanted": 1,
+      "screen": "farm"
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/16-fc2-farm-planted.png"
+  ],
+  [
+    "save",
+    "saved"
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

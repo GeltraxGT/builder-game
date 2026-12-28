@@ -72,11 +72,15 @@ export function buildSky(scene, rng) {
   group.add(hemi);
 
   const clouds = [];
-  const cloudMat = new THREE.MeshLambertMaterial({
+  // Unlit white, so the puffs read white in the frame instead of
+  // the grey-blue a Lambert material picks up from the sky light.
+  // Opacity stays near 0.9 in clear weather: the old 0.55 cover
+  // blended the white down to grey against the blue sky.
+  const cloudMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
-    flatShading: true,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.92,
+    fog: false,
   });
   const puffGeo = new THREE.IcosahedronGeometry(1, 0);
   for (let i = 0; i < 14; i++) {
@@ -88,11 +92,12 @@ export function buildSky(scene, rng) {
       puff.scale.set(3 + rng() * 2.5, 1.4 + rng() * 1, 2 + rng() * 1.5);
       cloud.add(puff);
     }
-    // High and far, so each cloud reads as a separate white puff in
-    // the sky band instead of one grey slab overhead. The chase camera
-    // looks down about 18 degrees, so only low, distant clouds are
-    // in the frame at all.
-    cloud.position.set(rng() * 200 - 100, 24 + rng() * 14, rng() * 200 - 100);
+    // Low and mostly forward (+z), where the default chase camera
+    // looks, so at least one cloud sits in the boot frame. The first
+    // three clouds are pinned in the forward sky band on purpose.
+    // The rest drift across the whole sky.
+    if (i < 3) cloud.position.set(-18 + i * 18 + rng() * 8, 14 + rng() * 5, 70 + rng() * 40);
+    else cloud.position.set(rng() * 200 - 100, 15 + rng() * 9, rng() * 160 - 40);
     cloud.userData.speed = 0.6 + rng() * 1.2;
     clouds.push(cloud);
     group.add(cloud);
@@ -170,8 +175,7 @@ export function buildSky(scene, rng) {
   }
 
   function updateClouds(dt, weather) {
-    const cover = weather === 'rain' ? 0.98 : weather === 'cloudy' ? 0.9 : 0.55;
-    cloudMat.opacity = cover;
+    cloudMat.opacity = weather === 'rain' ? 0.98 : weather === 'cloudy' ? 0.95 : 0.92;
     for (const cloud of clouds) {
       cloud.position.x += cloud.userData.speed * dt;
       if (cloud.position.x > 110) cloud.position.x = -110;

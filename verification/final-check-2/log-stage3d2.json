@@ -1,0 +1,54 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "before",
+    {
+      "inv": {
+        "stone": 4
+      },
+      "weight": 5.3,
+      "craftingXp": 105
+    }
+  ],
+  [
+    "over-cap",
+    {
+      "inv": {
+        "stone": 120,
+        "fibre": 3
+      },
+      "weight": 63.9,
+      "craftingXp": 105
+    }
+  ],
+  [
+    "hud-weight",
+    "Weight 63.9 / 60"
+  ],
+  [
+    "rope-btn-over-cap",
+    "Locked disabled=true"
+  ],
+  [
+    "rope-click-over-cap",
+    "btn-disabled:Locked"
+  ],
+  [
+    "after-rope-over-cap",
+    {
+      "inv": {
+        "stone": 120,
+        "fibre": 3
+      },
+      "weight": 63.9,
+      "craftingXp": 105
+    }
+  ],
+  [
+    "toast",
+    ""
+  ]
+]

@@ -150,6 +150,17 @@ export function createUI(state, systems, building, player) {
 
   function handleAction(action) {
     if (action === 'attack') useAttack();
+    else if (action === 'butcher') {
+      if (!player || typeof player.butcherCarcass !== 'function') { hud.showToast('No carcass to butcher.'); return; }
+      const res = player.butcherCarcass();
+      if (res.ok) {
+        const parts = Object.entries(res.drops || {}).filter(([, q]) => q > 0).map(([id, q]) => `${id} ${q}`).join(', ');
+        hud.showToast(`Butchered: ${parts || 'nothing'}.`);
+      } else {
+        hud.showToast(res.reason === 'carry-full' ? 'Pack is full. Butchery refused.' : 'No carcass in reach.');
+      }
+      hud.update();
+    }
     else if (action === 'fish') { hud.showToast(useFishing()); hud.update(); }
     else if (action === 'farm') show('farm');
     else if (action === 'water') {
@@ -170,7 +181,8 @@ export function createUI(state, systems, building, player) {
   const hud = createHud(root, safeState, (slot) => {
     if (slot === -1) { openMap(); return; }
     useHotbarSlot(slot);
-  }, () => openBook('cover'), handleAction, () => (systems && systems.inventory ? systems.inventory.weight() : 0));
+  }, () => openBook('cover'), handleAction, () => (systems && systems.inventory ? systems.inventory.weight() : 0),
+    () => (player && typeof player.nearestCarcass === 'function' ? !!player.nearestCarcass() : false));
 
   // Death screen. Shown when survival sets flags.dead. Respawn
   // restores the player with the survival penalty and hides it.
@@ -195,7 +207,7 @@ export function createUI(state, systems, building, player) {
       const cause = safeState.flags.deathCause || 'unknown';
       const day = safeState.flags.deathDay || safeState.day || 1;
       const causeEl = deathOverlay.querySelector('.bg-death-cause');
-      if (causeEl) causeEl.textContent = `Day ${day} survived. Cause: ${cause}. You lost a fifth of your pack.`;
+      if (causeEl) causeEl.textContent = `Day ${day} survived. Cause: ${cause}. You lost a fifth of your pack, at least one of each item.`;
       deathOverlay.classList.add('is-visible');
     } else {
       deathOverlay.classList.remove('is-visible');

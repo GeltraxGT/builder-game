@@ -1,0 +1,813 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "state-start",
+    {
+      "day": 2,
+      "time": 10.64,
+      "inv": {
+        "stone": 4,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1
+      },
+      "hp": 50,
+      "hunger": 39,
+      "thirst": 39,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 35,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": false,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": false
+      }
+    }
+  ],
+  [
+    "water-btn-0",
+    "clicked"
+  ],
+  [
+    "water-btn-1",
+    "clicked"
+  ],
+  [
+    "after-collect",
+    {
+      "day": 2,
+      "time": 10.83,
+      "inv": {
+        "stone": 4,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 2
+      },
+      "hp": 50,
+      "hunger": 39,
+      "thirst": 38,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 35,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": false,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": false
+      }
+    }
+  ],
+  [
+    "water-plot-click",
+    "clicked"
+  ],
+  [
+    "after-water-plot",
+    {
+      "day": 2,
+      "time": 10.99,
+      "inv": {
+        "stone": 4,
+        "fibre": 3,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1
+      },
+      "hp": 50,
+      "hunger": 38,
+      "thirst": 37,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 37,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": true,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": false
+      }
+    }
+  ],
+  [
+    "wood-for-rod",
+    true
+  ],
+  [
+    "rod-click",
+    "clicked:Crafting... 4s"
+  ],
+  [
+    "after-rod",
+    {
+      "day": 2,
+      "time": 11.75,
+      "inv": {
+        "stone": 4,
+        "fibre": 1,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1
+      },
+      "hp": 50,
+      "hunger": 35,
+      "thirst": 34,
+      "pos": {
+        "x": -29.5,
+        "z": -62.6
+      },
+      "skills": {
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 37,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": true,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": true
+      }
+    }
+  ],
+  [
+    "bait-click",
+    "clicked:Crafting... 1s"
+  ],
+  [
+    "after-bait",
+    {
+      "day": 2,
+      "time": 11.83,
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2
+      },
+      "hp": 50,
+      "hunger": 35,
+      "thirst": 33,
+      "pos": {
+        "x": -29.5,
+        "z": -62.6
+      },
+      "skills": {
+        "fishing": {
+          "xp": 2,
+          "level": 1
+        },
+        "farming": {
+          "xp": 37,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": true,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": true
+      }
+    }
+  ],
+  [
+    "cast-click",
+    "clicked"
+  ],
+  [
+    "fish-poll-0",
+    {
+      "state": "waiting",
+      "waitLeft": 12.9,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-1",
+    {
+      "state": "waiting",
+      "waitLeft": 12.4,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-2",
+    {
+      "state": "waiting",
+      "waitLeft": 11.9,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-3",
+    {
+      "state": "waiting",
+      "waitLeft": 11.4,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-4",
+    {
+      "state": "waiting",
+      "waitLeft": 11,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-5",
+    {
+      "state": "waiting",
+      "waitLeft": 10.5,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-6",
+    {
+      "state": "waiting",
+      "waitLeft": 9.9,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-7",
+    {
+      "state": "waiting",
+      "waitLeft": 9.5,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-8",
+    {
+      "state": "waiting",
+      "waitLeft": 9,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-9",
+    {
+      "state": "waiting",
+      "waitLeft": 8.5,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-10",
+    {
+      "state": "waiting",
+      "waitLeft": 8,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-11",
+    {
+      "state": "waiting",
+      "waitLeft": 7.5,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-12",
+    {
+      "state": "waiting",
+      "waitLeft": 7,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-13",
+    {
+      "state": "waiting",
+      "waitLeft": 6.5,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-14",
+    {
+      "state": "waiting",
+      "waitLeft": 6,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-15",
+    {
+      "state": "waiting",
+      "waitLeft": 5.6,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-16",
+    {
+      "state": "waiting",
+      "waitLeft": 5.1,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-17",
+    {
+      "state": "waiting",
+      "waitLeft": 4.6,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-18",
+    {
+      "state": "waiting",
+      "waitLeft": 4.1,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-19",
+    {
+      "state": "waiting",
+      "waitLeft": 3.7,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-20",
+    {
+      "state": "waiting",
+      "waitLeft": 3.2,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-21",
+    {
+      "state": "waiting",
+      "waitLeft": 2.7,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-22",
+    {
+      "state": "waiting",
+      "waitLeft": 2.2,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-23",
+    {
+      "state": "waiting",
+      "waitLeft": 1.8,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-24",
+    {
+      "state": "waiting",
+      "waitLeft": 1.3,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-25",
+    {
+      "state": "waiting",
+      "waitLeft": 0.8,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-26",
+    {
+      "state": "waiting",
+      "waitLeft": 0.3,
+      "biteLeft": 0,
+      "stock": 8
+    }
+  ],
+  [
+    "fish-poll-27",
+    {
+      "state": "bite",
+      "waitLeft": 0,
+      "biteLeft": 1.8,
+      "stock": 8
+    }
+  ],
+  [
+    "reel-click",
+    "clicked"
+  ],
+  [
+    "after-fish",
+    {
+      "day": 2,
+      "time": 17.15,
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1
+      },
+      "hp": 50,
+      "hunger": 13,
+      "thirst": 7,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "fishing": {
+          "xp": 15,
+          "level": 1
+        },
+        "farming": {
+          "xp": 37,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": true,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": true
+      }
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/26-fc2-after-fish.png"
+  ],
+  [
+    "forest-spot",
+    {
+      "x": -73.5,
+      "z": -38.5,
+      "treesWithin15": 18
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/27-fc2-forest.png"
+  ],
+  [
+    "fps-forest",
+    {
+      "frames": 11,
+      "secs": 10.5,
+      "fps": 1.05,
+      "calls": 26,
+      "triangles": 80192
+    }
+  ],
+  [
+    "trunk",
+    {
+      "x": -73.5,
+      "z": -38.5
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/28-fc2-walk-into-tree.png"
+  ],
+  [
+    "player-visible-walk",
+    {
+      "__error": "TypeError: Cannot read properties of undefined (reading 'x')\n    at <anonymous>:1:170\n    at <anonymous>:1:237"
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/29-fc2-on-trunk.png"
+  ],
+  [
+    "canopy-opacity",
+    [
+      {
+        "name": "riverWater",
+        "opacity": 0.78
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      },
+      {
+        "name": "Mesh",
+        "opacity": 0.55
+      }
+    ]
+  ],
+  [
+    "pos-before-save",
+    {
+      "day": 2,
+      "time": 19.04,
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1
+      },
+      "hp": 45,
+      "hunger": 6,
+      "thirst": 0,
+      "pos": {
+        "x": 30,
+        "z": 30
+      },
+      "skills": {
+        "fishing": {
+          "xp": 15,
+          "level": 1
+        },
+        "farming": {
+          "xp": 37,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": true,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": true
+      }
+    }
+  ],
+  [
+    "save",
+    "saved"
+  ],
+  [
+    "ready-after-reload",
+    true
+  ],
+  [
+    "pos-after-reload",
+    {
+      "day": 2,
+      "time": 19.13,
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1
+      },
+      "hp": 44,
+      "hunger": 5,
+      "thirst": 0,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "fishing": {
+          "xp": 15,
+          "level": 1
+        },
+        "farming": {
+          "xp": 37,
+          "level": 1
+        }
+      },
+      "farm": [
+        {
+          "id": "plot-1",
+          "crop": "berry",
+          "growth": 0,
+          "watered": true,
+          "pos": {
+            "x": 0,
+            "z": 0
+          }
+        }
+      ],
+      "flags": {
+        "hasFishingRod": true
+      }
+    }
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

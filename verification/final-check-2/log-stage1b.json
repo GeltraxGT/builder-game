@@ -1,0 +1,98 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "sky-night",
+    {
+      "moon": {
+        "name": "moon",
+        "pos": [
+          46.1,
+          23.1,
+          376.5
+        ],
+        "ndc": [
+          -0.11,
+          0.58,
+          1
+        ],
+        "visible": true,
+        "opacity": 0.95
+      },
+      "sun": {
+        "name": "sunDisc",
+        "pos": [
+          -14.8,
+          35.4,
+          378.1
+        ],
+        "ndc": [
+          0.04,
+          0.64,
+          1
+        ],
+        "visible": false,
+        "opacity": 0
+      },
+      "clouds": [],
+      "time": 23.39,
+      "camPos": [
+        0,
+        6.4,
+        -5.9
+      ]
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/05-fc2-night2.png"
+  ],
+  [
+    "sky-day",
+    {
+      "moon": {
+        "name": "moon",
+        "pos": [
+          46.1,
+          23.1,
+          376.5
+        ],
+        "ndc": [
+          -0.11,
+          0.58,
+          1
+        ],
+        "visible": true,
+        "opacity": 0
+      },
+      "sun": {
+        "name": "sunDisc",
+        "pos": [
+          43.8,
+          35.2,
+          375.8
+        ],
+        "ndc": [
+          -0.11,
+          0.64,
+          1
+        ],
+        "visible": true,
+        "opacity": 0.95
+      },
+      "clouds": [],
+      "time": 10.11,
+      "camPos": [
+        0,
+        6.4,
+        -5.9
+      ]
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/06-fc2-day2.png"
+  ]
+]

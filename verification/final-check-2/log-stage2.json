@@ -1,0 +1,1257 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "state-start",
+    {
+      "day": 1,
+      "time": 11.14,
+      "inv": {},
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 90,
+      "thirst": 88,
+      "pos": {
+        "x": 0,
+        "z": 0
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 0,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 0,
+          "level": 1
+        },
+        "mining": {
+          "xp": 0,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 0,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "after-stone-10",
+    {
+      "day": 1,
+      "time": 13.27,
+      "inv": {
+        "stone": 10
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 82,
+      "thirst": 77,
+      "pos": {
+        "x": 41.3,
+        "z": 21.1
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 30,
+          "level": 1
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 0,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 0,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "weight-after-stone",
+    "Weight 5.0 / 60"
+  ],
+  [
+    "after-bush-leaf",
+    {
+      "day": 1,
+      "time": 15.19,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 74,
+      "thirst": 67,
+      "pos": {
+        "x": -9.6,
+        "z": 97.5
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 0,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 0,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 0,
+          "done": false
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "after-tree-15",
+    {
+      "day": 1,
+      "time": 18.8,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 59,
+      "thirst": 49,
+      "pos": {
+        "x": 14.7,
+        "z": 104.7
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "weight-after-gather",
+    "Weight 11.8 / 60"
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/08-fc2-after-gather.png"
+  ],
+  [
+    "open-crafting",
+    "pressed-C"
+  ],
+  [
+    "crafting-panel-visible",
+    true
+  ],
+  [
+    "rope-before",
+    {
+      "stone": 10,
+      "fibre": 8,
+      "seed_berry": 4,
+      "leaf": 4,
+      "seed_wheat": 4,
+      "wood": 4
+    }
+  ],
+  [
+    "rope-click",
+    "clicked"
+  ],
+  [
+    "rope-after-3s",
+    {
+      "day": 1,
+      "time": 19.07,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 48,
+      "pos": {
+        "x": 14.7,
+        "z": 104.7
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "rope-after-7s",
+    {
+      "day": 1,
+      "time": 19.07,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 48,
+      "pos": {
+        "x": 14.7,
+        "z": 104.7
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "axe-click",
+    "clicked"
+  ],
+  [
+    "axe-mid-timer",
+    {
+      "day": 1,
+      "time": 19.07,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 48,
+      "pos": {
+        "x": 14.7,
+        "z": 104.7
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "axe-after",
+    {
+      "day": 1,
+      "time": 19.07,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 48,
+      "pos": {
+        "x": 14.7,
+        "z": 104.7
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "weight-after-crafts",
+    "Weight 11.8 / 60"
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/09-fc2-after-crafts.png"
+  ],
+  [
+    "river-scan",
+    {
+      "x": -24,
+      "z": -60,
+      "rd": 1.38
+    }
+  ],
+  [
+    "at-river",
+    {
+      "day": 1,
+      "time": 19.07,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 48,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "water-btn-0",
+    "clicked"
+  ],
+  [
+    "water-btn-1",
+    "clicked"
+  ],
+  [
+    "water-btn-2",
+    "clicked"
+  ],
+  [
+    "water-after-3-btn",
+    {
+      "day": 1,
+      "time": 19.07,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 3
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 48,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "thirst-before-drink",
+    48
+  ],
+  [
+    "drink-click",
+    "clicked"
+  ],
+  [
+    "thirst-after-drink",
+    {
+      "day": 1,
+      "time": 19.19,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 58,
+      "thirst": 72,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/10-fc2-after-drink.png"
+  ],
+  [
+    "farm-btn",
+    "clicked"
+  ],
+  [
+    "after-farm-btn",
+    {
+      "day": 1,
+      "time": 19.52,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 57,
+      "thirst": 71,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/11-fc2-farm.png"
+  ],
+  [
+    "plant-click",
+    "btn-not-found"
+  ],
+  [
+    "after-plant-attempt",
+    {
+      "day": 1,
+      "time": 19.77,
+      "inv": {
+        "stone": 10,
+        "fibre": 8,
+        "seed_berry": 4,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "wood": 4,
+        "water": 2
+      },
+      "flags": {
+        "hasAxe": false,
+        "hasSpear": false,
+        "hasFire": false
+      },
+      "hp": 100,
+      "hunger": 56,
+      "thirst": 69,
+      "pos": {
+        "x": -24,
+        "z": -60
+      },
+      "skills": {
+        "building": {
+          "xp": 0,
+          "level": 1
+        },
+        "hunting": {
+          "xp": 0,
+          "level": 1
+        },
+        "survival": {
+          "xp": 0,
+          "level": 1
+        },
+        "butchering": {
+          "xp": 0,
+          "level": 1
+        },
+        "farming": {
+          "xp": 0,
+          "level": 1
+        },
+        "gathering": {
+          "xp": 66,
+          "level": 2
+        },
+        "crafting": {
+          "xp": 0,
+          "level": 1
+        },
+        "cooking": {
+          "xp": 0,
+          "level": 1
+        },
+        "fishing": {
+          "xp": 0,
+          "level": 1
+        },
+        "woodcutting": {
+          "xp": 32,
+          "level": 1
+        },
+        "mining": {
+          "xp": 10,
+          "level": 1
+        }
+      },
+      "quests": {
+        "craftAxe": {
+          "stage": 1,
+          "done": false
+        },
+        "plantCrop": {
+          "stage": 0,
+          "done": false
+        },
+        "firstWood": {
+          "stage": 1,
+          "done": true
+        }
+      },
+      "farm": [],
+      "cropsPlanted": 0
+    }
+  ],
+  [
+    "save",
+    "saved"
+  ],
+  [
+    "console-errors",
+    []
+  ],
+  [
+    "failed-requests",
+    []
+  ]
+]

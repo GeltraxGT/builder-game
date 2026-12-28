@@ -1,0 +1,28 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "clouds",
+    {
+      "count": 0,
+      "items": []
+    }
+  ],
+  [
+    "shot",
+    "/home/hatch/workspace/builder-game/repo/verification/final-check-2/07-fc2-look-up.png"
+  ],
+  [
+    "clouds-after-lookup",
+    {
+      "count": 0,
+      "inFrame": 0
+    }
+  ],
+  [
+    "save",
+    "saved"
+  ]
+]

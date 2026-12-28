@@ -6,10 +6,10 @@ const BIOME_COLORS = {
   meadow: [0x6fbf4a, 0x5da83e, 0x7ccb55],
   forest: [0x3f8f3a, 0x357a33, 0x4a9e42],
   clearing: [0x86cc5e, 0x79bd52, 0x93d66b],
-  sand: [0x9a7d4f, 0x8a6f45, 0xa8895c],
+  sand: [0x7a5a33, 0x6b4e2c, 0x85663a],
   stone: [0x8d8d8d, 0x7d7d7d, 0x9a9a9a],
   hill: [0x7a7f72, 0x6b6f66, 0x878c7c],
-  river: [0xa08a5e, 0x937c52, 0xab9868],
+  river: [0x5f9e44, 0x548c3c, 0x6fae4e],
 };
 
 function pickColor(biome, rng) {
@@ -20,7 +20,7 @@ function pickColor(biome, rng) {
 export function buildTerrain(heightmap, rng) {
   const group = new THREE.Group();
   group.name = 'terrain';
-  const segments = 128;
+  const segments = 192;
   const geo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, segments, segments);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;

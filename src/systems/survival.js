@@ -242,8 +242,11 @@ export function createSurvival(state, emit, inventory) {
   function respawn() {
     if (!state.flags.dead) return { ok: false, reason: 'not dead' };
     const p = state.player;
+    // A fifth of every stack, at least 1 from any stack of 1 or more.
+    // Math.floor(qty * 0.2) is 0 for every stack of 4 or less, so a
+    // day 2 player lost nothing while the screen promised a fifth.
     for (const id of Object.keys(state.inv)) {
-      const lost = Math.floor(state.inv[id] * 0.2);
+      const lost = Math.max(1, Math.floor(state.inv[id] * 0.2));
       state.inv[id] -= lost;
       if (state.inv[id] <= 0) delete state.inv[id];
     }

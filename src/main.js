@@ -246,7 +246,8 @@ function createRenderer() {
 export async function boot() {
   try {
     setProgress(10, 'Loading save...')
-    state = loadGame() || createGameState()
+    const savedState = loadGame()
+    state = savedState || createGameState()
     state.season = seasonForDay(state.day)
     emit('state:ready', state)
 
@@ -273,7 +274,9 @@ export async function boot() {
     }
 
     setProgress(70, 'Creating player...')
-    player = createPlayer(scene, state, world, { THREE, camera, bus, animals, systems })
+    // A loaded save keeps its saved position. A fresh game spawns at
+    // the meadow. A null spawn tells the player to keep state.pos.
+    player = createPlayer(scene, state, world, { THREE, camera, bus, animals, systems, spawn: savedState ? null : { x: 0, z: 0 } })
 
     setProgress(78, 'Raising buildings...')
     building = createBuilding(scene, state, world, THREE, systems)
@@ -304,6 +307,19 @@ export async function boot() {
 
     setProgress(85, 'Building interface...')
     ui = createUI(state, systems, building, player)
+    // E butchery reports through the bus. Toast it here, where the
+    // UI exists, so a key press gets the same feedback as the button.
+    on('butchered-ui', (payload) => {
+      if (!ui || !payload) return
+      if (payload.ok) {
+        const parts = Object.entries(payload.drops || {}).filter(([, q]) => q > 0).map(([id, q]) => `${id} ${q}`).join(', ')
+        ui.toast(`Butchered: ${parts || 'nothing'}.`)
+      }
+    })
+    on('butcher-failed', (payload) => {
+      if (!ui || !payload) return
+      ui.toast(payload.reason === 'carry-full' ? 'Pack is full. Butchery refused.' : 'No carcass in reach.')
+    })
 
     setProgress(92, 'Starting loop...')
     updateForecast()
@@ -404,6 +420,8 @@ window.__builderGame = {
   eat: (id) => (systems ? systems.survival.eatFood(id) : { ok: false, reason: 'game not ready' }),
   drink: (id) => (systems ? systems.survival.drink(id || 'water') : { ok: false, reason: 'game not ready' }),
   attack: (weapon) => (player ? player.attack(weapon || (state.flags.hasSpear ? 'spear' : 'bow')) : { ok: false, reason: 'game not ready' }),
+  butcher: () => (player ? player.butcherCarcass() : { ok: false, reason: 'game not ready' }),
+  nearestCarcass: () => (player && typeof player.nearestCarcass === 'function' ? player.nearestCarcass() : null),
   castFishing: () => (player ? player.castFishing() : { ok: false, reason: 'game not ready' }),
   reelFishing: () => (player ? player.reelInFishing() : { ok: false, reason: 'game not ready' }),
   till: () => (player ? player.till(player.position.x, player.position.z) : { ok: false, reason: 'game not ready' }),

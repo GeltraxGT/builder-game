@@ -1,0 +1,206 @@
+[
+  [
+    "ready",
+    true
+  ],
+  [
+    "state-before-probe",
+    {
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1
+      },
+      "weight": 5.3,
+      "skills": {
+        "crafting": {
+          "xp": 105,
+          "level": 2
+        }
+      }
+    }
+  ],
+  [
+    "state-over-cap",
+    {
+      "inv": {
+        "stone": 112,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "fibre": 3
+      },
+      "weight": 59.9,
+      "skills": {
+        "crafting": {
+          "xp": 105,
+          "level": 2
+        }
+      }
+    }
+  ],
+  [
+    "hud-weight-over-cap",
+    "Weight 5.3 / 60"
+  ],
+  [
+    "after-E-over-cap",
+    {
+      "inv": {
+        "stone": 112,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "fibre": 3
+      },
+      "weight": 59.9,
+      "skills": {
+        "crafting": {
+          "xp": 105,
+          "level": 2
+        }
+      }
+    }
+  ],
+  [
+    "rope-click-over-cap",
+    "clicked:Crafting... 2s"
+  ],
+  [
+    "after-failed-rope",
+    {
+      "inv": {
+        "stone": 112,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "rope": 1
+      },
+      "weight": 59.8,
+      "skills": {
+        "crafting": {
+          "xp": 110,
+          "level": 2
+        }
+      }
+    }
+  ],
+  [
+    "toast-after-failed-rope",
+    "Crafted Rope."
+  ],
+  [
+    "state-restored-fit",
+    {
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "rope": 1
+      },
+      "weight": 5.8,
+      "skills": {
+        "crafting": {
+          "xp": 110,
+          "level": 2
+        }
+      }
+    }
+  ],
+  [
+    "rope-click-fit",
+    "btn-disabled:Locked"
+  ],
+  [
+    "after-rope-fit",
+    {
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1,
+        "rope": 1
+      },
+      "weight": 5.8,
+      "skills": {
+        "crafting": {
+          "xp": 110,
+          "level": 2
+        }
+      }
+    }
+  ],
+  [
+    "toast-after-rope-fit",
+    "Crafted Rope."
+  ],
+  [
+    "state-restored-to-before",
+    {
+      "inv": {
+        "stone": 4,
+        "seed_berry": 3,
+        "leaf": 4,
+        "seed_wheat": 4,
+        "stone-axe": 1,
+        "wooden-spear": 1,
+        "bone": 1,
+        "water": 1,
+        "fishing-rod": 1,
+        "bait": 2,
+        "fish_raw": 1
+      },
+      "weight": 5.3,
+      "skills": {
+        "crafting": {
+          "xp": 110,
+          "level": 2
+        }
+      }
+    }
+  ]
+]

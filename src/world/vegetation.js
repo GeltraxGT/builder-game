@@ -57,7 +57,7 @@ export function buildVegetation(heightmap, rng) {
     const z = (rng() * 2 - 1) * half;
     const biome = heightmap.biomeAt(x, z);
     if (biome !== 'meadow' && biome !== 'forest' && biome !== 'clearing') continue;
-    if (heightmap.pathDistance(x, z) < 1.6) continue;
+    if (heightmap.pathDistance(x, z) < 0.9) continue;
     if (heightmap.riverDistance(x, z) < 4) continue;
     const cx = Math.min(CHUNK_COUNT - 1, Math.max(0, Math.floor((x + half) / CHUNK_SIZE)));
     const cz = Math.min(CHUNK_COUNT - 1, Math.max(0, Math.floor((z + half) / CHUNK_SIZE)));
@@ -170,7 +170,7 @@ export function buildVegetation(heightmap, rng) {
     }
     const biome = heightmap.biomeAt(x, z);
     if (biome === 'river') continue;
-    if (heightmap.pathDistance(x, z) < 2) continue;
+    if (heightmap.pathDistance(x, z) < 1.2) continue;
     rockPositions.push({ x, z, h: heightmap.heightAt(x, z), s: 0.5 + rng() * 1.7, rot: rng() * Math.PI * 2 });
   }
   counts.rocks = rockPositions.length;
@@ -246,8 +246,14 @@ export function buildVegetation(heightmap, rng) {
         const s = t.s || 1;
         const cy = t.h + 5.2 * s;
         const d = Math.hypot(t.x - camPos.x, t.z - camPos.z);
-        if (d < 3.2 * s && camPos.y > cy - 3.5 * s && camPos.y < cy + 4 * s) { inside = true; break; }
+        if (d < 4.5 * s && camPos.y > cy - 3.5 * s && camPos.y < cy + 4 * s) { inside = true; break; }
         if (playerPos) {
+          // The trunk case: the player stands on or inside a trunk.
+          // The camera-to-player line is short and low, so it never
+          // crosses the canopy band. The player position itself is
+          // the trigger here, and the trunk fades with the canopy.
+          const pd = Math.hypot(t.x - playerPos.x, t.z - playerPos.z);
+          if (pd < 1.0 * s) { inside = true; trunkBlocked = true; break; }
           const segX = playerPos.x - camPos.x;
           const segZ = playerPos.z - camPos.z;
           const len2 = segX * segX + segZ * segZ;
@@ -258,15 +264,16 @@ export function buildVegetation(heightmap, rng) {
             const nearZ = camPos.z + segZ * tt;
             const nd = Math.hypot(t.x - nearX, t.z - nearZ);
             const lineY = camPos.y + ((playerPos.y + 1.4) - camPos.y) * tt;
-            // The player teleported onto a trunk sits inside the trunk
-            // itself, so the trunk as well as the canopy must fade.
             if (nd < 0.9 * s && lineY > t.h && lineY < t.h + 3.5 * s) trunkBlocked = true;
-            if (nd < 2.4 * s && lineY > t.h + 3 * s && lineY < t.h + 9 * s) { inside = true; break; }
+            if (nd < 2.6 * s && lineY > t.h + 1.5 * s && lineY < t.h + 9 * s) { inside = true; break; }
           }
         }
       }
-      coneMat.opacity = inside ? 0.22 : 1;
-      trunkMat.opacity = trunkBlocked ? 0.25 : 1;
+      // 0.12, not 0.22: in a dense forest several cones stack along
+      // one view line, and 0.22 each still reads as a solid dark
+      // wash. At 0.12 the player behind the faded canopy reads.
+      coneMat.opacity = inside ? 0.12 : 1;
+      trunkMat.opacity = trunkBlocked || inside ? 0.25 : 1;
     },
     update(dt, elapsed) {
       timeUniform.value = elapsed;

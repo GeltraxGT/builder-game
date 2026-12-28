@@ -62,7 +62,7 @@ function questProgress(questId, state) {
   return `${Math.min(c[0], c[1])} of ${c[1]} ${c[2]}`;
 }
 
-export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, weightFn) {
+export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, weightFn, nearCarcassFn) {
   const hud = el('div', 'bg-hud');
   hud.setAttribute('aria-label', 'Heads up display');
 
@@ -131,17 +131,20 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, wei
   const actionRow = el('div', 'bg-action-row');
   const actionDefs = [
     { id: 'attack', label: '⚔️ Attack [F]' },
+    { id: 'butcher', label: '🥩 Butcher [E]' },
     { id: 'fish', label: '🎣 Fish' },
     { id: 'farm', label: '🌾 Farm [G]' },
     { id: 'water', label: '💧 Water' },
     { id: 'rubfire', label: '🔥 Rub Fire' },
   ];
+  const actionBtns = {};
   for (const def of actionDefs) {
     const btn = el('button', 'bg-action-btn', def.label);
     btn.type = 'button';
     btn.setAttribute('aria-label', def.label);
     btn.addEventListener('click', () => { if (typeof onAction === 'function') onAction(def.id); });
     actionRow.append(btn);
+    actionBtns[def.id] = btn;
   }
   hud.append(actionRow);
 
@@ -193,6 +196,15 @@ export function createHud(root, state, onHotbarSelect, onBookOpen, onAction, wei
   const prev = {};
   function update() {
     const player = (state && state.player) || {};
+    // The Butcher button only exists when a carcass is in range, so
+    // the player sees the action exactly when it can be used.
+    if (actionBtns.butcher) {
+      let near = false;
+      if (typeof nearCarcassFn === 'function') {
+        try { near = !!nearCarcassFn(); } catch (_e) { near = false; }
+      }
+      actionBtns.butcher.style.display = near ? '' : 'none';
+    }
     for (const bar of BARS) {
       const value = clamp01(player[bar.key] ?? 100);
       const parts = barEls[bar.key];

@@ -117,15 +117,22 @@ export function createHeightmap(seed = DEFAULT_SEED) {
     h += gauss(dist2d(x, z, locations.hill), 30) * 15;
     const rd = riverDistance(x, z);
     if (rd < 8) {
+      // The channel floor must sit at or below the water level, so
+      // the blue water shows instead of a dry tan trench. The banks
+      // stay grass green (see the river palette), so the dip reads
+      // as a river, not a sandy scar.
       const carve = (1 - rd / 8) * (1 - rd / 8);
-      h -= carve * 2.5;
+      h -= carve * 3.4;
     }
     const spawnD = dist2d(x, z, locations.spawn);
     if (spawnD < 20) h += (3.0 - h) * (1 - spawnD / 20) * 0.7;
     const clearD = dist2d(x, z, locations.clearing);
     if (clearD < 18) h += (3.2 - h) * (1 - clearD / 18) * 0.6;
     const pd = pathDistance(x, z);
-    if (pd < 1.0) h += (3.0 - h) * (1 - pd / 1.0) * 0.2;
+    // A path is a gentle flatten, not a trench. The blend runs wide
+    // (2.5 m) and shallow, so the banks meet the grass flush instead
+    // of dropping into steep gully walls at the path edge.
+    if (pd < 2.5) h += (3.0 - h) * (1 - pd / 2.5) * 0.35;
     const edge = Math.max(Math.abs(x), Math.abs(z));
     if (edge > WORLD_SIZE / 2 - 12) {
       h += (edge - (WORLD_SIZE / 2 - 12)) * 0.55;
@@ -148,7 +155,7 @@ export function createHeightmap(seed = DEFAULT_SEED) {
     if (dist2d(x, z, locations.forest) < locations.forest.r && moistureAt(x, z) > 0.35) return 'forest';
     if (dist2d(x, z, locations.clearing) < locations.clearing.r) return 'clearing';
     if (dist2d(x, z, locations.spawn) < 8) return 'meadow';
-    if (rd < 4 || pathDistance(x, z) < 0.7) return 'sand';
+    if (rd < 1.2 || pathDistance(x, z) < 0.45) return 'sand';
     return 'meadow';
   }
 

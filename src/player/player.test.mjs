@@ -385,5 +385,75 @@ check('bed sleep without a bed fails', () => {
   assert.equal(player.sleep('bed').reason, 'no-bed');
 });
 
+check('butcher grants carcass drops and Butchering XP through the player', () => {
+  const state = freshState();
+  state.skills.butchering = { xp: 0, level: 1 };
+  state.huntedDrops = {};
+  const carcasses = [{ id: 'carcass-1', species: 'rabbit', pos: { x: 1, y: 0, z: 0 }, drops: { meat_raw: 1, hide: 0, bone: 1 } }];
+  const herd = {
+    animals: [],
+    carcasses,
+    butcher(id) {
+      const i = carcasses.findIndex((c) => c.id === id);
+      if (i < 0) return { ok: false, reason: 'unknown-carcass' };
+      const [c] = carcasses.splice(i, 1);
+      for (const [res, qty] of Object.entries(c.drops)) if (qty > 0) state.inv[res] = (state.inv[res] || 0) + qty;
+      return { ok: true, drops: { ...c.drops } };
+    },
+  };
+  const skillsApi = { award(tree, action) { state.skills[tree].xp += action === 'skin' ? 5 : 3; return { level: 1 }; } };
+  const player = createPlayer(stubScene(), state, flatWorld, { animals: herd, systems: { skills: skillsApi } });
+  assert.equal(player.nearestCarcass() && player.nearestCarcass().id, 'carcass-1');
+  const res = player.butcherCarcass();
+  assert.equal(res.ok, true);
+  assert.equal(state.inv.meat_raw, 1);
+  assert.equal(state.inv.bone, 1);
+  assert.equal(state.inv.hide || 0, 0);
+  assert.equal(carcasses.length, 0);
+  assert.equal(state.skills.butchering.xp, 8);
+  assert.equal(player.nearestCarcass(), null);
+  assert.equal(player.butcherCarcass().reason, 'no-carcass');
+});
+
+check('butcher refuses when the pack is full and keeps the carcass', () => {
+  const state = freshState();
+  state.inv.stone = 120;
+  const carcasses = [{ id: 'carcass-1', species: 'rabbit', pos: { x: 1, y: 0, z: 0 }, drops: { meat_raw: 1, hide: 0, bone: 1 } }];
+  const herd = { animals: [], carcasses, butcher() { throw new Error('must not butcher when full'); } };
+  const player = createPlayer(stubScene(), state, flatWorld, { animals: herd });
+  assert.equal(player.butcherCarcass().reason, 'carry-full');
+  assert.equal(carcasses.length, 1);
+});
+
+check('a loaded save keeps its position instead of resetting to spawn', () => {
+  const state = freshState();
+  state.player.pos = { x: 30, y: 0, z: 30 };
+  const player = createPlayer(stubScene(), state, flatWorld, { spawn: null });
+  assert.equal(state.player.pos.x, 30);
+  assert.equal(state.player.pos.z, 30);
+  assert.equal(player.position.x, 30);
+});
+
+check('camera never sits inside a canopy cone next to a tree', () => {
+  const state = freshState();
+  const world = { heightAt: () => 0, gatherables: [{ kind: 'tree', id: 'tree-0', pos: { x: 0, z: -3 }, s: 1.5 }] };
+  const camera = { position: { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, lookAt() {} };
+  const player = createPlayer(stubScene(), state, world, { camera });
+  player.update(0.1, {});
+  const d = Math.hypot(camera.position.x - 0, camera.position.z - (-3));
+  const inCone = d < 2.4 * 1.5 && camera.position.y > 3 * 1.5 && camera.position.y < 9 * 1.5;
+  assert.equal(inCone, false, `camera at (${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}) is inside the canopy`);
+});
+
+check('teleporting onto a trunk pushes the player to the trunk edge', () => {
+  const state = freshState();
+  const world = { heightAt: () => 0, gatherables: [{ kind: 'tree', id: 'tree-0', pos: { x: 0, z: -3 }, s: 1 }] };
+  const player = createPlayer(stubScene(), state, world, {});
+  state.player.pos = { x: 0, y: 0, z: -3 };
+  player.update(0.1, {});
+  const d = Math.hypot(state.player.pos.x - 0, state.player.pos.z - (-3));
+  assert.ok(d >= 0.9, `player pushed out of trunk, distance ${d}`);
+});
+
 console.log(`${passed} of ${total} player checks passed`);
 if (failed > 0) console.log(`${failed} player checks failed`);

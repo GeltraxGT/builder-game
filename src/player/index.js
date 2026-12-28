@@ -36,6 +36,7 @@ import { weaponDef, ownsWeapon, rollHit, CROUCH_SPEED_FACTOR } from './weapons.j
 import { toolUsable, useTool, ensureTools } from './tools.js';
 import { freshPlot, plantSeed, waterPlot, harvestPlot, advancePlotDay, isHarvestReady, TILL_STAMINA, PLANT_STAMINA, WATER_STAMINA, HARVEST_STAMINA, TILL_RANGE } from './farming.js';
 import { getResource, MAX_CARRY_WEIGHT } from '../systems/resources.js';
+import { BUTCHER_RANGE } from '../animals/index.js';
 
 function currentWeight(inv) {
   let total = 0;
@@ -196,16 +197,18 @@ export function createPlayer(scene, state, world, opts = {}) {
   const bus = resolveBus(state, world, opts);
   const skillsApi = opts.systems && opts.systems.skills;
   const camera = opts.camera || null;
-  const spawn = opts.spawn || { x: 0, z: 0 };
+  // A null spawn means the position already in state is a loaded save.
+  // It must be kept, not overwritten with the spawn point.
+  const spawn = opts.spawn === null ? null : (opts.spawn || { x: 0, z: 0 });
   // Core state stores pos as an array [x, y, z]. Tests and other callers
   // may pass an object {x, y, z}. Keep one local vec and sync it back to
   // whichever container the state uses, so saves keep the real position.
   let rawPos = state.player.pos;
   let posIsArray = Array.isArray(rawPos);
   const pos = {
-    x: posIsArray ? (rawPos[0] ?? spawn.x) : (rawPos.x ?? spawn.x),
+    x: posIsArray ? (rawPos[0] ?? (spawn ? spawn.x : 0)) : (rawPos.x ?? (spawn ? spawn.x : 0)),
     y: posIsArray ? (rawPos[1] ?? 0) : (rawPos.y ?? 0),
-    z: posIsArray ? (rawPos[2] ?? spawn.z) : (rawPos.z ?? spawn.z),
+    z: posIsArray ? (rawPos[2] ?? (spawn ? spawn.z : 0)) : (rawPos.z ?? (spawn ? spawn.z : 0)),
   };
   function syncPos() {
     if (posIsArray) {
@@ -218,8 +221,10 @@ export function createPlayer(scene, state, world, opts = {}) {
       rawPos.z = pos.z;
     }
   }
-  pos.x = spawn.x;
-  pos.z = spawn.z;
+  if (spawn) {
+    pos.x = spawn.x;
+    pos.z = spawn.z;
+  }
   pos.y = heightAt(world, pos.x, pos.z);
   syncPos();
 
@@ -386,6 +391,74 @@ export function createPlayer(scene, state, world, opts = {}) {
     return world.riverDistance(pos.x, pos.z) < 6;
   }
 
+  // A trunk is solid even to a teleport. A position adopted from
+  // outside (debug teleport, a save) that lands inside a trunk radius
+  // is pushed out to the trunk edge, so the player never stands
+  // inside a trunk where no camera angle can show them.
+  function pushOutOfTrunks() {
+    if (!world || !Array.isArray(world.gatherables)) return;
+    for (const g of world.gatherables) {
+      if (g.kind !== 'tree') continue;
+      const gx = g.pos ? g.pos.x : g.x;
+      const gz = g.pos ? g.pos.z : g.z;
+      const r = 0.55 * (g.s || 1) + 0.35;
+      let dx = pos.x - gx;
+      let dz = pos.z - gz;
+      const d = Math.hypot(dx, dz);
+      if (d >= r) continue;
+      if (d < 0.001) { dx = r; dz = 0; }
+      else { dx = (dx / d) * r; dz = (dz / d) * r; }
+      pos.x = gx + dx;
+      pos.z = gz + dz;
+    }
+  }
+
+  // Butchery. The nearest carcass within BUTCHER_RANGE, or null.
+  function nearestCarcass(maxDist) {
+    const herd = opts.animals;
+    if (!herd || !Array.isArray(herd.carcasses)) return null;
+    const limit = maxDist === undefined ? BUTCHER_RANGE : maxDist;
+    let best = null;
+    let bestD = limit;
+    for (const c of herd.carcasses) {
+      if (!c || !c.pos) continue;
+      const d = Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z);
+      if (d <= bestD) { best = c; bestD = d; }
+    }
+    return best;
+  }
+
+  // Butcher the nearest carcass through the real UI path. Calls the
+  // animals butcher logic, grants the drops, awards Butchering XP
+  // (5 skin, 3 meat when meat drops), records the bestiary drops,
+  // and removes the carcass. A carry-full pack refuses before the
+  // carcass is touched, so nothing is lost.
+  function butcherCarcass() {
+    const herd = opts.animals;
+    if (!herd || typeof herd.butcher !== 'function') return { ok: false, reason: 'no-carcass' };
+    const carcass = nearestCarcass();
+    if (!carcass) return { ok: false, reason: 'no-carcass' };
+    const dropWeight = yieldWeight(carcass.drops || {});
+    if (currentWeight(state.inv) + dropWeight > MAX_CARRY_WEIGHT) {
+      return { ok: false, reason: 'carry-full' };
+    }
+    const res = herd.butcher(carcass.id, { ...pos });
+    if (!res.ok) return res;
+    if (skillsApi && typeof skillsApi.award === 'function') {
+      skillsApi.award('butchering', 'skin');
+      if ((res.drops.meat_raw || 0) > 0) skillsApi.award('butchering', 'meat');
+    }
+    if (state.huntedDrops && typeof state.huntedDrops === 'object') {
+      const total = state.huntedDrops[carcass.species] || { meat: 0, hide: 0, bone: 0 };
+      total.meat += res.drops.meat_raw || 0;
+      total.hide += res.drops.hide || 0;
+      total.bone += res.drops.bone || 0;
+      state.huntedDrops[carcass.species] = total;
+    }
+    emit(bus, 'inventory-changed', { yielded: { ...res.drops }, inv: { ...state.inv } });
+    return res;
+  }
+
   function update(dt, input = {}) {
     if (!(dt > 0)) dt = 0;
     // Adopt an externally changed position (debug teleport, save load).
@@ -407,6 +480,7 @@ export function createPlayer(scene, state, world, opts = {}) {
       pos.y = rawPos.y ?? pos.y;
       pos.z = rawPos.z ?? pos.z;
     }
+    pushOutOfTrunks();
     time += dt;
     staminaLocked();
     // A new day advances farm growth and returns one fish per stretch.
@@ -542,6 +616,23 @@ export function createPlayer(scene, state, world, opts = {}) {
           }
           return false;
         };
+        // A camera spot is unusable when the camera itself sits
+        // inside a canopy cone or a trunk, even if the line to the
+        // player clears. A camera inside a cone fills the whole
+        // frame with dark green leaves, faded or not, because the
+        // cone surrounds the lens. Those spots are rejected so the
+        // high look-down fallback is used instead.
+        const camInsideTree = (ax, az, ay) => {
+          for (const node of world.gatherables) {
+            if (node.kind !== 'tree' || !node.pos) continue;
+            const s = node.s || 1;
+            const d = Math.hypot(node.pos.x - ax, node.pos.z - az);
+            const treeY = heightAt(world, node.pos.x, node.pos.z);
+            if (d < 0.9 * s && ay > treeY && ay < treeY + 3.5 * s) return true;
+            if (d < 2.4 * s && ay > treeY + 3 * s && ay < treeY + 9 * s) return true;
+          }
+          return false;
+        };
         // Try candidate camera spots in order and keep the first
         // whose line to the player clears every tree. A straight
         // pull-in, a step sideways either way, and a high look-down
@@ -561,6 +652,7 @@ export function createPlayer(scene, state, world, opts = {}) {
           const nx = pos.x - Math.sin(yaw) * Math.cos(pitch) * c.dist + px * c.side;
           const nz = pos.z - Math.cos(yaw) * Math.cos(pitch) * c.dist + pz * c.side;
           const ny = pos.y + 2.2 + Math.sin(pitch) * c.dist + c.lift;
+          if (camInsideTree(nx, nz, ny)) continue;
           if (!segBlocked(nx, nz, ny)) {
             cx = nx; cz = nz; cy = ny; camDist = c.dist; placed = true;
             break;
@@ -585,6 +677,13 @@ export function createPlayer(scene, state, world, opts = {}) {
     if (input.weaponAttack) {
       attack(input.weaponAttack);
     } else if (input.attack) {
+      // A carcass in range is butchered first. E is the interact key,
+      // and butchery is the only UI path to the hunt drops.
+      if (nearestCarcass()) {
+        const res = butcherCarcass();
+        emit(bus, res.ok ? 'butchered-ui' : 'butcher-failed', { ok: res.ok, reason: res.reason, drops: res.drops || null });
+        return { pos: { ...pos }, stamina: state.player.stamina, yaw, sprinting, moving, crouched, noise };
+      }
       const target = nearestGatherable(GATHER_RANGE);
       if (target) gather(target);
       else if (nearRiverForWater()) {
@@ -835,6 +934,8 @@ export function createPlayer(scene, state, world, opts = {}) {
     gather,
     collectWater,
     nearRiverForWater,
+    nearestCarcass,
+    butcherCarcass,
     attack,
     spearAttack: (target) => attack('spear', target),
     bowAttack: (target) => attack('bow', target),

@@ -726,13 +726,14 @@ body.bg-panel-open .bg-hotbar {
 .bg-death-card h2 { margin: 0 0 8px; font-size: 2rem; }
 .bg-death-cause { opacity: 0.9; margin: 0 0 16px; }
 
-/* Book contents in two columns, so nothing sits below the fold. */
+/* Book contents in three columns, so all 13 entries fit in the
+   visible page without a cut seventh row below the fold. */
 .bg-book-contents {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
 }
-.bg-book-contents .bg-btn { width: 100%; }
+.bg-book-contents .bg-btn { width: 100%; padding: 6px 4px; font-size: 0.85rem; }
 
 /* Carry weight line in the clock box. */
 .bg-weight { font-size: 0.8rem; font-weight: 700; }
