@@ -141,10 +141,48 @@
   border: 1px solid #fff;
 }
 
+.bg-minimap-you {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2px solid #fff;
+  z-index: 2;
+}
+
+.bg-minimap-north {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #1d2b1d;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 4px;
+  padding: 0 4px;
+  z-index: 2;
+}
+
+.bg-minimap-legend {
+  position: absolute;
+  top: 292px;
+  right: 12px;
+  width: 120px;
+  font-size: 0.65rem;
+  color: #fff;
+  text-align: center;
+  background: rgba(20, 30, 20, 0.55);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
 /* Journal button, below the minimap. */
 .bg-journal-btn {
   position: absolute;
-  top: 298px;
+  top: 322px;
   right: 12px;
   padding: 8px 12px;
   border: none;
@@ -390,6 +428,14 @@ body.bg-panel-open .bg-hotbar {
   white-space: nowrap;
 }
 
+.bg-pin-you {
+  background: #2563eb;
+  border-color: #fff;
+  color: #fff;
+  cursor: default;
+  z-index: 2;
+}
+
 /* Settings. */
 .bg-setting {
   display: flex;
@@ -445,9 +491,9 @@ body.bg-panel-open .bg-hotbar {
 
 .bg-book-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 10px 12px;
-  overflow-x: auto;
   background: #f3ead6;
   border-bottom: 1px solid #d9c7a7;
 }
@@ -485,7 +531,8 @@ body.bg-panel-open .bg-hotbar {
   border-top: 1px solid #d9c7a7;
 }
 
-.bg-book-page-label { font-weight: 800; }
+.bg-book-nav .bg-btn { flex: 0 0 auto; white-space: nowrap; }
+.bg-book-page-label { font-weight: 800; flex: 1 1 auto; text-align: center; }
 
 /* Loading fallback overlay, only when the scaffold #loading is absent. */
 .bg-loading-screen {
@@ -514,27 +561,36 @@ body.bg-panel-open .bg-hotbar {
 .bg-loading-fill { height: 100%; width: 0%; background: #b4552d; transition: width 0.25s ease; }
 .bg-loading-text { font-size: 0.9rem; opacity: 0.8; }
 
-/* Narrow screens: panels and book go full screen, HUD compacts. */
+/* Narrow screens: panels and book go full screen, HUD compacts. The
+   minimap and quest tracker shrink instead of vanishing, meter labels
+   stay readable, and the hotbar slots shrink to fit nine across. */
 @media (max-width: 720px) {
   .bg-bars { width: 180px; padding: 8px; }
-  .bg-bar-label { display: none; }
+  .bg-bar-label { width: 44px; font-size: 0.65rem; }
   .bg-clock { min-width: 110px; padding: 8px; }
   .bg-time { font-size: 1.1rem; }
-  .bg-minimap { display: none; }
-  .bg-journal-btn { top: 148px; }
-  .bg-quest-tracker { display: none; }
+  .bg-minimap { display: block; width: 84px; height: 84px; top: 148px; }
+  .bg-minimap-legend { display: none; }
+  .bg-journal-btn { top: 240px; }
+  .bg-quest-tracker { display: block; top: 268px; width: 180px; padding: 8px; }
+  .bg-quest-text { font-size: 0.8rem; }
   .bg-hotbar {
     left: 8px;
     right: 8px;
     transform: none;
-    overflow-x: auto;
+    overflow-x: visible;
+    gap: 4px;
+    padding: 4px;
   }
+  .bg-slot { width: 36px; height: 40px; flex: 1 1 0; min-width: 0; }
+  .bg-slot-icon { font-size: 1rem; }
   body.bg-panel-open .bg-hotbar { display: none; }
   .bg-panel { width: 100vw; border-left: none; }
   .bg-book-spread { grid-template-columns: 1fr; overflow-y: auto; }
   .bg-book-page { overflow: visible; }
   .bg-book-left { border-right: none; border-bottom: 2px solid #d9c7a7; }
-  .bg-book-head { flex-direction: column; align-items: flex-start; }
+  .bg-book-head { flex-wrap: wrap; }
+  .bg-book-head .bg-btn { flex: 0 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -56,7 +56,7 @@ function freshSystems() {
   const leveled = s.skills.addXp('woodcutting', 1);
   assertEqual(leveled.level, 2, '50 woodcutting xp reaches level 2');
   assertEqual(leveled.gained, 1, 'reaching level 2 gains one level');
-  assertEqual(JSON.stringify(leveled.unlocked), JSON.stringify(['stone-axe']), 'level 2 unlocks the stone axe node');
+  assertEqual(JSON.stringify(leveled.unlocked), JSON.stringify([]), 'level 2 unlocks nothing new in woodcutting');
   const maxed = s.skills.addXp('mining', 2250);
   assertEqual(maxed.level, 10, '2250 mining xp reaches level 10');
 }
@@ -74,11 +74,12 @@ function freshSystems() {
 }
 
 // A level-up unlocks the node for that level, with no points spent.
+// The stone axe node is level 1, matching its recipe gate.
 {
   const s = freshSystems();
-  assertEqual(s.skills.has('woodcutting', 'stone-axe'), false, 'stone axe node is locked at woodcutting level 1');
+  assertEqual(s.skills.has('woodcutting', 'stone-axe'), true, 'stone axe node is learned at woodcutting level 1');
   s.skills.addXp('woodcutting', 50);
-  assertEqual(s.skills.has('woodcutting', 'stone-axe'), true, 'stone axe node unlocks at woodcutting level 2');
+  assertEqual(s.skills.has('woodcutting', 'stone-axe'), true, 'stone axe node stays learned at woodcutting level 2');
   const tooSoon = s.skills.unlock('woodcutting', 'iron-axe');
   assertEqual(tooSoon.ok, false, 'iron axe unlock fails at woodcutting level 2');
   assertEqual(tooSoon.reason, 'needs woodcutting level 3, has level 2', 'iron axe failure names the level needed');
@@ -128,7 +129,8 @@ function freshSystems() {
   assertEqual(s.inventory.qty('arrow'), 3, 'arrows craft adds 3 arrows');
 }
 
-// Plank crafts at crafting level 1. Campfire kit needs fire discovery.
+// Plank crafts at crafting level 1. Campfire kit places a campfire, so
+// it needs no fire first. Crafting it returns placesFire for the scene.
 {
   const s = freshSystems();
   s.inventory.add('wood', 4);
@@ -139,12 +141,9 @@ function freshSystems() {
   s.inventory.add('wood', 3);
   s.inventory.add('stone', 2);
   s.inventory.add('fibre', 1);
-  const blocked = s.crafting.craft('campfire-kit');
-  assertEqual(blocked.ok, false, 'campfire kit blocked before fire discovery');
-  assertEqual(blocked.reason, 'needs discovery: hasFire', 'campfire block names the missing discovery');
-  s.state.flags.hasFire = true;
   const kit = s.crafting.craft('campfire-kit');
-  assertEqual(kit.ok, true, 'campfire kit crafts after fire discovery');
+  assertEqual(kit.ok, true, 'campfire kit crafts with no fire yet');
+  assertEqual(kit.result.placesFire, true, 'campfire kit result places a fire');
 }
 
 // Tool durability: each use costs 1, the tool breaks at 0, and a
@@ -331,7 +330,9 @@ function freshSystems() {
   enableDebug();
   const on = debugGrant(s.state, 1);
   assertEqual(on.ok, true, 'debugGrant works after an explicit enable');
-  assertEqual(s.state.flags.hasAxe, true, 'stage 1 debug grant sets hasAxe');
+  assertEqual(s.state.flags.hasAxe, false, 'honest stage 1 debug grant never sets hasAxe');
+  assertEqual(s.state.inv.wood, 5, 'honest stage 1 debug grant gives axe materials');
+  assertEqual(s.state.inv.stone, 3, 'honest stage 1 debug grant gives stone');
   disableDebug();
   const offAgain = debugGrant(s.state, 2);
   assertEqual(offAgain.ok, false, 'debugGrant refuses again after disable');
@@ -667,7 +668,9 @@ function freshSystems() {
 }
 
 // Hunting quest chain advances in order after fire discovery, now
-// followed by the fishing, farming, and sleep quests.
+// followed by the fishing, farming, and sleep quests. advance()
+// re-evaluates every unfinished quest, so one call grants credit for
+// all conditions already true.
 {
   const s = freshSystems();
   s.inventory.add('wood', 2);
@@ -685,12 +688,10 @@ function freshSystems() {
   s.state.flags.fishCaught = 1;
   s.state.flags.cropsPlanted = 1;
   s.state.flags.sleptInBed = true;
-  let advanced = 0;
-  for (let i = 0; i < 15; i++) {
-    if (s.quests.advance()) advanced += 1;
-    else break;
-  }
-  assertEqual(advanced, 15, 'quest chain advances through hunting, fishing, farming, and sleep quests');
+  const first = s.quests.advance();
+  assertEqual(first, 'first-wood', 'one advance call returns the first quest completed');
+  const done = s.quests.list().filter((q) => q.done).length;
+  assertEqual(done, 15, 'one advance call completes all 15 quests whose conditions are true');
   assertEqual(s.quests.isDone('craft-spear'), true, 'craft spear quest is done');
   assertEqual(s.quests.isDone('track-animal'), true, 'track animal quest is done');
   assertEqual(s.quests.isDone('hunt-first'), true, 'hunt first animal quest is done');

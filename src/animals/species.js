@@ -235,9 +235,18 @@ export const SPECIES = {
 
 export const SPECIES_LIST = Object.keys(SPECIES);
 
-// Default herd. At least 5 animals, one of each passive and skittish kind
-// plus a boar. Wolves are rare and only arrive through the respawn pool.
-export const DEFAULT_HERD = ['cow', 'sheep', 'pig', 'horse', 'llama', 'deer', 'rabbit', 'chicken', 'boar'];
+// Default herd. Population caps per PLAN.md: deer 4, rabbit 6,
+// chicken 5, boar 2, plus one each of cow, sheep, pig, horse, llama.
+// Wolves are rare and only arrive through the respawn pool, never in
+// the initial herd. That is the recorded choice: a wolf is a respawn
+// arrival after 2 to 4 days, at least 60 metres from the player.
+export const DEFAULT_HERD = [
+  'deer', 'deer', 'deer', 'deer',
+  'rabbit', 'rabbit', 'rabbit', 'rabbit', 'rabbit', 'rabbit',
+  'chicken', 'chicken', 'chicken', 'chicken', 'chicken',
+  'boar', 'boar',
+  'cow', 'sheep', 'pig', 'horse', 'llama',
+];
 
 // Species a respawn may bring back. Includes the wolf.
 export const RESPAWN_POOL = SPECIES_LIST;

@@ -50,7 +50,7 @@ export function createBook(root, state, systems, callbacks) {
   const book = el('div', 'bg-book');
   const head = el('div', 'bg-book-head');
   head.append(el('h2', 'bg-book-title', 'The Codex'));
-  head.append(el('p', 'bg-book-safe', 'The world keeps moving while you read. Close with Esc or J to return.'));
+  head.append(el('p', 'bg-book-safe', 'The world keeps moving while you read. Use Pause game to stop it while you read.'));
   const pauseBtn = button('⏸ Pause game', () => { callbacks.openPause(); }, 'bg-btn bg-close');
   const closeBtn = button('✕ Close', () => close(), 'bg-btn bg-close');
   closeBtn.setAttribute('aria-label', 'Close the codex');
@@ -118,12 +118,12 @@ export function createBook(root, state, systems, callbacks) {
     if (node.effect) card.append(el('div', 'bg-card-sub', `Unlocks: ${node.effect}`));
     if (node.merits && node.merits.length) {
       const merits = el('ul', 'bg-merits');
-      node.merits.forEach((m) => merits.append(el('li', '', `+ ${m}`)));
+      node.merits.forEach((m) => merits.append(el('li', '', m)));
       card.append(el('div', 'bg-card-sub', 'Merits:'), merits);
     }
     if (node.demerits && node.demerits.length) {
       const demerits = el('ul', 'bg-demerits');
-      node.demerits.forEach((m) => demerits.append(el('li', '', `- ${m}`)));
+      node.demerits.forEach((m) => demerits.append(el('li', '', m)));
       card.append(el('div', 'bg-card-sub', 'Demerits:'), demerits);
     }
     if (isLearned) {
@@ -271,6 +271,11 @@ export function createBook(root, state, systems, callbacks) {
     leftPage.append(el('h3', 'bg-tree-title', '📖 The Codex'));
     leftPage.append(el('p', 'bg-card-sub', 'Your journal. Skills, recipes, and the animals of the valley, kept in one book.'));
     leftPage.append(el('p', 'bg-card-sub', `Day ${state && state.day ? state.day : 1}, ${seasonLabel(state ? state.day : 1, state ? state.season : undefined)}.`));
+    leftPage.append(el('h3', 'bg-tree-title', 'How to survive'));
+    leftPage.append(el('p', 'bg-card-sub', 'WASD moves, drag looks, E or click gathers. Punch trees for wood, gather fibre from bushes, pick loose stones.'));
+    leftPage.append(el('p', 'bg-card-sub', 'Craft a stone axe, chop wood, rub fire, then build shelter piece by piece. Eat cooked meat, never raw.'));
+    leftPage.append(el('p', 'bg-card-sub', 'Every skill levels by doing. The book shows what each level unlocks and what the next level brings.'));
+    leftPage.append(el('p', 'bg-card-sub', 'Keys: I inventory, C crafting, B build, M map, Q quests, J codex, Esc pause.'));
     rightPage.replaceChildren();
     rightPage.append(el('h3', 'bg-tree-title', 'Contents'));
     CHAPTERS.slice(1).forEach((chapter) => {

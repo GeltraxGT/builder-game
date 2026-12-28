@@ -38,6 +38,8 @@ export function defaultState(seed = DEFAULT_SEED) {
     buildings: [],
     farm: [],
     spoil: {},
+    hunted: {},
+    huntedDrops: {},
     flags: {
       hasFire: false,
       hasAxe: false,
@@ -90,5 +92,7 @@ export function ensureState(state) {
   if (!Array.isArray(out.buildings)) out.buildings = [];
   if (!Array.isArray(out.farm)) out.farm = [];
   if (!out.spoil || typeof out.spoil !== 'object') out.spoil = {};
+  if (!out.hunted || typeof out.hunted !== 'object') out.hunted = {};
+  if (!out.huntedDrops || typeof out.huntedDrops !== 'object') out.huntedDrops = {};
   return out;
 }

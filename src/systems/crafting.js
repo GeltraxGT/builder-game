@@ -33,9 +33,9 @@ export const RECIPES = {
   'campfire-kit': {
     id: 'campfire-kit', name: 'Campfire Kit',
     needs: { wood: 3, stone: 2, fibre: 1 },
-    needsSkill: { tree: 'survival', level: 1 }, needsFlag: 'hasFire',
-    unlocks: 'light, warmth radius, cook food',
-    result: { resource: 'campfire-kit', qty: 1 }, timeSec: 4,
+    needsSkill: { tree: 'survival', level: 1 }, needsFlag: null,
+    unlocks: 'place a campfire: light, warmth in 8 metres, cook food',
+    result: { resource: 'campfire-kit', qty: 1, placesFire: true }, timeSec: 4,
   },
   torch: {
     id: 'torch', name: 'Torch',
@@ -43,13 +43,6 @@ export const RECIPES = {
     needsSkill: { tree: 'survival', level: 1 }, needsFlag: 'hasFire',
     unlocks: 'portable light at night',
     result: { resource: 'torch', qty: 1 }, timeSec: 2,
-  },
-  'lean-to-kit': {
-    id: 'lean-to-kit', name: 'Lean-to Kit',
-    needs: { wood: 4, fibre: 2 },
-    needsSkill: { tree: 'building', level: 1 }, needsFlag: null,
-    unlocks: 'first shelter, place it with the build menu',
-    result: { resource: 'lean-to-kit', qty: 1 }, timeSec: 6,
   },
   'wooden-spear': {
     id: 'wooden-spear', name: 'Wooden Spear',
@@ -148,7 +141,7 @@ export const RECIPES = {
     needs: { wood: 2, stone: 2 },
     needsSkill: { tree: 'mining', level: 2 }, needsFlag: null,
     unlocks: 'quarry stone, 50 uses',
-    result: { tool: 'stone-pick', isTool: true }, timeSec: 5,
+    result: { flag: 'hasPick', tool: 'stone-pick', isTool: true }, timeSec: 5,
   },
   hammer: {
     id: 'hammer', name: 'Hammer',
@@ -236,6 +229,7 @@ export function createCrafting(state, emit, inventory, skills, tools) {
     } else if (recipe.result.resource && recipe.result.qty > 0) {
       const added = inventory.add(recipe.result.resource, recipe.result.qty);
       result = { resource: recipe.result.resource, qty: added.added };
+      if (recipe.result.placesFire) result.placesFire = true;
       if (added.rejected > 0) {
         return { ok: false, reason: 'no room for result: ' + added.reason, result: null };
       }
@@ -251,6 +245,10 @@ export function createCrafting(state, emit, inventory, skills, tools) {
     if (recipe.result.tool && tools) {
       tools.grant(recipe.result.tool);
       result.tool = recipe.result.tool;
+      // A crafted tool is held in the inventory as well as in the tool
+      // table, so the gather path, which reads the flag or the inventory
+      // item, can use it. Tools are not weight-counted resources.
+      state.inv[recipe.result.tool] = (state.inv[recipe.result.tool] || 0) + 1;
     }
     if (recipe.xp) {
       skills.addXp(recipe.xp.tree, recipe.xp.amount);

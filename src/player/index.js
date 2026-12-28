@@ -303,6 +303,17 @@ export function createPlayer(scene, state, world, opts = {}) {
       for (const [res, qty] of Object.entries(result.yielded)) {
         state.inv[res] = (state.inv[res] || 0) + qty;
       }
+      // XP by doing, per PLAN.md. Fibre is Gathering 2, a loose stone
+      // picked by hand is Gathering 1, a punch harvest is Woodcutting 3,
+      // an axe chop is Woodcutting 5, a stone mined with the pick is
+      // Mining 3. The XP goes through the systems skill API when it is
+      // supplied, so level-ups fire. Without systems, nothing is faked.
+      const skillsApi = opts.systems && opts.systems.skills;
+      if (skillsApi && typeof skillsApi.award === 'function') {
+        if (kind === 'tree') skillsApi.award('woodcutting', axe ? 'chop' : 'punch');
+        else if (kind === 'stone') skillsApi.award(hasPick() ? 'mining' : 'gathering', 'stone');
+        else if (kind === 'bush' || kind === 'leaf') skillsApi.award('gathering', 'fibre');
+      }
       if (kind === 'tree') {
         state.flags.treesPunched = (state.flags.treesPunched || 0) + 1;
         state.flags.woodChopped = (state.flags.woodChopped || 0) + (result.yielded.wood || 0);
@@ -365,7 +376,9 @@ export function createPlayer(scene, state, world, opts = {}) {
     }
     const len = Math.hypot(mx, mz);
     const moving = len > 0.01;
-    crouched = keyDown(keys, ['KeyC', 'c', 'ControlLeft', 'ControlRight', 'crouch']) || input.crouch === true;
+    // Crouch shares the C key with the Crafting panel. While any panel or
+    // the book is open, the key opens the panel and must not crouch.
+    crouched = !input.uiOpen && (keyDown(keys, ['KeyC', 'c', 'ControlLeft', 'ControlRight', 'crouch']) || input.crouch === true);
     state.player.crouched = crouched;
     const wantSprint = (keyDown(keys, ['ShiftLeft', 'ShiftRight', 'shift', 'sprint']) || input.sprint === true) && !crouched && !staminaLocked();
     const sprinting = moving && wantSprint && state.player.stamina > 0;
@@ -408,9 +421,27 @@ export function createPlayer(scene, state, world, opts = {}) {
 
     if (camera) {
       const dist = 6;
-      const cx = pos.x - Math.sin(yaw) * Math.cos(pitch) * dist;
-      const cz = pos.z - Math.cos(yaw) * Math.cos(pitch) * dist;
-      const cy = pos.y + 2.2 + Math.sin(pitch) * dist;
+      let cx = pos.x - Math.sin(yaw) * Math.cos(pitch) * dist;
+      let cz = pos.z - Math.cos(yaw) * Math.cos(pitch) * dist;
+      let cy = pos.y + 2.2 + Math.sin(pitch) * dist;
+      // Simple camera collision. A camera inside a tree trunk hides the
+      // player behind a flat slab, so push it up and out when a tree
+      // trunk stands within 1.5 metres of the camera position.
+      if (world && Array.isArray(world.gatherables)) {
+        for (const node of world.gatherables) {
+          if (node.kind !== 'tree' || !node.pos) continue;
+          const dx = cx - node.pos.x;
+          const dz = cz - node.pos.z;
+          if (Math.hypot(dx, dz) < 1.5) {
+            const push = 1.5 - Math.hypot(dx, dz) + 0.5;
+            const len = Math.hypot(dx, dz) || 1;
+            cx += (dx / len) * push;
+            cz += (dz / len) * push;
+            cy += 1.5;
+            break;
+          }
+        }
+      }
       if (camera.position && typeof camera.position.set === 'function') camera.position.set(cx, cy, cz);
       else { camera.position.x = cx; camera.position.y = cy; camera.position.z = cz; }
       if (typeof camera.lookAt === 'function') {
@@ -486,6 +517,15 @@ export function createPlayer(scene, state, world, opts = {}) {
     }
     if (opts.animals && typeof opts.animals.damage === 'function' && opts.animals.animals.includes(resolved)) {
       const outcome = opts.animals.damage(resolved, def.damage);
+      // The world hit and the systems hunt are one hunt. A hit awards
+      // the 10 hunting XP, a kill records the counters, the bestiary,
+      // and the kill XP through the systems hunt. Drops stay with the
+      // carcass, so the player butchers it for meat, hide, and bone.
+      const huntingApi = opts.systems && opts.systems.hunting;
+      if (huntingApi) {
+        if (outcome.down && typeof huntingApi.recordWorldKill === 'function') huntingApi.recordWorldKill(resolved.species);
+        else if (typeof huntingApi.recordWorldHit === 'function') huntingApi.recordWorldHit();
+      }
       emit(bus, 'attack-hit', { weapon, targetId: resolved.id, damage: def.damage, down: outcome.down, applied: true });
       return { ok: true, hit: true, damage: def.damage, reason: 'hit', targetId: resolved.id, down: outcome.down };
     }

@@ -10,6 +10,23 @@ export const GAME_HOURS_PER_SEC = 24 / 600;
 export const NIGHT_START = 20;
 export const NIGHT_END = 6;
 
+// Warmth from a campfire reaches 8 metres. A fire with a recorded
+// position only warms inside that radius. A fire with no recorded
+// position (an old save or a direct systems test) warms as before,
+// so the legacy path keeps working.
+export const FIRE_RADIUS = 8;
+
+function nearFire(state) {
+  if (!state.flags.hasFire) return false;
+  const firePos = state.flags.firePos;
+  if (!firePos) return true;
+  const p = state.player && state.player.pos;
+  if (!p) return true;
+  const px = Array.isArray(p) ? p[0] : p.x;
+  const pz = Array.isArray(p) ? p[2] : p.z;
+  return Math.hypot(px - firePos.x, pz - firePos.z) <= FIRE_RADIUS;
+}
+
 export const RATES = {
   hungerDrainPerHour: 4,
   thirstDrainPerHour: 5,
@@ -38,7 +55,7 @@ export const MEAT_EFFECTS = {
 export const FOOD_EFFECTS = {
   meat_raw: { hunger: 5, health: -10 },
   meat_cooked: { hunger: 35, health: 0 },
-  fish_raw: { hunger: -10, health: -5 },
+  fish_raw: { hunger: 5, health: -10 },
   fish_cooked: { hunger: 30, health: 0 },
   meat_smoked: { hunger: 30, health: 0 },
   crop_berry: { hunger: 8, health: 0 },
@@ -102,7 +119,7 @@ export function createSurvival(state, emit, inventory) {
     p.hunger = clamp(p.hunger - RATES.hungerDrainPerHour * hours);
     p.thirst = clamp(p.thirst - RATES.thirstDrainPerHour * hours);
     p.sleep = clamp(p.sleep - RATES.sleepDrainPerHour * hours);
-    if (state.flags.hasFire) {
+    if (nearFire(state)) {
       p.warmth = clamp(p.warmth + RATES.warmthGainNearFirePerHour * hours);
     } else {
       p.warmth = clamp(p.warmth - warmthDrainPerHour() * hours);

@@ -1,7 +1,8 @@
 // Fishing. River spots hold fish. Cast, wait, catch. A cast needs
-// a usable fishing rod and costs 1 rod durability. A catch needs
-// 1 bait and grants 10 fishing XP. XP per PLAN.md: 3 per cast,
-// 10 per fish caught, 2 per bait made (bait is a crafting recipe).
+// a usable fishing rod and costs 1 rod durability. A catch needs a
+// rod, a live cast, and 1 bait, and grants 10 fishing XP. XP per
+// PLAN.md: 3 per cast, 10 per fish caught, 2 per bait made (bait is
+// a crafting recipe). A catch with no rod or no cast fails cleanly.
 export function createFishing(state, emit, inventory, skills, tools) {
   // Cast a line. Needs Fishing level 1 and a usable rod.
   function cast() {
@@ -10,15 +11,20 @@ export function createFishing(state, emit, inventory, skills, tools) {
     if (!state.flags.hasFishingRod) return { ok: false, reason: 'needs a fishing rod' };
     if (tools && !tools.usable('fishing-rod')) return { ok: false, reason: 'the fishing rod is broken' };
     if (tools) tools.use('fishing-rod');
+    state.flags.fishingCast = true;
     skills.award('fishing', 'cast');
     emit('fish:cast', {});
     return { ok: true, reason: null };
   }
 
-  // Catch a fish after a cast. Consumes 1 bait. Grants 10 fishing XP.
+  // Catch a fish after a cast. Needs the rod, the live cast, and 1 bait.
   function catchFish() {
+    if (!state.flags.hasFishingRod) return { ok: false, reason: 'needs a fishing rod', qty: 0 };
+    if (tools && !tools.usable('fishing-rod')) return { ok: false, reason: 'the fishing rod is broken', qty: 0 };
+    if (!state.flags.fishingCast) return { ok: false, reason: 'no cast line in the water', qty: 0 };
     const removed = inventory.remove('bait', 1);
     if (removed.removed < 1) return { ok: false, reason: 'no bait in inventory', qty: 0 };
+    state.flags.fishingCast = false;
     const added = inventory.add('fish_raw', 1);
     state.flags.fishCaught = (state.flags.fishCaught || 0) + 1;
     skills.award('fishing', 'catch');

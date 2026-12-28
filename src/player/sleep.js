@@ -14,10 +14,15 @@ export const ROUGH_COLD_PENALTY = 20;
 export function hasBedNearby(state, pos) {
   if (state?.flags?.hasBed === true) return true;
   if (!state || !Array.isArray(state.buildings) || !pos) return false;
+  const px = Array.isArray(pos) ? pos[0] : pos.x;
+  const pz = Array.isArray(pos) ? pos[2] : pos.z;
   for (const b of state.buildings) {
-    if (!b || b.kind !== 'bed') continue;
-    const p = b.pos || { x: b.x || 0, z: b.z || 0 };
-    if (Math.hypot(p.x - pos.x, p.z - pos.z) <= 3) return true;
+    if (!b) continue;
+    const id = b.pieceId || b.id || '';
+    if (!/bed/i.test(id) && b.kind !== 'bed') continue;
+    // Placed pieces carry grid {x, y, z}; older entries carry pos or x/z.
+    const p = b.grid || b.pos || { x: b.x || 0, z: b.z || 0 };
+    if (Math.hypot(p.x - px, p.z - pz) <= 3) return true;
   }
   return false;
 }
@@ -31,12 +36,14 @@ export function sleepNight(state, kind) {
     if (!hasBedNearby(state, p.pos)) return { ok: false, reason: 'no-bed' };
     p.sleep = Math.min(100, (p.sleep ?? 100) + BED_SLEEP_RESTORE);
     p.stamina = 100;
+    state.flags.sleptInBed = true;
     return { ok: true, kind: 'bed', restored: BED_SLEEP_RESTORE, coldPenalty: 0, reason: 'rested' };
   }
   if (kind === 'rough') {
     p.sleep = Math.min(100, (p.sleep ?? 100) + ROUGH_SLEEP_RESTORE);
     p.stamina = 100;
     p.warmth = Math.max(0, (p.warmth ?? 100) - ROUGH_COLD_PENALTY);
+    state.flags.sleptInBed = false;
     return { ok: true, kind: 'rough', restored: ROUGH_SLEEP_RESTORE, coldPenalty: ROUGH_COLD_PENALTY, reason: 'rested-rough' };
   }
   return { ok: false, reason: 'unknown-kind' };

@@ -97,6 +97,30 @@ export function buildSky(scene, rng) {
   const tmpTop = new THREE.Color();
   const tmpHorizon = new THREE.Color();
 
+  // Moon and stars. The moon is a pale disc opposite the sun, the
+  // stars are points on the dome. Both fade in as daylight fades out.
+  const moonMat = new THREE.MeshBasicMaterial({ color: 0xf2ead0, fog: false, transparent: true, opacity: 0 });
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(14, 24), moonMat);
+  moon.name = 'moon';
+  group.add(moon);
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(320 * 3);
+  for (let i = 0; i < 320; i++) {
+    const a = rng() * Math.PI * 2;
+    const e = rng() * Math.PI * 0.45 + 0.08;
+    starPos[i * 3] = Math.cos(a) * Math.cos(e) * 400;
+    starPos[i * 3 + 1] = Math.sin(e) * 400;
+    starPos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * 400;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, sizeAttenuation: false, fog: false, transparent: true, opacity: 0 });
+  const stars = new THREE.Points(starGeo, starMat);
+  stars.name = 'stars';
+  group.add(stars);
+  // A dim ambient floor at night, so the world never goes pitch black.
+  const nightAmbient = new THREE.AmbientLight(0x8a9ac0, 0);
+  group.add(nightAmbient);
+
   function update(timeOfDay, weatherDim) {
     const angle = (timeOfDay - 0.25) * Math.PI * 2;
     const sunDir = new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0.35).normalize();
@@ -114,6 +138,12 @@ export function buildSky(scene, rng) {
     sunLight.visible = sunDir.y > -0.12;
     hemi.intensity = 0.25 + daylight * 0.65 * dim;
     uniforms.sunColor.value.setHSL(0.11, sunset > 0.4 ? 0.85 : 0.4, 0.6 + daylight * 0.2);
+    const night = 1 - daylight;
+    moon.position.copy(sunDir).multiplyScalar(-380);
+    moon.lookAt(0, 0, 0);
+    moonMat.opacity = night * 0.95;
+    starMat.opacity = night * 0.9;
+    nightAmbient.intensity = night * 0.35;
     if (scene.fog) {
       scene.fog.color.copy(tmpHorizon);
       scene.background = null;
@@ -131,5 +161,5 @@ export function buildSky(scene, rng) {
     }
   }
 
-  return { group, sunLight, hemi, clouds, update, updateClouds };
+  return { group, sunLight, hemi, clouds, moon, stars, update, updateClouds };
 }

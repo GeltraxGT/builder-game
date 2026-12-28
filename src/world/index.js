@@ -11,6 +11,60 @@ export { buildTerrain, buildSky, buildWeather, buildVegetation, createChunkManag
 
 // createWorld(scene, seed) builds the whole procedural world and returns the
 // live handle the game loop drives. The world is deterministic per seed.
+// Starter cottage near spawn. A small timber cottage with a terracotta
+// pitched roof, a glowing lantern by the door, a flower box, and a log
+// pile. It is scenery that shows the visual target on boot, not a
+// placeable piece and not a home the player owns.
+function buildCottage(THREE, heightmap) {
+  const group = new THREE.Group();
+  group.name = 'starter-cottage';
+  const timber = new THREE.MeshLambertMaterial({ color: 0x9a7b4f, flatShading: true });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x7a5f3a, flatShading: true });
+  const terracotta = new THREE.MeshLambertMaterial({ color: 0xb4552d, flatShading: true });
+  const glow = new THREE.MeshLambertMaterial({ color: 0xffc46b, emissive: 0xff9a2a, emissiveIntensity: 1.2 });
+  const box = (w, h, d, mat, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  };
+  box(4, 2.6, 3.2, timber, 0, 1.3, 0);
+  box(4.1, 0.18, 3.3, dark, 0, 2.6, 0);
+  const left = box(2.6, 0.16, 3.8, terracotta, -1.05, 3.35, 0);
+  left.rotation.z = 0.55;
+  const right = box(2.6, 0.16, 3.8, terracotta, 1.05, 3.35, 0);
+  right.rotation.z = -0.55;
+  box(0.16, 0.14, 3.9, dark, 0, 3.85, 0);
+  box(0.9, 1.8, 0.12, dark, 0, 0.9, 1.62);
+  box(0.7, 0.7, 0.1, glow, -1.2, 1.6, 1.62);
+  box(1.4, 0.3, 0.3, dark, -1.2, 1.1, 1.7);
+  const flowerMat = new THREE.MeshLambertMaterial({ color: 0x9b59d0, flatShading: true });
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), i % 2 ? new THREE.MeshLambertMaterial({ color: 0xf2c230, flatShading: true }) : flowerMat);
+    f.position.set(-1.7 + i * 0.35, 1.35, 1.72);
+    group.add(f);
+  }
+  const logMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b, flatShading: true });
+  for (let i = 0; i < 3; i++) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.2, 6), logMat);
+    log.rotation.z = Math.PI / 2;
+    log.position.set(2.8, 0.18 + i * 0.32, -0.6 + (i % 2) * 0.3);
+    log.castShadow = true;
+    group.add(log);
+  }
+  const lantern = new THREE.PointLight(0xff9a2a, 12, 14, 1.8);
+  lantern.position.set(1.2, 1.8, 1.9);
+  group.add(lantern);
+  const cx = 6;
+  // +z, not -z: the default chase camera faces +z from spawn, so the
+  // cottage must sit ahead of the player to be visible on boot.
+  const cz = 12;
+  group.position.set(cx, heightmap.heightAt(cx, cz), cz);
+  group.rotation.y = 0.5;
+  return group;
+}
+
 export function createWorld(scene, seed = DEFAULT_SEED) {
   const heightmap = createHeightmap(seed);
   const rng = mulberry32(seed ^ 0x9e3779b9);
@@ -63,6 +117,7 @@ export function createWorld(scene, seed = DEFAULT_SEED) {
   }
 
   group.add(terrain.group, sky.group, weather.group, vegetation.group);
+  group.add(buildCottage(THREE, heightmap));
   scene.add(group);
 
   const state = {

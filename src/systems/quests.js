@@ -11,14 +11,45 @@ export const QUEST_CHAIN = [
   'build-lean-to', 'build-hut', 'build-timber-house', 'build-mansion',
 ];
 
-// A structure counts as built when the building lane records a placed
-// module with that id, or when it sets the matching completion flag.
-// The flag form exists because houses are built piece by piece, not
-// bought as whole tiers, so the building lane signals a finished
-// assembly with flags['built-<id>'] when its pieces are complete.
+// A structure counts as built when the placed pieces match the tier.
+// Placed entries carry generated ids such as bld-..., so the check reads
+// piece kinds and counts from state.buildings, never the entry id. The
+// legacy built-<tier> flags still count, for old saves. Tier rules:
+// lean-to is at least 4 walls plus a roof, hut adds a door, timber house
+// is a larger build of at least 15 pieces with walls, roof, door and a
+// floor, mansion is 80 or more pieces with stone and glass.
+function countKind(state, kind) {
+  return (state.buildings || []).filter((b) => b && b.pieceId && pieceKind(b.pieceId) === kind).length;
+}
+
+function pieceKind(pieceId) {
+  if (pieceId === 'wall' || pieceId === 'wall-stone' || pieceId === 'spike-wall' || pieceId === 'greenhouse-wall') return 'wall';
+  if (pieceId === 'roof-thatch' || pieceId === 'roof-wood' || pieceId === 'roof-stone' || pieceId === 'roof-slate' || pieceId === 'greenhouse-roof') return 'roof';
+  if (pieceId === 'door' || pieceId === 'door-reinforced') return 'door';
+  if (pieceId === 'floor' || pieceId === 'floor-stone') return 'floor';
+  return pieceId;
+}
+
 function hasBuilding(state, id) {
   if (state.flags && state.flags['built-' + id] === true) return true;
-  return state.buildings.some((b) => b && b.id === id);
+  const placed = state.buildings || [];
+  if (id === 'lean-to') {
+    return countKind(state, 'wall') >= 4 && countKind(state, 'roof') >= 1;
+  }
+  if (id === 'hut') {
+    return countKind(state, 'wall') >= 4 && countKind(state, 'roof') >= 1 && countKind(state, 'door') >= 1;
+  }
+  if (id === 'timber-house') {
+    return placed.length >= 15 && countKind(state, 'wall') >= 8 && countKind(state, 'roof') >= 1
+      && countKind(state, 'door') >= 1 && countKind(state, 'floor') >= 1;
+  }
+  if (id === 'mansion') {
+    if (placed.length < 80) return false;
+    const hasStone = placed.some((b) => b && b.pieceId && (b.pieceId.includes('stone') || b.pieceId.includes('slate')));
+    const hasGlass = placed.some((b) => b && b.pieceId && b.pieceId.includes('window'));
+    return hasStone && hasGlass;
+  }
+  return placed.some((b) => b && b.pieceId === id);
 }
 
 export const QUESTS = {
@@ -220,12 +251,17 @@ export function createQuests(state, emit, inventory, skills) {
     return { done: false, advanced: false };
   }
 
-  // Check the current quest in the chain. Returns the id advanced, or null.
+  // Check every unfinished quest, not only the first one in chain order,
+  // so progress made out of order earns credit at once. Quest order is
+  // kept for display only. Returns the first id advanced, or null.
   function advance() {
-    const id = current();
-    if (!id) return null;
-    const result = check(id);
-    return result.advanced ? id : null;
+    let first = null;
+    for (const id of QUEST_CHAIN) {
+      if (isDone(id)) continue;
+      const result = check(id);
+      if (result.advanced && first === null) first = id;
+    }
+    return first;
   }
 
   function list() {

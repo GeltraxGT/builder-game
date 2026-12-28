@@ -55,6 +55,15 @@ export function applyPose(parts, pose, moving) {
       parts.armR.rotation.x = swing * 0.8;
     }
   }
-  if (parts.body) parts.body.position.y = pose.bob;
-  if (parts.head) parts.head.position.y = pose.bob;
+  if (parts.body) {
+    // The bob is added to the built height, never written over it.
+    // Writing the bob alone dropped the torso and the head to the
+    // ground, which left two floating arms above two legs.
+    if (parts.body.__baseY === undefined) parts.body.__baseY = parts.body.position.y;
+    parts.body.position.y = parts.body.__baseY + pose.bob;
+  }
+  if (parts.head) {
+    if (parts.head.__baseY === undefined) parts.head.__baseY = parts.head.position.y;
+    parts.head.position.y = parts.head.__baseY + pose.bob;
+  }
 }

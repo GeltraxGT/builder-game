@@ -208,7 +208,6 @@ export function buildVegetation(heightmap, rng) {
       const z = (rng() * 2 - 1) * half;
       const biome = heightmap.biomeAt(x, z);
       if (biome !== 'meadow' && biome !== 'clearing') continue;
-      if (heightmap.pathDistance(x, z) < 1.2) continue;
       const h = heightmap.heightAt(x, z);
       const s = 0.8 + rng() * 0.7;
       dummy.position.set(x, h + 0.25 * s, z);

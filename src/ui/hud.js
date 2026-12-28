@@ -74,9 +74,11 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
   questBox.append(questText);
   hud.append(questBox);
 
-  const minimap = el('button', 'bg-minimap', 'Map [M]');
+  const minimap = el('button', 'bg-minimap', '');
   minimap.type = 'button';
   minimap.setAttribute('aria-label', 'Minimap, open the world map');
+  const northEl = el('span', 'bg-minimap-north', 'N ↑');
+  minimap.append(northEl);
   LOCATIONS.forEach((loc) => {
     const dot = el('span', 'bg-minimap-dot');
     dot.style.left = `${clamp01(loc.x)}%`;
@@ -84,8 +86,13 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
     dot.title = loc.name;
     minimap.append(dot);
   });
+  const playerDot = el('span', 'bg-minimap-you');
+  playerDot.title = 'You';
+  minimap.append(playerDot);
   minimap.addEventListener('click', () => onHotbarSelect(-1));
   hud.append(minimap);
+  const minimapLegend = el('div', 'bg-minimap-legend', '● You  ● Place  N up');
+  hud.append(minimapLegend);
 
   const journalBtn = el('button', 'bg-journal-btn', '📖 Journal [J]');
   journalBtn.type = 'button';
@@ -160,14 +167,31 @@ export function createHud(root, state, onHotbarSelect, onBookOpen) {
     weatherEl.textContent = weatherMap[weather] || `🌤️ ${weather}`;
     if (treeLevel(state, 'survival') >= 3) {
       forecastEl.textContent = `Forecast: ${state && state.forecast ? state.forecast : 'not yet known'}`;
+      forecastEl.style.display = '';
     } else {
-      forecastEl.textContent = 'Forecast: reach Survival 3';
+      // A locked feature stays hidden instead of occupying the clock.
+      forecastEl.textContent = '';
+      forecastEl.style.display = 'none';
     }
 
     const quests = (state && state.quests) || {};
     const active = Object.entries(quests).find(([, q]) => q && !q.done);
     const activeQuest = active ? QUESTS.find((q) => q.id === active[0]) : null;
-    questText.textContent = activeQuest ? activeQuest.title : (active ? active[0] : 'No active quest yet.');
+    if (activeQuest) {
+      const done = active[1].stage || 0;
+      questText.textContent = `${activeQuest.title} (${done} of ${activeQuest.steps.length})`;
+    } else {
+      questText.textContent = active ? active[0] : 'No active quest yet.';
+    }
+
+    // Player marker on the minimap. World coordinates run -128 to 128.
+    const playerPos = state.player && state.player.pos;
+    if (playerPos) {
+      const px = Array.isArray(playerPos) ? playerPos[0] : playerPos.x;
+      const pz = Array.isArray(playerPos) ? playerPos[2] : playerPos.z;
+      playerDot.style.left = `${Math.max(4, Math.min(96, ((px + 128) / 256) * 100))}%`;
+      playerDot.style.top = `${Math.max(4, Math.min(96, ((pz + 128) / 256) * 100))}%`;
+    }
 
     // Tools first, then resources. A tool slot shows its durability bar.
     const tools = (state && state.tools) || {};

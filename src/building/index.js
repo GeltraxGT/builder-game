@@ -69,6 +69,20 @@ export function normalizeRotation(degrees) {
 function isSupported(placed, def, grid) {
   if (def.support === 'ground') return true;
   if (grid.y === 0) {
+    // A roof at ground level has nothing below it unless a wall, pillar,
+    // beam, or foundation stands in the same cell or next to it. A bare
+    // roof on open ground is unsupported and collapses. Other pieces at
+    // ground level rest on the ground itself.
+    if (def.kind === 'roof') {
+      return placed.some((p) => {
+        const d = getPiece(p.pieceId);
+        if (!d || !SUPPORT_KINDS.has(d.kind)) return false;
+        if (p.grid.y !== 0) return false;
+        const dx = Math.abs(p.grid.x - grid.x);
+        const dz = Math.abs(p.grid.z - grid.z);
+        return dx <= 1 && dz <= 1;
+      });
+    }
     if (def.support === 'beam-ends') {
       return placed.some((p) => {
         const d = getPiece(p.pieceId);
@@ -156,6 +170,34 @@ export function createBuilding(scene, state, world, three, systems) {
     return buildModuleMesh(THREE, def, options);
   }
 
+  // House tiers are read from the placed pieces, never from a debug flag.
+  // lean-to is 4 walls plus a roof, hut adds a door, timber house is 15
+  // or more pieces with walls, roof, door and floor, mansion is 80 or
+  // more pieces with stone and glass. The flags mirror the same rules so
+  // the quest log and old saves read one value.
+  function syncBuildFlags() {
+    if (!state.flags) state.flags = {};
+    const placed = state.buildings || [];
+    const kindOf = (id) => {
+      if (id === 'wall' || id === 'wall-stone' || id === 'spike-wall' || id === 'greenhouse-wall') return 'wall';
+      if (id === 'roof-thatch' || id === 'roof-wood' || id === 'roof-stone' || id === 'roof-slate' || id === 'greenhouse-roof') return 'roof';
+      if (id === 'door' || id === 'door-reinforced') return 'door';
+      if (id === 'floor' || id === 'floor-stone') return 'floor';
+      return id;
+    };
+    const count = (kind) => placed.filter((b) => b && kindOf(b.pieceId) === kind).length;
+    const walls = count('wall');
+    const roofs = count('roof');
+    const doors = count('door');
+    const floors = count('floor');
+    if (walls >= 4 && roofs >= 1) state.flags['built-lean-to'] = true;
+    if (walls >= 4 && roofs >= 1 && doors >= 1) state.flags['built-hut'] = true;
+    if (placed.length >= 15 && walls >= 8 && roofs >= 1 && doors >= 1 && floors >= 1) state.flags['built-timber-house'] = true;
+    const hasStone = placed.some((b) => b && b.pieceId && (b.pieceId.includes('stone') || b.pieceId.includes('slate')));
+    const hasGlass = placed.some((b) => b && b.pieceId && b.pieceId.includes('window'));
+    if (placed.length >= 80 && hasStone && hasGlass) state.flags['built-mansion'] = true;
+  }
+
   function placeMesh(entry) {
     const def = getPiece(entry.pieceId);
     if (!def) return;
@@ -181,6 +223,7 @@ export function createBuilding(scene, state, world, three, systems) {
     if (typeof entry.condition !== 'number') entry.condition = def.durability;
     placeMesh(entry);
   }
+  syncBuildFlags();
 
   // Effective level of one skill tree. Level 1 is the starting level.
   function treeLevel(tree) {
@@ -288,6 +331,7 @@ export function createBuilding(scene, state, world, three, systems) {
     }
     state.buildings.push(entry);
     placeMesh(entry);
+    syncBuildFlags();
     return result;
   }
 

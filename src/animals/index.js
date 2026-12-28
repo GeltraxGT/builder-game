@@ -251,6 +251,10 @@ export function createAnimals(scene, state, world, opts = {}) {
     animal.headBaseY = parts.head ? parts.head.position.y : 0;
     animal.lastSignPos = { x, z };
     animal.lastSignAt = 0;
+    // Every animal leaves footprints from the moment it spawns, so
+    // tracking signs exist before the first wander step.
+    signs.push({ species, x, z, t: clock });
+    if (signs.length > 60) signs.shift();
     if (scene && typeof scene.add === 'function') scene.add(mesh);
     animals.push(animal);
     return animal;
@@ -345,8 +349,11 @@ export function createAnimals(scene, state, world, opts = {}) {
   }
 
   for (const species of herd) {
+    // The initial herd keeps its distance. Animals spawned on top of
+    // the player notice the player at once and go alert for no reason,
+    // so the herd starts 25 to 40 metres from home.
     const a = rng() * Math.PI * 2;
-    const r = Math.sqrt(rng()) * home.r;
+    const r = 25 + Math.sqrt(rng()) * 15;
     addAnimal(species, home.x + Math.cos(a) * r, home.z + Math.sin(a) * r);
   }
 

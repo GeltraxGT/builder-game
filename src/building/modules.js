@@ -77,6 +77,7 @@ export const PIECE_DATA = {
   fence: { id: 'fence', name: 'Fence', summary: 'Posts and rails that mark land and keep animals out.', unlock: 'Building level 1.' },
   porch: { id: 'porch', name: 'Porch', summary: 'A covered entry with posts and a little roof.', unlock: 'Building level 2.' },
   'garden-bed': { id: 'garden-bed', name: 'Garden Bed', summary: 'A tended bed that grows food near home.', unlock: 'Building level 1.' },
+  bed: { id: 'bed', name: 'Bed', summary: 'A straw mattress on a timber frame. Sleep restores 80 sleep.', unlock: 'Survival level 2.' },
   'storage-chest': { id: 'storage-chest', name: 'Storage Chest', summary: 'A sturdy chest that stores resources near home.', unlock: 'Building level 4.' },
   workbench: { id: 'workbench', name: 'Workbench', summary: 'A solid bench that unlocks advanced crafting.', unlock: 'Building level 4.' },
 };
@@ -311,6 +312,14 @@ export const PIECES = [
     requires: [{ tree: 'building', level: 1 }],
     merits: ['Grows food near home', 'Easy to tend'],
     demerits: ['Needs water every day', 'Animals eat the crop without a fence'],
+  },
+  {
+    id: 'bed', kind: 'bed', support: 'ground',
+    cost: { wood: 4, fibre: 2 }, timeSec: 10, staminaCost: 5,
+    durability: 50, insulation: 40, fireRisk: 20, upkeepPerDay: 0,
+    requires: [{ tree: 'survival', level: 2 }],
+    merits: ['Sleep restores 80 sleep', 'Warm, off the cold ground'],
+    demerits: ['Needs shelter from rain', 'Straw needs replacing after seasons'],
   },
   {
     id: 'storage-chest', kind: 'storage', support: 'ground',

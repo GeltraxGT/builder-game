@@ -15,6 +15,11 @@ export const ANIMALS = {
   deer: { id: 'deer', species: 'Deer', temperament: 'passive', drops: { meat: 3, hide: 2, bone: 2 } },
   boar: { id: 'boar', species: 'Boar', temperament: 'dangerous', drops: { meat: 3, hide: 2, bone: 2 } },
   wolf: { id: 'wolf', species: 'Wolf', temperament: 'dangerous', drops: { meat: 2, hide: 2, bone: 2 } },
+  cow: { id: 'cow', species: 'Cow', temperament: 'passive', drops: { meat: 2, hide: 1, bone: 1 } },
+  sheep: { id: 'sheep', species: 'Sheep', temperament: 'passive', drops: { meat: 1, hide: 1, bone: 1 } },
+  pig: { id: 'pig', species: 'Pig', temperament: 'passive', drops: { meat: 2, hide: 0, bone: 1 } },
+  horse: { id: 'horse', species: 'Horse', temperament: 'passive', drops: { meat: 2, hide: 1, bone: 1 } },
+  llama: { id: 'llama', species: 'Llama', temperament: 'passive', drops: { meat: 1, hide: 1, bone: 1 } },
 };
 
 export const HUNT_STAMINA_COST = { spear: 10, bow: 5 };
@@ -117,19 +122,53 @@ export function createHunting(state, emit, inventory, skills, tools) {
     if (drops.hide > 0) inventory.add('hide', drops.hide);
     if (drops.bone > 0) inventory.add('bone', drops.bone);
     if (drops.sinew > 0) inventory.add('sinew', drops.sinew);
+    recordKill(animalId, animal, drops);
+    emit('hunt:kill', { animal: animalId, weapon, drops });
+    return { ok: true, reason: null, drops };
+  }
+
+  // Record one kill in the shared counters and the bestiary. The bestiary
+  // reads state.hunted as { species: count } and state.huntedDrops as
+  // { species: { meat, hide, bone } } accumulated over all hunts.
+  function recordKill(animalId, animal, drops) {
+    if (!state.hunted || typeof state.hunted !== 'object') state.hunted = {};
+    if (!state.huntedDrops || typeof state.huntedDrops !== 'object') state.huntedDrops = {};
+    state.hunted[animalId] = (state.hunted[animalId] || 0) + 1;
+    const total = state.huntedDrops[animalId] || { meat: 0, hide: 0, bone: 0 };
+    if (drops) {
+      total.meat += drops.meat || 0;
+      total.hide += drops.hide || 0;
+      total.bone += drops.bone || 0;
+    }
+    state.huntedDrops[animalId] = total;
     state.flags.animalsHunted = (state.flags.animalsHunted || 0) + 1;
     if (animal.temperament === 'dangerous') {
       state.flags.dangerousHunted = (state.flags.dangerousHunted || 0) + 1;
     }
     skills.award('hunting', 'kill');
     skills.award('butchering', 'skin');
-    emit('hunt:kill', { animal: animalId, weapon, drops });
-    return { ok: true, reason: null, drops };
+  }
+
+  // A hit landed in the world. Awards the 10 hunting XP for the hit.
+  function recordWorldHit() {
+    skills.award('hunting', 'hit');
+    return { ok: true };
+  }
+
+  // A kill landed in the world through a spear or bow hit. The world
+  // owns the carcass and its drops, so no drops are granted here. The
+  // counters, the bestiary, and the XP match the systems hunt exactly.
+  function recordWorldKill(animalId) {
+    const animal = getAnimal(animalId);
+    if (!animal) return { ok: false, reason: 'unknown animal: ' + animalId };
+    recordKill(animalId, animal, null);
+    emit('hunt:kill', { animal: animalId, weapon: 'world', drops: null });
+    return { ok: true, reason: null };
   }
 
   function listAnimals() {
     return Object.values(ANIMALS);
   }
 
-  return { getAnimal, trackAnimal, setTrap, huntAnimal, huntCost, butcherDrops, listAnimals };
+  return { getAnimal, trackAnimal, setTrap, huntAnimal, huntCost, butcherDrops, listAnimals, recordWorldHit, recordWorldKill };
 }

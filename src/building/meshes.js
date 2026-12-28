@@ -225,6 +225,17 @@ export function buildModuleMesh(THREE, def, options = {}) {
       box(THREE, group, 0.2, 0.18, 0.2, STONE_DARK, -0.35, 1.11, 0.2);
       break;
     }
+    case 'bed': {
+      box(THREE, group, 1, 0.25, 1.9, TIMBER, 0, 0.13, 0);
+      box(THREE, group, 0.08, 0.5, 0.08, TIMBER_DARK, -0.46, 0.25, -0.9);
+      box(THREE, group, 0.08, 0.5, 0.08, TIMBER_DARK, 0.46, 0.25, -0.9);
+      box(THREE, group, 0.08, 0.3, 0.08, TIMBER_DARK, -0.46, 0.15, 0.9);
+      box(THREE, group, 0.08, 0.3, 0.08, TIMBER_DARK, 0.46, 0.15, 0.9);
+      box(THREE, group, 0.9, 0.18, 1.7, 0xe8ddc8, 0, 0.35, 0);
+      box(THREE, group, 0.7, 0.14, 0.5, 0xffffff, 0, 0.44, -0.6);
+      box(THREE, group, 0.9, 0.08, 0.9, 0x7a4a3a, 0, 0.44, 0.45);
+      break;
+    }
     case 'garden-bed': {
       box(THREE, group, 1, 0.25, 1, TIMBER_DARK, 0, 0.13, 0);
       box(THREE, group, 0.86, 0.18, 0.86, 0x4a3220, 0, 0.28, 0);

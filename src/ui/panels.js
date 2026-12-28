@@ -2,7 +2,8 @@
 // Each panel renders from GameState plus the optional systems and building
 // arguments passed to createUI. Missing systems fall back to state reads.
 // The build menu is a piece picker only. No house is bought whole.
-import { BUILD_KINDS, BUILD_MODULES, LOCATIONS, QUESTS, RECIPES, RESOURCES, TOOLS, clamp01, formatCost, hasTreeLevel, resourceName, treeLevel } from './data.js';
+import { BUILD_KINDS, LOCATIONS, QUESTS, RECIPES, RESOURCES, TOOLS, clamp01, formatCost, hasTreeLevel, resourceName, treeLevel } from './data.js';
+import { PIECES, describe as describePiece } from '../building/modules.js';
 import { animateIn, animatePanel, pulse, staggerChildren } from './motion.js';
 
 function el(tag, cls, text) {
@@ -43,17 +44,51 @@ function lockedReason(state, recipe) {
   return null;
 }
 
-function pieceModules(building) {
-  const supplied = building && (building.modules || building.list);
-  const list = Array.isArray(supplied) ? supplied : null;
-  if (!list) return BUILD_MODULES;
-  const pieces = list.filter((m) => m && PIECE_KINDS.has(m.kind));
-  if (!pieces.length) return BUILD_MODULES;
-  const byId = new Map(BUILD_MODULES.map((m) => [m.id, m]));
-  return pieces.map((m) => {
-    const extra = byId.get(m.id) || {};
-    return { ...extra, ...m, staminaCost: m.staminaCost ?? extra.staminaCost ?? 10, fireRisk: typeof m.fireRisk === 'number' ? `${m.fireRisk}%` : (m.fireRisk || extra.fireRisk || 'Low') };
+// The build menu reads the canonical PIECES registry, the same table
+// placement checks. A tile shows the registry id, cost, time, stamina,
+// merits, and demerits, so the menu can never disagree with placement.
+function pieceModules() {
+  return PIECES.map((p) => {
+    const d = describePiece(p.id);
+    return {
+      ...d,
+      tier: d.requires && d.requires.length ? d.requires[0].level : 1,
+      fireRisk: `${d.fireRisk}%`,
+      unlockText: d.unlock || null,
+      requires: d.requires && d.requires.length ? d.requires[0] : { tree: 'building', level: 1 },
+    };
   });
+}
+
+// Where the next piece goes on the grid. Non-roof pieces take the first
+// free cell in a row near spawn. A roof reuses a wall cell, since a roof
+// at ground level needs a wall, pillar, or beam in the same or an
+// adjacent cell or it warns and collapses.
+function nextGridFor(state, piece) {
+  const placed = state.buildings || [];
+  const occupied = new Set(placed.map((p) => `${p.grid.x},${p.grid.z}`));
+  if (piece.kind === 'roof') {
+    const wall = placed.find((p) => p.pieceId === 'wall' || p.pieceId === 'wall-stone' || p.pieceId === 'spike-wall');
+    if (wall) return { x: wall.grid.x, y: 0, z: wall.grid.z };
+  }
+  for (let x = 0; x < 40; x++) {
+    for (let z = 0; z < 4; z++) {
+      if (!occupied.has(`${x},${z}`)) return { x, y: 0, z };
+    }
+  }
+  return { x: 0, y: 0, z: 0 };
+}
+
+function placeErrorText(result, pieceName) {
+  if (!result) return `Could not place ${pieceName}.`;
+  if (result.error === 'unknown-piece') return `${pieceName} is not a placeable piece.`;
+  if (result.error === 'locked') return `${pieceName} is locked.`;
+  if (result.error === 'insufficient-resources') {
+    const missing = result.missing || {};
+    return `Need ${Object.entries(missing).map(([id, qty]) => `${qty} ${resourceName(id)}`).join(', ')} for ${pieceName}.`;
+  }
+  if (result.error === 'insufficient-stamina') return `Not enough stamina to place ${pieceName}.`;
+  return `Could not place ${pieceName}: ${result.error || 'unknown reason'}.`;
 }
 
 export function createPanels(root, state, systems, building, callbacks) {
@@ -73,7 +108,7 @@ export function createPanels(root, state, systems, building, callbacks) {
 
   let current = null;
   let activeKind = 'all';
-  let selectedPiece = 'wood-wall';
+  let selectedPiece = 'wall';
 
   function setTitle(title) { titleEl.textContent = title; }
 
@@ -193,7 +228,7 @@ export function createPanels(root, state, systems, building, callbacks) {
     setTitle('Build Menu  [B]');
     body.replaceChildren();
     body.append(el('p', 'bg-note', 'Pick one piece, then place it on the grid. No house is bought. A hut, house, or mansion is what you assemble piece by piece.'));
-    const modules = pieceModules(building);
+    const modules = pieceModules();
     const kinds = ['all', ...BUILD_KINDS.filter((k) => modules.some((m) => m.kind === k))];
     const filterRow = el('div', 'bg-filter-row');
     kinds.forEach((kind) => {
@@ -228,9 +263,9 @@ export function createPanels(root, state, systems, building, callbacks) {
       detail.append(el('div', 'bg-card-sub', `Build time: ${selected.timeSec}s  ·  Stamina: ${selected.staminaCost ?? 10}  ·  Durability: ${selected.durability}  ·  Insulation: ${selected.insulation}`));
       detail.append(el('div', 'bg-card-sub', `Fire risk: ${selected.fireRisk}  ·  Upkeep: ${selected.upkeepPerDay}/day`));
       const merits = el('ul', 'bg-merits');
-      (selected.merits || []).forEach((m) => merits.append(el('li', '', `+ ${m}`)));
+      (selected.merits || []).forEach((m) => merits.append(el('li', '', m)));
       const demerits = el('ul', 'bg-demerits');
-      (selected.demerits || []).forEach((m) => demerits.append(el('li', '', `- ${m}`)));
+      (selected.demerits || []).forEach((m) => demerits.append(el('li', '', m)));
       detail.append(el('div', 'bg-card-sub', 'Merits:'), merits);
       detail.append(el('div', 'bg-card-sub', 'Demerits:'), demerits);
       if (selected.kind === 'roof' || selected.kind === 'stairs') detail.append(el('div', 'bg-warning', 'Needs support below within one grid cell.'));
@@ -248,15 +283,21 @@ export function createPanels(root, state, systems, building, callbacks) {
         detail.append(waitBtn);
       } else {
         detail.append(button('Place piece', () => {
-          if (building && typeof building.place === 'function') building.place(selected.id);
-          else if (building && typeof building.build === 'function') building.build(selected.id);
-          else {
+          let result = null;
+          if (building && typeof building.place === 'function') {
+            result = building.place(selected.id, nextGridFor(state, selected));
+          } else {
             Object.entries(selected.cost || {}).forEach(([id, qty]) => { state.inv[id] = Math.max(0, Number(state.inv[id] || 0) - qty); });
             if (state.player) state.player.stamina = Math.max(0, Number(state.player.stamina || 0) - Number(selected.staminaCost || 0));
             state.buildings = [...(state.buildings || []), { id: selected.id, kind: selected.kind }];
+            result = { ok: true };
           }
-          pulse(detail, 'good');
-          callbacks.toast(`Placed ${selected.name}.`);
+          if (result && result.ok) {
+            pulse(detail, 'good');
+            callbacks.toast(result.warning ? `Placed ${selected.name}. ${result.warning}` : `Placed ${selected.name}.`);
+          } else {
+            callbacks.toast(placeErrorText(result, selected.name));
+          }
           renderBuild();
           callbacks.refreshHud();
         }, 'bg-btn bg-wide'));
@@ -275,12 +316,24 @@ export function createPanels(root, state, systems, building, callbacks) {
     locations.forEach((loc) => {
       const pin = el('button', 'bg-pin', `📍 ${loc.name}`);
       pin.type = 'button';
-      pin.style.left = `${clamp01(loc.x)}%`;
-      pin.style.top = `${clamp01(loc.y)}%`;
+      // Clamp inside the box so edge pins such as the Quarry never clip.
+      pin.style.left = `${Math.max(9, Math.min(91, clamp01(loc.x)))}%`;
+      pin.style.top = `${Math.max(9, Math.min(91, clamp01(loc.y)))}%`;
       pin.title = loc.note || loc.name;
       pin.addEventListener('click', () => callbacks.toast(`${loc.name}: ${loc.note || ''}`));
       map.append(pin);
     });
+    // Player marker. World coordinates run -128 to 128 on each axis.
+    const playerPos = state.player && state.player.pos;
+    if (playerPos) {
+      const px = Array.isArray(playerPos) ? playerPos[0] : playerPos.x;
+      const pz = Array.isArray(playerPos) ? playerPos[2] : playerPos.z;
+      const you = el('div', 'bg-pin bg-pin-you', '● You');
+      you.style.left = `${Math.max(6, Math.min(94, ((px + 128) / 256) * 100))}%`;
+      you.style.top = `${Math.max(6, Math.min(94, ((pz + 128) / 256) * 100))}%`;
+      you.title = 'You are here';
+      map.append(you);
+    }
     body.append(map);
     const legend = el('div', 'bg-list');
     locations.forEach((loc) => {
@@ -340,7 +393,7 @@ export function createPanels(root, state, systems, building, callbacks) {
     const saved = (() => {
       try { return JSON.parse(localStorage.getItem('builder-game-settings') || '{}'); } catch (_e) { return {}; }
     })();
-    const settings = { quality: saved.quality || 'high', volume: saved.volume ?? 70, adaptive: saved.adaptive !== false, ...(systems && systems.settings ? systems.settings : {}) };
+    const settings = { quality: saved.quality || 'high', adaptive: saved.adaptive !== false, ...(systems && systems.settings ? systems.settings : {}) };
     const list = el('div', 'bg-list');
     const qualityRow = el('label', 'bg-setting', 'Quality');
     const quality = el('select', 'bg-select');
@@ -353,15 +406,8 @@ export function createPanels(root, state, systems, building, callbacks) {
     quality.addEventListener('change', () => applySettings({ quality: quality.value }));
     qualityRow.append(quality);
     list.append(qualityRow);
-    const volumeRow = el('label', 'bg-setting', `Volume: ${settings.volume}`);
-    const volume = el('input', 'bg-range');
-    volume.type = 'range';
-    volume.min = '0';
-    volume.max = '100';
-    volume.value = String(settings.volume);
-    volume.addEventListener('input', () => { volumeRow.firstChild.textContent = `Volume: ${volume.value}`; applySettings({ volume: Number(volume.value) }); });
-    volumeRow.append(volume);
-    list.append(volumeRow);
+    // No volume slider. The game has no audio, and a slider that
+    // nothing reads would fake a feature that does not exist.
     const adaptiveRow = el('label', 'bg-setting', 'Adaptive resolution');
     const adaptive = el('input', 'bg-check');
     adaptive.type = 'checkbox';
