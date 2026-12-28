@@ -1,11 +1,16 @@
 // Save and load. Serializes the whole GameState as JSON under the key
 // builder-game-save-v1. The payload carries a version and the seed so a
-// load can be checked before it replaces live state.
+// load can be checked before it replaces live state. Version 2 is the
+// survival-first shape: per-tree XP and levels, no generic skill
+// points, sleep, tools, farm, and spoilage. Version 1 payloads still
+// load and are normalized to the version 2 shape on load.
+import { ensureState } from './state.js';
+
 // Storage is injected so node tests can pass an in-memory store. It
 // defaults to globalThis.localStorage when present, else an in-memory
 // fallback that lives only for this session.
 export const SAVE_KEY = 'builder-game-save-v1';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 function memoryStorage() {
   const store = {};
@@ -45,7 +50,7 @@ export function createSaveLoad(state, emit, storage) {
     } catch (err) {
       return null;
     }
-    if (!payload || payload.version !== SAVE_VERSION || !payload.state) return null;
+    if (!payload || (payload.version !== SAVE_VERSION && payload.version !== 1) || !payload.state) return null;
     return payload;
   }
 
@@ -58,6 +63,7 @@ export function createSaveLoad(state, emit, storage) {
     const saved = payload.state;
     for (const key of Object.keys(state)) delete state[key];
     for (const key of Object.keys(saved)) state[key] = saved[key];
+    ensureState(state);
     emit('load', { seed: state.seed });
     return { ok: true, reason: null, seed: state.seed };
   }

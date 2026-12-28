@@ -3,8 +3,12 @@
 // and chase in the world. This module owns drops, counters, and XP.
 // Shape per PLAN.md: Animal { id, species, temperament, drops } and
 // HuntDrop { meat, hide, bone } per species. Temperament is passive
-// or dangerous. Dangerous species fight back in the world, so a
-// dangerous kill grants more XP here.
+// or dangerous. Dangerous species fight back in the world.
+// XP per PLAN.md: 5 per track found, 25 per kill, 5 per trap set.
+// Drops are scaled by the Butchering tree level: level 1 gives
+// 50 percent yield, level 2 gives 75 percent, level 3 and up give
+// full yield. Level 5 also yields 1 sinew. Each hunt costs 1 tool
+// durability on the weapon used.
 export const ANIMALS = {
   rabbit: { id: 'rabbit', species: 'Rabbit', temperament: 'passive', drops: { meat: 1, hide: 1, bone: 1 } },
   chicken: { id: 'chicken', species: 'Chicken', temperament: 'passive', drops: { meat: 1, hide: 0, bone: 1 } },
@@ -14,38 +18,75 @@ export const ANIMALS = {
 };
 
 export const HUNT_STAMINA_COST = { spear: 10, bow: 5 };
-export const TRACK_XP = 10;
-export const HUNT_XP = 20;
-export const DANGEROUS_HUNT_XP = 30;
+export const TRACK_XP = 5;
+export const KILL_XP = 25;
+export const TRAP_XP = 5;
+export const BUTCHERING_YIELD = { 1: 0.5, 2: 0.75, 3: 1, 4: 1, 5: 1 };
 
-export function createHunting(state, emit, inventory, skills) {
+// Yield multiplier for a butchering level. Levels above 5 stay at 1.
+export function butcheringYield(level) {
+  if (level >= 5) return 1;
+  return BUTCHERING_YIELD[level] || 0.5;
+}
+
+export function createHunting(state, emit, inventory, skills, tools) {
   function getAnimal(id) {
     return ANIMALS[id] || null;
   }
 
   // Follow footprints and animal signs. Sets the footprint flag the
-  // tracking quest checks. The tracking node doubles the XP.
+  // tracking quest checks. Grants 5 hunting XP.
   function trackAnimal() {
     state.flags.trackedAnimal = true;
-    const bonus = skills.has('hunting', 'tracking') ? TRACK_XP : 0;
-    skills.addXp('hunting', TRACK_XP + bonus);
+    skills.award('hunting', 'track');
     emit('hunt:track', { tracked: true });
     return { ok: true, reason: null };
   }
 
-  // Stamina cost of one hunt. Traps hold passive prey, so a trapper
-  // spends no stamina on them. Stealth halves the cost otherwise.
-  // Dangerous prey always costs the full amount.
+  // Set a snare trap. Needs Hunting level 3 and 1 fibre. Grants
+  // 5 hunting XP. A set trap is spent by the next passive hunt.
+  function setTrap() {
+    const treeData = state.skills.hunting;
+    if (!treeData || treeData.level < 3) {
+      return { ok: false, reason: 'needs hunting level 3, has level ' + (treeData ? treeData.level : 0) };
+    }
+    const removed = inventory.remove('fibre', 1);
+    if (removed.removed < 1) return { ok: false, reason: 'no fibre in inventory' };
+    state.flags.trapsSet = (state.flags.trapsSet || 0) + 1;
+    skills.award('hunting', 'trap');
+    emit('hunt:trap', { traps: state.flags.trapsSet });
+    return { ok: true, reason: null };
+  }
+
+  // Stamina cost of one hunt. A set trap holds passive prey, so a
+  // trapped passive hunt costs no stamina. Hunting level 5 moves
+  // quietly and halves the cost. Dangerous prey never uses a trap.
   function huntCost(animal, weapon) {
     let cost = HUNT_STAMINA_COST[weapon] || 0;
-    if (animal.temperament === 'passive' && skills.has('hunting', 'trapper')) return 0;
-    if (skills.has('hunting', 'stealth')) cost = Math.ceil(cost / 2);
+    if (animal.temperament === 'passive' && (state.flags.trapsSet || 0) > 0) return 0;
+    const treeData = state.skills.hunting;
+    if (treeData && treeData.level >= 5) cost = Math.ceil(cost / 2);
     return cost;
   }
 
+  // Scale base drops by the Butchering yield. Every drop with a base
+  // above zero yields at least 1. Level 5 adds 1 sinew.
+  function butcherDrops(animal) {
+    const level = state.skills.butchering ? state.skills.butchering.level : 1;
+    const mult = butcheringYield(level);
+    const drops = { meat: 0, hide: 0, bone: 0 };
+    for (const key of Object.keys(drops)) {
+      const base = animal.drops[key];
+      drops[key] = base > 0 ? Math.max(1, Math.round(base * mult)) : 0;
+    }
+    if (level >= 5) drops.sinew = 1;
+    return drops;
+  }
+
   // Kill one animal with a spear or a bow. Fails cleanly without the
-  // weapon or the stamina. Butchery adds 1 meat and 1 hide to the
-  // drops. Returns { ok, reason, drops }.
+  // weapon, without a usable tool, or without the stamina. Each hunt
+  // costs 1 durability on the weapon. Grants 25 hunting XP and
+  // butchering XP for the skinning step. Returns { ok, reason, drops }.
   function huntAnimal(animalId, weapon) {
     const animal = getAnimal(animalId);
     if (!animal) return { ok: false, reason: 'unknown animal: ' + animalId, drops: null };
@@ -58,24 +99,30 @@ export function createHunting(state, emit, inventory, skills) {
     if (weapon === 'bow' && !state.flags.hasBow) {
       return { ok: false, reason: 'needs a bow', drops: null };
     }
+    const toolId = weapon === 'spear' ? 'wooden-spear' : 'bow';
+    if (tools && !tools.usable(toolId)) {
+      return { ok: false, reason: 'the ' + (weapon === 'spear' ? 'wooden spear' : 'bow') + ' is broken', drops: null };
+    }
     const cost = huntCost(animal, weapon);
     if (state.player.stamina < cost) {
       return { ok: false, reason: 'needs ' + cost + ' stamina, has ' + state.player.stamina, drops: null };
     }
     state.player.stamina = Math.max(0, state.player.stamina - cost);
-    const drops = { meat: animal.drops.meat, hide: animal.drops.hide, bone: animal.drops.bone };
-    if (skills.has('hunting', 'butchery')) {
-      drops.meat += 1;
-      drops.hide += 1;
+    if (animal.temperament === 'passive' && (state.flags.trapsSet || 0) > 0) {
+      state.flags.trapsSet -= 1;
     }
+    if (tools) tools.use(toolId);
+    const drops = butcherDrops(animal);
     if (drops.meat > 0) inventory.add('meat_raw', drops.meat);
     if (drops.hide > 0) inventory.add('hide', drops.hide);
     if (drops.bone > 0) inventory.add('bone', drops.bone);
+    if (drops.sinew > 0) inventory.add('sinew', drops.sinew);
     state.flags.animalsHunted = (state.flags.animalsHunted || 0) + 1;
     if (animal.temperament === 'dangerous') {
       state.flags.dangerousHunted = (state.flags.dangerousHunted || 0) + 1;
     }
-    skills.addXp('hunting', animal.temperament === 'dangerous' ? DANGEROUS_HUNT_XP : HUNT_XP);
+    skills.award('hunting', 'kill');
+    skills.award('butchering', 'skin');
     emit('hunt:kill', { animal: animalId, weapon, drops });
     return { ok: true, reason: null, drops };
   }
@@ -84,5 +131,5 @@ export function createHunting(state, emit, inventory, skills) {
     return Object.values(ANIMALS);
   }
 
-  return { getAnimal, trackAnimal, huntAnimal, huntCost, listAnimals };
+  return { getAnimal, trackAnimal, setTrap, huntAnimal, huntCost, butcherDrops, listAnimals };
 }

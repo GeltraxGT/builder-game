@@ -20,10 +20,10 @@ export function isDebugEnabled() {
   return enabled;
 }
 
-// Grant the resources, flags, and skill points of one progression stage.
+// Grant the resources, flags, and skill XP of one progression stage.
 // Stage 0: bare hands kit. Stage 1: axe materials plus axe. Stage 2:
 // fire plus campfire kit. Stage 3: shelter materials plus lean-to.
-// Stage 4: mansion materials plus high building skill.
+// Stage 4: mansion materials plus high building XP.
 // Returns { ok, reason }. Fails when debug is not enabled.
 export function debugGrant(state, stage) {
   if (!enabled) return { ok: false, reason: 'debug fast-forward is disabled' };
@@ -43,11 +43,12 @@ export function debugGrant(state, stage) {
     state.flags[key] = grant.flags[key];
   }
   if (stage >= 3) {
-    state.skills.building.points += 5;
-    state.skills.building.level = Math.max(state.skills.building.level, 3);
+    state.skills.building.xp = Math.max(state.skills.building.xp, 300);
+    state.skills.building.level = Math.max(state.skills.building.level, 4);
   }
   if (stage >= 4) {
-    state.skills.building.points += 5;
+    state.skills.building.xp = Math.max(state.skills.building.xp, 500);
+    state.skills.building.level = Math.max(state.skills.building.level, 5);
   }
   return { ok: true, reason: null };
 }

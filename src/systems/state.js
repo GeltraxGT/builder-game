@@ -41,6 +41,7 @@ export function defaultState(seed = DEFAULT_SEED) {
     flags: {
       hasFire: false,
       hasAxe: false,
+      hasBed: false,
       hasSpear: false,
       hasBow: false,
       hasFishingRod: false,
@@ -53,6 +54,7 @@ export function defaultState(seed = DEFAULT_SEED) {
       meatCooked: 0,
       fishCaught: 0,
       cropsPlanted: 0,
+      sleptInBed: false,
       trapsSet: 0,
       woodChopped: 0,
       treesPunched: 0,

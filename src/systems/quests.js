@@ -7,6 +7,7 @@ export const QUEST_CHAIN = [
   'first-wood', 'gather-fibre', 'pick-stone', 'craft-axe', 'chop-wood',
   'discover-fire', 'craft-spear', 'track-animal', 'hunt-first', 'cook-meat',
   'craft-leather-clothing', 'hunt-dangerous',
+  'catch-fish', 'plant-crop', 'sleep-through-night',
   'build-lean-to', 'build-hut', 'build-timber-house', 'build-mansion',
 ];
 
@@ -26,7 +27,7 @@ export const QUESTS = {
     steps: [
       { text: 'Find a tree and punch it', check: (s) => (s.inv.wood || 0) >= 1 },
     ],
-    reward: { xp: { tree: 'gathering', amount: 20 } },
+    reward: { xp: { tree: 'woodcutting', amount: 20 } },
   },
   'gather-fibre': {
     id: 'gather-fibre', title: 'Gather Fibre',
@@ -55,7 +56,7 @@ export const QUESTS = {
     steps: [
       { text: 'Chop wood with your axe', check: (s) => (s.flags.woodChopped || 0) >= 10 },
     ],
-    reward: { xp: { tree: 'gathering', amount: 30 } },
+    reward: { xp: { tree: 'woodcutting', amount: 30 } },
   },
   'discover-fire': {
     id: 'discover-fire', title: 'Discover Fire',
@@ -106,6 +107,27 @@ export const QUESTS = {
     ],
     reward: { xp: { tree: 'hunting', amount: 60 } },
   },
+  'catch-fish': {
+    id: 'catch-fish', title: 'Catch a Fish',
+    steps: [
+      { text: 'Craft a fishing rod and catch a fish', check: (s) => (s.flags.fishCaught || 0) >= 1 },
+    ],
+    reward: { xp: { tree: 'fishing', amount: 30 } },
+  },
+  'plant-crop': {
+    id: 'plant-crop', title: 'Plant a Crop',
+    steps: [
+      { text: 'Till a plot and plant a seed', check: (s) => (s.flags.cropsPlanted || 0) >= 1 },
+    ],
+    reward: { xp: { tree: 'farming', amount: 30 } },
+  },
+  'sleep-through-night': {
+    id: 'sleep-through-night', title: 'Sleep Through the Night',
+    steps: [
+      { text: 'Sleep in a bed through the night', check: (s) => s.flags.sleptInBed === true },
+    ],
+    reward: { xp: { tree: 'survival', amount: 30 } },
+  },
   'build-lean-to': {
     id: 'build-lean-to', title: 'Build a Lean-to',
     steps: [
@@ -130,8 +152,8 @@ export const QUESTS = {
   'build-mansion': {
     id: 'build-mansion', title: 'Build a Mansion',
     steps: [
-      { text: 'Place a mansion', check: (s) => hasBuilding(s, 'mansion') },
-      { text: 'Reach building level 3', check: (s) => (s.skills.building && s.skills.building.level >= 3) },
+      { text: 'Assemble a mansion piece by piece', check: (s) => hasBuilding(s, 'mansion') },
+      { text: 'Reach building level 4', check: (s) => (s.skills.building && s.skills.building.level >= 4) },
     ],
     reward: { xp: { tree: 'building', amount: 100 }, resources: { glass: 2 } },
   },
